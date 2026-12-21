@@ -343,11 +343,15 @@ class AuthFlowIT extends IntegrationTest {
 
         String code = TestApi.randomCode();
         String email = "admin@" + code + ".akshara.test";
+        // The old plans can no longer be chosen; the one plan can.
         api.post("/api/public/signup", null, signup(code, email, TestApi.PASSWORD, "GROWTH"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.plan").exists());
+        api.post("/api/public/signup", null, signup(code, email, TestApi.PASSWORD, "STARTER"))
                 .andExpect(status().isCreated());
         api.get("/api/me", api.login(code, email, TestApi.PASSWORD).accessToken())
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.tenant.plan").value("GROWTH"))
+                .andExpect(jsonPath("$.tenant.plan").value("STARTER"))
                 .andExpect(jsonPath("$.tenant.status").value("TRIAL"));
 
         api.post("/api/public/signup", null, signup(TestApi.randomCode(), "a@b.akshara.test", TestApi.PASSWORD, "GOLD"))
@@ -358,11 +362,14 @@ class AuthFlowIT extends IntegrationTest {
     void anyoneCanReadThePlanCatalogue() throws Exception {
         api.get("/api/public/plans", null)
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(3))
+                .andExpect(jsonPath("$.length()").value(1))
                 .andExpect(jsonPath("$[0].plan").value("STARTER"))
-                .andExpect(jsonPath("$[0].maxStudents").value(300))
-                .andExpect(jsonPath("$[1].popular").value(true))
-                .andExpect(jsonPath("$[2].maxStudents").doesNotExist())
+                .andExpect(jsonPath("$[0].maxStudents").doesNotExist())
+                .andExpect(jsonPath("$[0].popular").value(true))
+                .andExpect(jsonPath("$[0].slabs.length()").value(5))
+                .andExpect(jsonPath("$[0].slabs[0].upToStudents").value(150))
+                .andExpect(jsonPath("$[0].slabs[0].yearlyPricePaise").value(9_999_00))
+                .andExpect(jsonPath("$[0].slabs[4].yearlyPricePaise").value(39_999_00))
                 .andExpect(jsonPath("$[0].schools").doesNotExist());
     }
 

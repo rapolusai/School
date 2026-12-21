@@ -110,17 +110,36 @@ class BillingMathTest {
     }
 
     @Test
-    void pricesArePerStudentPerYearAndAMonthIsATenth() {
-        PlanCatalog.PlanInfo growth = PlanCatalog.of(Plan.GROWTH);
-        assertThat(growth.pricePerStudentPerYearPaise()).isEqualTo(200_00);
-        assertThat(growth.unitPricePaise(BillingCycle.YEARLY)).isEqualTo(200_00);
-        assertThat(growth.unitPricePaise(BillingCycle.MONTHLY)).isEqualTo(20_00);
-        assertThat(PlanCatalog.of(Plan.STARTER).unitPricePaise(BillingCycle.MONTHLY)).isEqualTo(8_30);
-        assertThat(PlanCatalog.of(Plan.STARTER).covers(300)).isTrue();
-        assertThat(PlanCatalog.of(Plan.STARTER).covers(301)).isFalse();
-        assertThat(PlanCatalog.of(Plan.ENTERPRISE).covers(100_000)).isTrue();
+    void pricesArePerSchoolBySlabAndAMonthIsATenth() {
+        assertThat(PlanCatalog.yearlyPricePaise(0)).isEqualTo(9_999_00);
+        assertThat(PlanCatalog.yearlyPricePaise(1)).isEqualTo(9_999_00);
+        assertThat(PlanCatalog.yearlyPricePaise(150)).isEqualTo(9_999_00);
+        assertThat(PlanCatalog.yearlyPricePaise(151)).isEqualTo(14_999_00);
+        assertThat(PlanCatalog.yearlyPricePaise(350)).isEqualTo(14_999_00);
+        assertThat(PlanCatalog.yearlyPricePaise(351)).isEqualTo(17_999_00);
+        assertThat(PlanCatalog.yearlyPricePaise(700)).isEqualTo(17_999_00);
+        assertThat(PlanCatalog.yearlyPricePaise(701)).isEqualTo(24_999_00);
+        assertThat(PlanCatalog.yearlyPricePaise(1_500)).isEqualTo(24_999_00);
+        assertThat(PlanCatalog.yearlyPricePaise(1_501)).isEqualTo(39_999_00);
+        assertThat(PlanCatalog.yearlyPricePaise(2_500)).isEqualTo(39_999_00);
+        // Above the largest slab each further student adds ₹16 a year.
+        assertThat(PlanCatalog.yearlyPricePaise(2_501)).isEqualTo(40_015_00);
+        assertThat(PlanCatalog.yearlyPricePaise(3_000)).isEqualTo(47_999_00);
+
+        PlanCatalog.PlanInfo plan = PlanCatalog.of(Plan.STARTER);
+        assertThat(plan.pricePaise(300, BillingCycle.YEARLY)).isEqualTo(14_999_00);
+        assertThat(plan.pricePaise(300, BillingCycle.MONTHLY)).isEqualTo(1_499_90);
+        assertThat(plan.pricePaise(100, BillingCycle.MONTHLY)).isEqualTo(999_90);
+        // Every plan has every feature, no student or branch limit and the same price.
+        for (PlanCatalog.PlanInfo p : PlanCatalog.all()) {
+            assertThat(p.covers(100_000)).isTrue();
+            assertThat(p.maxBranches()).isNull();
+            assertThat(p.notIncluded()).isEmpty();
+            assertThat(p.pricePaise(500, BillingCycle.YEARLY)).isEqualTo(17_999_00);
+        }
         assertThat(PlanCatalog.all()).extracting(PlanCatalog.PlanInfo::plan)
                 .containsExactly(Plan.STARTER, Plan.GROWTH, Plan.ENTERPRISE);
+        assertThat(PlanCatalog.offered()).extracting(PlanCatalog.PlanInfo::plan).containsExactly(Plan.STARTER);
         assertThat(BillingCycle.YEARLY.periodEnd(LocalDate.of(2026, 4, 1))).isEqualTo(LocalDate.of(2027, 3, 31));
         assertThat(BillingCycle.MONTHLY.periodEnd(LocalDate.of(2026, 1, 31))).isEqualTo(LocalDate.of(2026, 2, 27));
     }

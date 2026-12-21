@@ -55,8 +55,10 @@ class InvoiceIssuer {
     Invoice issue(Subscription subscription, TenantView school, Actor by, LocalDate today) {
         TenantContext.require();
         String financialYear = GstMath.financialYear(today);
-        long unit = PlanCatalog.of(school.plan()).unitPricePaise(subscription.getBillingCycle());
-        long taxable = Math.multiplyExact(unit, subscription.getBilledStudents());
+        // The price of the school's slab for one period: one amount, printed as the invoice's rate and line total.
+        long unit = PlanCatalog.of(school.plan()).pricePaise(subscription.getBilledStudents(),
+                subscription.getBillingCycle());
+        long taxable = unit;
         BillingProperties.Seller seller = properties.seller();
         GstMath.Tax tax = properties.tax(taxable, subscription.getStateCode());
         LocalDate due = today.plusDays(properties.paymentTermsDays());
@@ -88,16 +90,16 @@ class InvoiceIssuer {
 
     /**
      * The invoice for an upgrade from {@code from} to the school's (new) plan during the current period: the
-     * difference between the two plans' per-student prices for one period of the cycle, prorated by day for what is
-     * left of the period ({@code remainingDays} of {@code periodDays}, today included) and rounded half up to whole
-     * paise, for the billed students, plus GST like any invoice. Its period runs from today (or the period's first
+     * difference between the two plans' prices for one period of the cycle at the billed students, prorated by day for
+     * what is left of the period ({@code remainingDays} of {@code periodDays}, today included) and rounded half up to
+     * whole paise, plus GST like any invoice. Its period runs from today (or the period's first
      * day, if later) to the period's end. Dated {@code today}, due {@code paymentTermsDays} later.
      */
     Invoice issueUpgrade(Subscription subscription, TenantView school, Plan from, Actor by, LocalDate today) {
         TenantContext.require();
         Proration proration = Proration.of(subscription, from, school.plan(), today);
         String financialYear = GstMath.financialYear(today);
-        long taxable = Math.multiplyExact(proration.unitPricePaise(), subscription.getBilledStudents());
+        long taxable = proration.amountPaise();
         BillingProperties.Seller seller = properties.seller();
         GstMath.Tax tax = properties.tax(taxable, subscription.getStateCode());
         LocalDate due = today.plusDays(properties.paymentTermsDays());
@@ -106,7 +108,7 @@ class InvoiceIssuer {
         Invoice invoice = invoices.saveAndFlush(new Invoice(new Invoice.Issue(
                 GstMath.invoiceNo(properties.invoicePrefix(), financialYear, seq), financialYear, seq, today, due,
                 school.plan(), subscription.getBillingCycle(), proration.from(), subscription.getPeriodEnd(),
-                subscription.getBilledStudents(), proration.unitPricePaise(), tax, properties.sacCode(), seller,
+                subscription.getBilledStudents(), proration.amountPaise(), tax, properties.sacCode(), seller,
                 buyerName, subscription.getBillingAddress(), subscription.getStateCode(), subscription.getGstin(),
                 by.name(), Invoice.UPGRADE, from)));
 
@@ -129,10 +131,10 @@ class InvoiceIssuer {
     }
 
     /**
-     * What an upgrade costs per student for the rest of the current period: from {@code from} (today, or the period's
-     * first day if later) to the period's end, {@code remainingDays} of the period's {@code periodDays}.
+     * What an upgrade costs for the rest of the current period at the billed students: from {@code from} (today, or
+     * the period's first day if later) to the period's end, {@code remainingDays} of the period's {@code periodDays}.
      */
-    record Proration(LocalDate from, long remainingDays, long periodDays, long unitPricePaise) {
+    record Proration(LocalDate from, long remainingDays, long periodDays, long amountPaise) {
 
         static Proration of(Subscription subscription, Plan fromPlan, Plan toPlan, LocalDate today) {
             BillingCycle cycle = subscription.getBillingCycle();
@@ -141,7 +143,9 @@ class InvoiceIssuer {
             LocalDate from = today.isAfter(start) ? today : start;
             long periodDays = ChronoUnit.DAYS.between(start, end) + 1;
             long remaining = Math.max(0, ChronoUnit.DAYS.between(from, end) + 1);
-            long difference = PlanCatalog.of(toPlan).unitPricePaise(cycle) - PlanCatalog.of(fromPlan).unitPricePaise(cycle);
+            int students = subscription.getBilledStudents();
+            long difference = PlanCatalog.of(toPlan).pricePaise(students, cycle)
+                    - PlanCatalog.of(fromPlan).pricePaise(students, cycle);
             long unit = difference <= 0 || remaining == 0 ? 0
                     : BigDecimal.valueOf(difference).multiply(BigDecimal.valueOf(remaining))
                             .divide(BigDecimal.valueOf(periodDays), 0, RoundingMode.HALF_UP)

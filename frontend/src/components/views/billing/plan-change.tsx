@@ -21,13 +21,13 @@ import { planLabel } from "./billing-ui";
  * end. Each can be seen first (the API's quote) and confirmed.
  */
 
-/** A dearer plan is an upgrade (as the API decides). */
-export function isUpgrade(plans: readonly PlanView[], from: Plan, to: Plan): boolean {
-  const price = (plan: Plan) => plans.find((p) => p.plan === plan)?.pricePerStudentPerYearPaise ?? 0;
-  return price(to) > price(from);
+/** A higher-ranked plan is an upgrade (as the API decides: Starter, then Growth, then Enterprise). */
+export function isUpgrade(_plans: readonly PlanView[], from: Plan, to: Plan): boolean {
+  const rank: Record<Plan, number> = { STARTER: 0, GROWTH: 1, ENTERPRISE: 2 };
+  return rank[to] > rank[from];
 }
 
-/** The button on a plan card: Upgrade, Downgrade (or Switch during the trial); none on the current plan. */
+/** The button on a plan card: Upgrade, Downgrade (or Switch during the trial or from an old plan); none on the current plan. */
 export function PlanChangeButton({
   billing,
   plan,
@@ -41,7 +41,9 @@ export function PlanChangeButton({
   const [open, setOpen] = useState(false);
   const pending = billing.subscription?.pendingPlan ?? null;
   if (plan.plan === billing.plan || plan.plan === pending) return null;
-  const label = !billing.subscription
+  // A school on an old plan (no longer offered) switches to the one plan; it is neither an upgrade nor a downgrade.
+  const onOldPlan = !billing.plans.some((p) => p.plan === billing.plan);
+  const label = !billing.subscription || onOldPlan
     ? t("billing.self.switch")
     : isUpgrade(billing.plans, billing.plan, plan.plan)
       ? t("billing.self.upgrade")

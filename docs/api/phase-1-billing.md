@@ -29,19 +29,27 @@ roles get `403` from `/api/billing`; school users get `403` from `/api/platform/
 
 ## Plans
 
-| Plan | Per student a year | A month (monthly billing) | Students | Branches |
-| --- | --- | --- | --- | --- |
-| `STARTER` | ₹83 (`8300`) | ₹8.30 | up to 300 | 1 |
-| `GROWTH` | ₹200 (`20000`) | ₹20 | up to 1,500 | 3 |
-| `ENTERPRISE` | ₹500 (`50000`) | ₹50 | unlimited | unlimited |
+Since December 2026 there is one plan on offer, **All-in-one** (`STARTER`): every feature, no student or branch limit,
+priced per school by the number of students (slabs, before GST, kept in code in `PlanCatalog`):
 
-Prices are before GST and kept in code (`PlanCatalog`). They follow the prototype's list prices of ₹2,499, ₹5,999 and
-₹14,999 a month for a school of 300 students billed yearly (a year = ten months), and are placeholders until the owner
-sets real ones. Yearly billing gets two months free: a month costs a tenth of the yearly price, rounded half up to whole
-paise. An invoice is `billedStudents × unit price` for one period; the Super Admin chooses the billed students (the
-console suggests the students on roll) and a plan's student limit is enforced. Once a school pays, the plan's student
-limit and the features it leaves out are also enforced when the school works
-([phase-3-subscriptions.md](phase-3-subscriptions.md), "Plan limits").
+| Students | A year | A month (monthly billing) |
+| --- | --- | --- |
+| up to 150 | ₹9,999 | ₹999.90 |
+| 151–350 | ₹14,999 | ₹1,499.90 |
+| 351–700 | ₹17,999 | ₹1,799.90 |
+| 701–1,500 | ₹24,999 | ₹2,499.90 |
+| 1,501–2,500 | ₹39,999 | ₹3,999.90 |
+| above 2,500 | ₹39,999 + ₹16 for each further student | a tenth of that |
+
+Yearly billing gets two months free: a month costs a tenth of the yearly price, rounded half up to whole paise. An
+invoice is the slab price for one period; `billedStudents` (chosen by the Super Admin, who sees the students on roll)
+picks the slab and is printed on the invoice, and `unitPricePaise` on the subscription and invoice is that period price.
+
+`GROWTH` and `ENTERPRISE` stay in the database for schools that were on them, with the same slab price and every
+feature. They are no longer offered: sign-up, the public plan list and a school's Billing page show only All-in-one, a
+school cannot move to them, and a school on one of them can switch to All-in-one from its next renewal. The Super
+Admin's catalogue still lists all three, marked with `offered`. The old plan-feature gates and student limits remain in
+code but no plan sets them ([phase-3-subscriptions.md](phase-3-subscriptions.md), "Plan limits").
 
 ## Super Admin — `/api/platform`
 
@@ -214,6 +222,6 @@ No personal data is added: billing details are the school's (legal name, address
 
 ## Demo data
 
-With `DEMO_ENABLED=true` the demo school gets billing details in Telangana, a yearly Growth subscription for every
+With `DEMO_ENABLED=true` the demo school gets billing details in Telangana, a yearly All-in-one subscription for every
 student on roll from 1 April of the current financial year, and its invoice, paid in full by bank transfer
 (reference `DEMO-UTR-000001`). The school becomes `ACTIVE`.

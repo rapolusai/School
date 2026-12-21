@@ -51,7 +51,7 @@ class OnlineInvoicePaymentIT extends IntegrationTest {
     static final String BILLING_SANDBOX_SECRET = "test-only-billing-sandbox-secret-not-for-real-use";
 
     /** 100 students on Growth, yearly, in the seller's state: ₹20,000 + 18% GST. */
-    static final long TOTAL = 23_600_00;
+    static final long TOTAL = 11_798_82; // 100 students: ₹9,999 + 18% GST
 
     @Autowired
     ApplicationEvents events;

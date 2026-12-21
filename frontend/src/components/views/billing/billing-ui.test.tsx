@@ -204,18 +204,20 @@ describe("InvoiceDocument", () => {
 });
 
 describe("PlanCards", () => {
-  it("shows prices per student, limits and features, and marks the current plan", () => {
+  it("shows the price for each school size, no limits, and marks the current plan", () => {
     renderInSchool(BILLING_READ_ONLY, <PlanCards plans={PLANS} current="STARTER" />);
-    const starter = screen.getByRole("region", { name: "Starter" });
-    expect(within(starter).getByText("Current plan")).toBeInTheDocument();
-    expect(within(starter).getByText("₹83")).toBeInTheDocument();
-    expect(within(starter).getByText("Up to 300 students · 1 branch")).toBeInTheDocument();
-    expect(within(starter).getByText("Custom report cards")).toBeInTheDocument();
-    const growth = screen.getByRole("region", { name: "Growth" });
-    expect(within(growth).getByText("Most popular")).toBeInTheDocument();
-    expect(within(growth).getByText("or ₹20 per student a month, billed monthly")).toBeInTheDocument();
-    const enterprise = screen.getByRole("region", { name: "Enterprise" });
-    expect(within(enterprise).getByText("Unlimited students · unlimited branches")).toBeInTheDocument();
+    const plan = screen.getByRole("region", { name: "All-in-one" });
+    expect(within(plan).getByText("Current plan")).toBeInTheDocument();
+    expect(within(plan).getByText("Price by school size")).toBeInTheDocument();
+    expect(within(plan).getByText("Up to 150 students")).toBeInTheDocument();
+    expect(within(plan).getByText("₹9,999")).toBeInTheDocument();
+    expect(within(plan).getByText("151–350 students")).toBeInTheDocument();
+    expect(within(plan).getByText("₹14,999")).toBeInTheDocument();
+    expect(within(plan).getByText("1,501–2,500 students")).toBeInTheDocument();
+    expect(
+      within(plan).getByText("Above 2,500 students: ₹16 a year for each further student"),
+    ).toBeInTheDocument();
+    expect(within(plan).getByText("Unlimited students · unlimited branches")).toBeInTheDocument();
   });
 });
 
