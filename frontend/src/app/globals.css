@@ -238,8 +238,8 @@
     width: 34px;
     height: 34px;
     border-radius: 9px;
-    background: #fff;
-    padding: 3px;
+    background: transparent;
+    padding: 0;
     display: grid;
     place-items: center;
     flex: none;
