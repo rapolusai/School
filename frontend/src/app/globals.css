@@ -238,14 +238,18 @@
     width: 34px;
     height: 34px;
     border-radius: 9px;
-    background: var(--marigold);
-    color: #1a1406;
+    background: #fff;
+    padding: 3px;
     display: grid;
     place-items: center;
-    font-size: 19px;
-    line-height: 1;
-    font-family: var(--f-display);
     flex: none;
+    box-sizing: border-box;
+  }
+  .brand-mark img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
   }
 
   /* form controls */
