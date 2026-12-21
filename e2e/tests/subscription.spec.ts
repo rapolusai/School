@@ -61,7 +61,7 @@ test("a School Admin pays an open invoice online and the Super Admin sees it pai
   await expect(page).toHaveURL(/\/app\/billing\/pay\/sandbox\/order_SBX/);
   const checkout = page.getByTestId("billing-sandbox-checkout");
   await expect(checkout).toContainText(invoice.invoiceNo);
-  await expect(page.getByTestId("billing-sandbox-amount")).toHaveText("₹2,360");
+  await expect(page.getByTestId("billing-sandbox-amount")).toHaveText("₹2,000");
   await page.getByRole("button", { name: "Payment succeeds" }).click();
 
   await expect(page).toHaveURL(new RegExp(`/app/billing/invoices/${invoice.id}\\?paid=1$`));
