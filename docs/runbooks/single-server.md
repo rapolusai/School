@@ -298,6 +298,39 @@ container by hand (as `--drill` does) and copy the rows over with `psql`.
 - Keep SSH limited to your IP (or closed, with Session Manager) and keep `unattended-upgrades` on.
 - `/actuator/*` answers 404 from outside; the containers check their health internally.
 
+## Shared server (behind an existing proxy)
+
+**Owner decision, 2026-12-21:** to save money, Akshara first runs on the existing ParkingPilotAI server (and
+ApartmentCare later), and must not disturb the other apps there. Dedicated servers come when users grow.
+
+Set `SHARED_PROXY=1` in `.env`. `compose.sh` then adds `docker-compose.shared.yml`:
+
+- Akshara publishes **no public port**. Its Caddy listens only on `127.0.0.1:${LOCAL_HTTP_PORT:-8088}` over
+  plain HTTP (`caddy/Caddyfile.shared`); the server's existing proxy keeps 80/443 and HTTPS.
+- CPU caps (db 0.75, api 1.0, web 0.5, caddy 0.25 cores) on top of the memory caps (2.3 GB total).
+- Own Docker project (`akshara`), own volumes, own private network (pick a `DOCKER_SUBNET` that
+  `docker network inspect` shows is unused), own PostgreSQL with no published port.
+
+Steps on the shared server:
+
+1. Check first (read only): `free -h`, `df -h /`, `docker compose version` (2.24+ needed),
+   `sudo ss -ltnp` (8088 must be free), which proxy owns 80/443, and the subnets of the existing networks.
+2. Clone to `/opt/akshara`, `./generate-secrets.sh`, fill `.env`, add `SHARED_PROXY=1` (and `LOCAL_HTTP_PORT`,
+   `DOCKER_SUBNET` if needed). Add swap only if the server has none.
+3. `infra/single-server/deploy.sh <ref>`; image builds take CPU, so deploy at a quiet hour. The smoke test calls
+   `http://127.0.0.1:8088/login` directly.
+4. DNS: A record `app` → the server's public IP (never touch `@` or `www`).
+5. Add the site to the existing proxy: `shared-proxy/nginx-akshara.conf` (nginx + certbot) or
+   `shared-proxy/Caddyfile-akshara.snippet` (Caddy). Always test the config, then **reload** (not restart).
+6. Check `https://app.rapolu.in` and that the other apps still answer as before.
+
+Undo: remove the proxy site and reload, then `./compose.sh down` (stops only Akshara's containers).
+Another app (ApartmentCare) gets its own folder, subdomain, local port (for example 8089) and caps the same way.
+
+Moving to a new or dedicated server: set it up, copy `.env`, restore the latest backup (`backup/restore.sh`),
+deploy, then point the `app` record at the new IP. On a server of its own, remove `SHARED_PROXY=1` and Akshara's
+Caddy takes 80/443 and HTTPS itself.
+
 ## 10. Moving to the managed setup (`infra/terraform`)
 
 Move when one of these becomes true: the CPU stays above ~60% or the server swaps during school hours; downtime

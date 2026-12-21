@@ -1,0 +1,41 @@
+# Caddy for "shared server" mode (docker-compose.shared.yml): the server's existing proxy owns 80/443 and HTTPS,
+# and forwards app traffic here over plain HTTP on 127.0.0.1. Same routing as caddy/Caddyfile.
+{
+	admin localhost:2019
+	auto_https off
+	servers {
+		# The existing proxy reaches this container from the Docker bridge (a private address): keep the client
+		# address and scheme it sends (X-Forwarded-For, X-Forwarded-Proto), so rate limits see the real client.
+		trusted_proxies static private_ranges
+	}
+}
+
+:80 {
+	encode zstd gzip
+
+	request_body {
+		max_size 30MB
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		-Server
+	}
+
+	handle /actuator* {
+		respond 404
+	}
+
+	handle /api/* {
+		reverse_proxy api:8080
+	}
+
+	handle {
+		reverse_proxy web:3000
+	}
+
+	log {
+		output stdout
+		format json
+	}
+}
