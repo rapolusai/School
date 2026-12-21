@@ -19,33 +19,44 @@ import type {
 export const SCHOOL_ADMIN_BILLING = ["dashboard.view", "settings.manage", "billing.read", "users.read"];
 export const BILLING_READ_ONLY = ["dashboard.view", "billing.read"];
 
+export const SLABS = [
+  { upToStudents: 150, yearlyPricePaise: 9_999_00, monthlyPricePaise: 999_90 },
+  { upToStudents: 350, yearlyPricePaise: 14_999_00, monthlyPricePaise: 1_499_90 },
+  { upToStudents: 700, yearlyPricePaise: 17_999_00, monthlyPricePaise: 1_799_90 },
+  { upToStudents: 1500, yearlyPricePaise: 24_999_00, monthlyPricePaise: 2_499_90 },
+  { upToStudents: 2500, yearlyPricePaise: 39_999_00, monthlyPricePaise: 3_999_90 },
+];
+
 export const PLANS: PlanView[] = [
   {
     plan: "STARTER",
-    pricePerStudentPerYearPaise: 83_00,
-    pricePerStudentPerMonthPaise: 8_30,
-    maxStudents: 300,
-    maxBranches: 1,
+    offered: true,
+    slabs: SLABS,
+    aboveTopSlabPerStudentPerYearPaise: 16_00,
+    maxStudents: null,
+    maxBranches: null,
     features: ["core", "fees_online", "parent_app", "email_support"],
     notIncluded: ["transport_library", "report_cards", "api_access"],
-    popular: false,
-    schools: null,
-  },
-  {
-    plan: "GROWTH",
-    pricePerStudentPerYearPaise: 200_00,
-    pricePerStudentPerMonthPaise: 20_00,
-    maxStudents: 1500,
-    maxBranches: 3,
-    features: ["everything_starter", "exams_timetable", "transport_library", "sms_credits", "priority_support"],
-    notIncluded: ["api_access"],
     popular: true,
     schools: null,
   },
   {
+    plan: "GROWTH",
+    offered: false,
+    slabs: SLABS,
+    aboveTopSlabPerStudentPerYearPaise: 16_00,
+    maxStudents: null,
+    maxBranches: null,
+    features: ["everything_starter", "exams_timetable", "transport_library", "sms_credits", "priority_support"],
+    notIncluded: ["api_access"],
+    popular: false,
+    schools: null,
+  },
+  {
     plan: "ENTERPRISE",
-    pricePerStudentPerYearPaise: 500_00,
-    pricePerStudentPerMonthPaise: 50_00,
+    offered: false,
+    slabs: SLABS,
+    aboveTopSlabPerStudentPerYearPaise: 16_00,
     maxStudents: null,
     maxBranches: null,
     features: ["everything_growth", "custom_domain", "api_access", "success_manager", "dedicated_database"],
@@ -285,3 +296,6 @@ export function renderInSchool(permissions: string[], ui: React.ReactNode) {
     </AuthContext.Provider>,
   );
 }
+
+/** What the public catalogue and a school's billing page send: only the plans on offer. */
+export const OFFERED_PLANS: PlanView[] = PLANS.filter((p) => p.offered);

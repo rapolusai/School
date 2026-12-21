@@ -76,7 +76,7 @@ jobs:
 
   e2e:
     name: End-to-end (Playwright against the real API and web app)
-    # Pinned: ubuntu-latest moved to 26.04, which this Playwright version cannot install Chromium on.
+    # Pinned: ubuntu-latest moved to 26.04, which the pinned Playwright's Chromium does not support yet.
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     needs: [api, web]

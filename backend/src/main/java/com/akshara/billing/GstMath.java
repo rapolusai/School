@@ -18,12 +18,14 @@ public final class GstMath {
 
     private static final int FULL_BP = 10_000;
 
-    /** The two ways 18% GST is split. */
+    /** The two ways 18% GST is split, or NONE: no GST, because Akshara is not registered for GST. */
     public enum Split {
         /** Same state: central and state tax, 9% each. */
         CGST_SGST,
         /** Another state: integrated tax, 18%. */
-        IGST
+        IGST,
+        /** No GST at all: a seller that is not registered for GST may not charge it. */
+        NONE
     }
 
     /** The taxes on a taxable value. {@code total} is the taxable value plus every tax. */
@@ -49,6 +51,14 @@ public final class GstMath {
         }
         long igst = percentOf(taxablePaise, GST_RATE_BP);
         return new Tax(split, taxablePaise, 0, 0, igst, taxablePaise + igst);
+    }
+
+    /** No tax: the total is the taxable value. For a seller that is not registered for GST. */
+    public static Tax none(long taxablePaise) {
+        if (taxablePaise < 0) {
+            throw new IllegalArgumentException("taxable value must not be negative");
+        }
+        return new Tax(Split.NONE, taxablePaise, 0, 0, 0, taxablePaise);
     }
 
     /** {@code basisPoints} (1% = 100) of an amount, rounded half up to whole paise. */

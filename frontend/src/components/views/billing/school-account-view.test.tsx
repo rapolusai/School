@@ -52,19 +52,20 @@ beforeEach(() => {
 });
 
 describe("subscription form rules", () => {
-  it("takes whole numbers of students within the plan and prices a period like the API", () => {
+  it("takes whole numbers of students, with no limit, and prices a period by slab like the API", () => {
     expect(parseStudents("1,250")).toBe(1250);
     expect(parseStudents("0")).toBeNull();
     expect(parseStudents("12.5")).toBeNull();
     expect(parseStudents("100001")).toBeNull();
     const values = { plan: "STARTER" as const, billingCycle: "YEARLY" as const, billedStudents: "301", periodStart: "" };
-    expect(subscriptionProblems(values, PLANS, true)).toEqual({ billedStudents: "billing.start.overPlan" });
+    expect(subscriptionProblems(values, PLANS, true)).toEqual({});
     expect(subscriptionProblems({ ...values, plan: "GROWTH" }, PLANS, true)).toEqual({});
     expect(subscriptionProblems({ ...values, billedStudents: "" }, PLANS, true)).toEqual({
       billedStudents: "billing.start.studentsInvalid",
     });
-    expect(periodPricePaise(PLANS[1], "YEARLY", 250)).toBe(50_000_00);
-    expect(periodPricePaise(PLANS[0], "MONTHLY", 120)).toBe(996_00);
+    expect(periodPricePaise(PLANS[1], "YEARLY", 250)).toBe(14_999_00);
+    expect(periodPricePaise(PLANS[0], "MONTHLY", 120)).toBe(999_90);
+    expect(periodPricePaise(PLANS[0], "YEARLY", 3_000)).toBe(47_999_00);
   });
 
   it("checks a payment against the balance and today", () => {
@@ -93,16 +94,12 @@ describe("SchoolAccountView", () => {
     expect(await screen.findByRole("heading", { name: "Sunrise Public School" })).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Start paid subscription" }));
     const dialog = await screen.findByRole("dialog", { name: "Start a paid subscription" });
-    // 240 students on roll are suggested; Starter covers 300.
+    // 240 students on roll are suggested; there is no student limit, the slab sets the price.
     expect(within(dialog).getByLabelText("Billed students")).toHaveValue("240");
     await user.clear(within(dialog).getByLabelText("Billed students"));
     await user.type(within(dialog).getByLabelText("Billed students"), "400");
-    await user.click(within(dialog).getByRole("button", { name: "Start and issue invoice" }));
-    expect(await within(dialog).findByText(/does not cover that many students/)).toBeInTheDocument();
-    expect(api.start).not.toHaveBeenCalled();
-
+    expect(within(dialog).getByTestId("subscription-price")).toHaveTextContent("₹17,999 + GST 18%, yearly");
     await user.selectOptions(within(dialog).getByLabelText("Plan"), "GROWTH");
-    expect(within(dialog).getByTestId("subscription-price")).toHaveTextContent("₹80,000 + GST 18%, yearly");
     api.account.mockResolvedValue(account({ school: { ...SUNRISE_SUMMARY, status: "ACTIVE", plan: "GROWTH" }, subscription: PAYING, invoices: [invoiceSummary()] }));
     await user.click(within(dialog).getByRole("button", { name: "Start and issue invoice" }));
     await waitFor(() =>
@@ -199,10 +196,10 @@ describe("SchoolAccountView", () => {
     );
     renderAsSuperAdmin(<SchoolAccountView id="t1" />);
     expect(await screen.findByTestId("account-pending-plan")).toHaveTextContent(
-      "Moving to Starter on 9 Oct 2027 (chosen by the school)",
+      "Moving to All-in-one on 9 Oct 2027 (chosen by the school)",
     );
     expect(screen.getByTestId("account-cancelling")).toHaveTextContent("Cancelled by the school: ends on 8 Oct 2027");
-    expect(screen.getByText("₹20,750 + GST (250 students × ₹83)")).toBeInTheDocument();
+    expect(screen.getByText("₹20,750 + GST (for 250 students)")).toBeInTheDocument();
   });
 
   it("cancels for a school at period end with a reason, and takes it back", async () => {

@@ -105,6 +105,11 @@ due) and `grace_restarted_on` (the last reactivation).
 
 ## 3. Plan limits
 
+> **Since December 2026 no plan sets a limit**: All-in-one and the old Growth and Enterprise plans have every feature
+> and no student or branch limit ([phase-1-billing.md](phase-1-billing.md), "Plans"). The checks below stay in code
+> and apply only if a plan sets limits again. Upgrades and downgrades between plans are likewise no longer offered: a
+> school on an old plan can only switch to All-in-one from its next renewal.
+
 The plans' limits ([phase-1-billing.md](phase-1-billing.md), "Plans") are enforced by the API, not only shown on the
 Billing page. **They apply once the school pays** (status `ACTIVE` or `PAST_DUE`): a school in its trial can try every
 module and load its whole roll before choosing a plan.

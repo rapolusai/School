@@ -549,7 +549,9 @@ function healthTiles(summary: DashboardSummary, t: Translate): Record<"inInfirma
             label: t("health.tile.staffChecks"),
             value: String((h.verificationsDue ?? 0) + (h.verificationsMissing ?? 0)),
             sub:
-              h.drillDue === "OVERDUE" || h.drillDue === "MISSING"
+              h.drillDue === "MISSING"
+                ? t("health.tile.drillNone")
+                : h.drillDue === "OVERDUE"
                 ? t("health.tile.drillOverdue")
                 : h.drillDue === "DUE_SOON"
                   ? t("health.tile.drillDueSoon")
@@ -670,6 +672,8 @@ function StaffDashboardBody({ me, summary }: { me: Me; summary: DashboardSummary
         ) : null}
       </div>
 
+      {can(PERMISSIONS.settingsManage) ? <GettingStarted summary={summary} t={t} /> : null}
+
       {tiles.length > 0 ? (
         <ul className="rep-kpis" data-testid="dashboard-tiles">
           {tiles.map((tile) => (
@@ -697,6 +701,71 @@ function StaffDashboardBody({ me, summary }: { me: Me; summary: DashboardSummary
           ))}
         </div>
       ) : null}
+    </section>
+  );
+}
+
+type SetupStep = { key: "year" | "classes" | "people" | "fees" | "logins"; href: string; done: boolean | null };
+
+/**
+ * The first steps for a new school, worked out from the dashboard summary: academic year, classes and sections,
+ * students and staff, fee structures and staff logins. Null once every step it can check is done, so an established
+ * school never sees it. A step the admin cannot see the data for (null) is shown as a link without a tick.
+ */
+export function setupSteps(summary: DashboardSummary): SetupStep[] | null {
+  const steps: SetupStep[] = [
+    { key: "year", href: "/app/setup", done: summary.academicYearName !== null },
+    { key: "classes", href: "/app/setup", done: summary.attendance ? summary.attendance.sectionCount > 0 : null },
+    { key: "people", href: "/app/setup", done: summary.students ? summary.students.onRoll > 0 : null },
+    {
+      key: "fees",
+      href: "/app/fees/structures",
+      done: summary.fees
+        ? summary.fees.outstandingPaise > 0 || summary.fees.thisMonth.receiptCount > 0
+        : null,
+    },
+    { key: "logins", href: "/app/users", done: summary.staff ? summary.staff.activeStaff > 1 : null },
+  ];
+  return steps.every((s) => s.done !== false) ? null : steps;
+}
+
+function GettingStarted({ summary, t }: { summary: DashboardSummary; t: Translate }) {
+  const steps = setupSteps(summary);
+  if (!steps) return null;
+  const done = steps.filter((s) => s.done).length;
+  const next = steps.find((s) => s.done === false);
+  return (
+    <section className="card flex flex-col gap-3" aria-labelledby="getting-started-title" data-testid="getting-started">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h3 id="getting-started-title">{t("reports.start.title")}</h3>
+        <span className="text-[13px] text-ink-3">{t("reports.start.progress", { done, total: steps.length })}</span>
+      </div>
+      <p className="text-[13.5px] text-ink-2">{t("reports.start.intro")}</p>
+      <ol className="flex flex-col gap-2">
+        {steps.map((step, i) => (
+          <li key={step.key} className="flex items-start gap-2.5" data-testid={`start-${step.key}`} data-done={step.done ? "true" : "false"}>
+            <span
+              aria-hidden="true"
+              className={`mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${
+                step.done ? "bg-good text-white" : "border border-line text-ink-3"
+              }`}
+            >
+              {step.done ? "✓" : i + 1}
+            </span>
+            <span className="min-w-0">
+              {step.done ? (
+                <span className="text-ink-3 line-through">{t(`reports.start.${step.key}`)}</span>
+              ) : (
+                <Link href={step.href} className={`link${step === next ? " font-semibold" : ""}`}>
+                  {t(`reports.start.${step.key}`)}
+                </Link>
+              )}
+              {step.done ? <span className="sr-only"> {t("reports.start.doneLabel")}</span> : null}
+              <span className="block text-[12.5px] text-ink-3">{t(`reports.start.${step.key}Hint`)}</span>
+            </span>
+          </li>
+        ))}
+      </ol>
     </section>
   );
 }

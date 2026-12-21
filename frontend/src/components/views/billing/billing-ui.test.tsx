@@ -111,6 +111,35 @@ describe("InvoiceDocument", () => {
     expect(within(doc).getByText("Unpaid")).toBeInTheDocument();
   });
 
+  it("prints a plain invoice without GST, GSTIN or SAC while Akshara is not registered for GST", () => {
+    renderInSchool(
+      BILLING_READ_ONLY,
+      <InvoiceDocument
+        invoice={invoice({
+          taxSplit: "NONE",
+          cgstRateBp: 0,
+          sgstRateBp: 0,
+          cgstPaise: 0,
+          sgstPaise: 0,
+          totalPaise: 50_000_00,
+          balancePaise: 50_000_00,
+          amountInWords: "Rupees Fifty Thousand Only",
+          sample: false,
+        })}
+      />,
+    );
+    const doc = screen.getByRole("article", { name: "Invoice AKS/26-27/000007" });
+    expect(within(doc).getByRole("heading", { name: "Invoice" })).toBeInTheDocument();
+    expect(within(doc).queryByText("Tax invoice")).not.toBeInTheDocument();
+    expect(within(doc).queryByText(/GSTIN/)).not.toBeInTheDocument();
+    expect(within(doc).queryByText(/CGST|SGST|IGST/)).not.toBeInTheDocument();
+    expect(within(doc).queryByText("998315")).not.toBeInTheDocument();
+    expect(within(doc).queryByText("Taxable value")).not.toBeInTheDocument();
+    expect(within(doc).getByTestId("invoice-total")).toHaveTextContent("₹50,000");
+    expect(within(doc).getByText("Rupees Fifty Thousand Only")).toBeInTheDocument();
+    expect(screen.queryByTestId("invoice-sample")).not.toBeInTheDocument();
+  });
+
   it("shows IGST for a school in another state, the payments and a paid status", () => {
     renderInSchool(
       BILLING_READ_ONLY,
@@ -175,18 +204,20 @@ describe("InvoiceDocument", () => {
 });
 
 describe("PlanCards", () => {
-  it("shows prices per student, limits and features, and marks the current plan", () => {
+  it("shows the price for each school size, no limits, and marks the current plan", () => {
     renderInSchool(BILLING_READ_ONLY, <PlanCards plans={PLANS} current="STARTER" />);
-    const starter = screen.getByRole("region", { name: "Starter" });
-    expect(within(starter).getByText("Current plan")).toBeInTheDocument();
-    expect(within(starter).getByText("₹83")).toBeInTheDocument();
-    expect(within(starter).getByText("Up to 300 students · 1 branch")).toBeInTheDocument();
-    expect(within(starter).getByText("Custom report cards")).toBeInTheDocument();
-    const growth = screen.getByRole("region", { name: "Growth" });
-    expect(within(growth).getByText("Most popular")).toBeInTheDocument();
-    expect(within(growth).getByText("or ₹20 per student a month, billed monthly")).toBeInTheDocument();
-    const enterprise = screen.getByRole("region", { name: "Enterprise" });
-    expect(within(enterprise).getByText("Unlimited students · unlimited branches")).toBeInTheDocument();
+    const plan = screen.getByRole("region", { name: "All-in-one" });
+    expect(within(plan).getByText("Current plan")).toBeInTheDocument();
+    expect(within(plan).getByText("Price by school size")).toBeInTheDocument();
+    expect(within(plan).getByText("Up to 150 students")).toBeInTheDocument();
+    expect(within(plan).getByText("₹9,999")).toBeInTheDocument();
+    expect(within(plan).getByText("151–350 students")).toBeInTheDocument();
+    expect(within(plan).getByText("₹14,999")).toBeInTheDocument();
+    expect(within(plan).getByText("1,501–2,500 students")).toBeInTheDocument();
+    expect(
+      within(plan).getByText("Above 2,500 students: ₹16 a year for each further student"),
+    ).toBeInTheDocument();
+    expect(within(plan).getByText("Unlimited students · unlimited branches")).toBeInTheDocument();
   });
 });
 

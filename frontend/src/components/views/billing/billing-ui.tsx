@@ -127,6 +127,46 @@ export function noticeText(notice: BillingNotice, t: Translate, locale: string):
 /* ------------------------------------------------------------------ plans */
 
 /** The plan catalogue as cards. `current` marks the school's plan; `schools` counts show for the Super Admin. */
+/** A plan's yearly price for each school size, with the monthly price and the rate above the largest slab. */
+export function SlabPrices({ plan }: { plan: PlanView }) {
+  const { t } = useI18n();
+  const top = plan.slabs[plan.slabs.length - 1];
+  return (
+    <div className="flex flex-col gap-1" data-testid="plan-slabs">
+      <p className="text-[13px] font-semibold text-ink-2">{t("billing.plans.slabsTitle")}</p>
+      <table className="w-full text-[13.5px]">
+        <tbody>
+          {plan.slabs.map((slab, i) => (
+            <tr key={slab.upToStudents}>
+              <td className="py-0.5 pr-2 text-ink-2">
+                {i === 0
+                  ? t("billing.plans.upToStudents", { count: slab.upToStudents.toLocaleString("en-IN") })
+                  : t("billing.plans.slabRange", {
+                      from: (plan.slabs[i - 1].upToStudents + 1).toLocaleString("en-IN"),
+                      to: slab.upToStudents.toLocaleString("en-IN"),
+                    })}
+              </td>
+              <td className="py-0.5 text-right">
+                <b className="num">{formatPaise(slab.yearlyPricePaise)}</b>{" "}
+                <span className="text-[12.5px] text-ink-3">{t("billing.plans.perYear")}</span>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {top ? (
+        <p className="text-[12.5px] text-ink-3">
+          {t("billing.plans.aboveTop", {
+            count: top.upToStudents.toLocaleString("en-IN"),
+            amount: formatPaise(plan.aboveTopSlabPerStudentPerYearPaise),
+          })}
+        </p>
+      ) : null}
+      <p className="text-[12.5px] text-ink-3">{t("billing.plans.monthlyNote")}</p>
+    </div>
+  );
+}
+
 /** The plans side by side; `action` adds a control at the foot of each card (the School Admin's plan change). */
 export function PlanCards({
   plans,
@@ -139,7 +179,10 @@ export function PlanCards({
 }) {
   const { t } = useI18n();
   return (
-    <div className="grid gap-3 md:grid-cols-3" data-testid="plan-cards">
+    <div
+      className={plans.length === 1 ? "grid max-w-xl gap-3" : "grid gap-3 md:grid-cols-3"}
+      data-testid="plan-cards"
+    >
       {plans.map((plan) => {
         const isCurrent = plan.plan === current;
         return (
@@ -157,13 +200,7 @@ export function PlanCards({
                 <Pill tone="info">{t("billing.plans.popular")}</Pill>
               ) : null}
             </div>
-            <p>
-              <span className="kpi-value">{formatPaise(plan.pricePerStudentPerYearPaise)}</span>{" "}
-              <span className="text-[13px] text-ink-3">{t("billing.plans.perStudentYear")}</span>
-            </p>
-            <p className="text-[13px] text-ink-3">
-              {t("billing.plans.perStudentMonth", { amount: formatPaise(plan.pricePerStudentPerMonthPaise) })}
-            </p>
+            <SlabPrices plan={plan} />
             <p className="text-[13.5px] font-semibold">
               {plan.maxStudents === null
                 ? t("billing.plans.unlimitedStudents")

@@ -17,17 +17,27 @@ public final class BillingViews {
     }
 
     /**
-     * A plan of the catalogue. Prices are per student, before GST; a month costs a tenth of a year. {@code schools} is
-     * how many schools are on the plan (Super Admin only; null for schools).
+     * A plan of the catalogue. Prices are per school, by its number of students ({@code slabs}), before GST; a month
+     * costs a tenth of a year. Above the largest slab each further student adds
+     * {@code aboveTopSlabPerStudentPerYearPaise} a year. {@code offered}: whether a school can choose the plan.
+     * {@code schools} is how many schools are on the plan (Super Admin only; null for schools).
      */
-    public record PlanView(Plan plan, long pricePerStudentPerYearPaise, long pricePerStudentPerMonthPaise,
+    public record PlanView(Plan plan, List<SlabView> slabs, long aboveTopSlabPerStudentPerYearPaise,
             Integer maxStudents, Integer maxBranches, List<String> features, List<String> notIncluded,
-            boolean popular, Long schools) {
+            boolean popular, boolean offered, Long schools) {
 
         static PlanView of(PlanCatalog.PlanInfo p, Long schools) {
-            return new PlanView(p.plan(), p.pricePerStudentPerYearPaise(), p.unitPricePaise(BillingCycle.MONTHLY),
-                    p.maxStudents(), p.maxBranches(), p.features(), p.notIncluded(), p.popular(), schools);
+            List<SlabView> slabs = PlanCatalog.slabs().stream()
+                    .map(s -> new SlabView(s.upToStudents(), s.yearlyPricePaise(),
+                            BillingCycle.MONTHLY.periodPricePaise(s.yearlyPricePaise())))
+                    .toList();
+            return new PlanView(p.plan(), slabs, PlanCatalog.ABOVE_TOP_SLAB_PER_STUDENT_PAISE, p.maxStudents(),
+                    p.maxBranches(), p.features(), p.notIncluded(), p.popular(), p.offered(), schools);
         }
+    }
+
+    /** One price slab: a school of up to {@code upToStudents} students pays these prices, before GST. */
+    public record SlabView(int upToStudents, long yearlyPricePaise, long monthlyPricePaise) {
     }
 
     /** The school as the buyer on its invoices. Every field is null until set. */
@@ -38,15 +48,15 @@ public final class BillingViews {
 
     /**
      * A paying school's subscription. {@code periodStart}–{@code periodEnd} is the latest period invoiced (the current
-     * one, or the next once its renewal invoice is out); the next renewal is the day after it ends. The next invoice is
-     * {@code billedStudents × unitPricePaise} before GST ({@code nextInvoiceTaxablePaise}), at the current plan and
-     * cycle.
+     * one, or the next once its renewal invoice is out); the next renewal is the day after it ends.
+     * {@code unitPricePaise} is the price of one period for {@code billedStudents} at the current plan and cycle (the
+     * price of the school's slab), before GST.
      */
     /**
      * {@code pendingPlan}: a downgrade the school scheduled for {@code nextRenewalOn} (the next invoice is priced at
      * it). {@code cancelAtPeriodEnd}: the school cancelled; it is not renewed and is suspended after
-     * {@code periodEnd}. The next invoice is {@code nextBilledStudents} at {@code nextUnitPricePaise}
-     * ({@code nextInvoiceTaxablePaise} before GST).
+     * {@code periodEnd}. The next invoice is for {@code nextBilledStudents}, priced
+     * {@code nextUnitPricePaise} ({@code nextInvoiceTaxablePaise}, the same amount, before GST).
      */
     public record SubscriptionView(BillingCycle billingCycle, int billedStudents, LocalDate periodStart,
             LocalDate periodEnd, LocalDate nextRenewalOn, LocalDate paidSince, long unitPricePaise,
@@ -108,17 +118,19 @@ public final class BillingViews {
     /**
      * The school's own Billing page. {@code trialDaysLeft} is null when the school is not on trial.
      * {@code cancellation} is null unless the school cancelled. {@code onlinePayments} is false while Akshara has no
-     * payment gateway switched on (invoices are then paid by bank transfer).
+     * payment gateway switched on (invoices are then paid by bank transfer). {@code gstRegistered} is false while
+     * Akshara is not registered for GST: its invoices then carry no GST.
      */
     public record SchoolBilling(TenantStatus status, Plan plan, Instant trialEndsAt, Integer trialDaysLeft,
             long activeStudents, List<PlanView> plans, SubscriptionView subscription, BillingDetails details,
-            List<InvoiceSummary> invoices, Notice notice, Cancellation cancellation, boolean onlinePayments) {
+            List<InvoiceSummary> invoices, Notice notice, Cancellation cancellation, boolean onlinePayments,
+            boolean gstRegistered) {
     }
 
     /** One school's billing as the Super Admin manages it. {@code cancellation} is null unless it cancelled. */
     public record SchoolAccount(TenantSummary school, long activeStudents, SubscriptionView subscription,
             BillingDetails details, Suspension suspension, List<InvoiceSummary> invoices, long unpaidPaise,
-            long overduePaise, Notice notice, Cancellation cancellation) {
+            long overduePaise, Notice notice, Cancellation cancellation, boolean gstRegistered) {
     }
 
     /**
@@ -183,7 +195,7 @@ public final class BillingViews {
     /**
      * What changing to {@code plan} would do now (GET /api/billing/plan/quote). {@code kind}: SAME, TRIAL (a school
      * not paying yet: at once, free), UPGRADE (at once; for a paying school with a live invoice for the period, an
-     * invoice for the rest of it: {@code remainingDays} of {@code periodDays}, {@code unitPricePaise} a student for
+     * invoice for the rest of it: {@code remainingDays} of {@code periodDays}, {@code unitPricePaise} for
      * {@code billedStudents}, {@code taxablePaise} plus GST = {@code totalPaise}) or DOWNGRADE (on {@code effectiveOn},
      * the next renewal). {@code allowed} is false when the plan does not cover the students on roll.
      */

@@ -1,5 +1,7 @@
 "use client";
 
+import { Check } from "lucide-react";
+import Link from "next/link";
 import { BrandMark } from "@/components/brand";
 import { LanguageSelect, ThemeToggle } from "@/components/preferences";
 import { useI18n } from "@/lib/i18n";
@@ -20,13 +22,23 @@ export function AuthLayout({
       <section className="auth-art" aria-label={t("app.fullName")}>
         <div className="ruled" aria-hidden="true" />
         <div className="margin" aria-hidden="true" />
-        <div className="brand relative">
+        <Link href="/" className="brand auth-home-link relative" aria-label={t("login.art.home")}>
           <BrandMark />
           {t("app.fullName")}
-        </div>
+        </Link>
         <div className="relative flex flex-col gap-4">
           <p className="auth-headline">{title}</p>
           <p>{body}</p>
+          <ul className="auth-highlights">
+            {(["login.art.point.attendance", "login.art.point.fees", "login.art.point.whatsapp", "login.art.point.reports"] as const).map(
+              (key) => (
+                <li key={key}>
+                  <Check size={16} aria-hidden="true" />
+                  {t(key)}
+                </li>
+              ),
+            )}
+          </ul>
         </div>
         <dl className="auth-stats">
           {(

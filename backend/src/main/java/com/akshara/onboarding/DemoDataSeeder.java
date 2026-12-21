@@ -144,7 +144,7 @@ public class DemoDataSeeder implements ApplicationRunner {
         }
         Actor seeder = new Actor(null, "Demo data");
         var school = provisioning.provision(new SchoolProvisioning.NewSchool("Akshara Demo School", DEMO_CODE,
-                Board.CBSE, "Hyderabad", Plan.GROWTH, "Priya Nair", "admin" + DEMO_DOMAIN, password),
+                Board.CBSE, "Hyderabad", Plan.STARTER, "Priya Nair", "admin" + DEMO_DOMAIN, password),
                 TenantStatus.TRIAL, Instant.now().plus(30, ChronoUnit.DAYS), seeder);
         String hash = passwordEncoder.encode(password);
         Map<String, UUID> userIds = new HashMap<>();

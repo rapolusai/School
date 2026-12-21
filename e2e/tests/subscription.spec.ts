@@ -3,7 +3,7 @@ import { adminCredentials, loginViaApi, loginViaUi, mainNav, newSchool, signupVi
 
 /**
  * A School Admin manages the school's own subscription (docs/api/phase-3-subscriptions.md): pays an open invoice
- * online through the sandbox gateway, and changes the plan (upgrade, downgrade, cancellation). Needs the stack's bootstrap Super Admin (E2E_PLATFORM_EMAIL /
+ * online through the sandbox gateway, moves from an old plan to the one All-in-one plan, and cancels. Needs the stack's bootstrap Super Admin (E2E_PLATFORM_EMAIL /
  * E2E_PLATFORM_PASSWORD) to start the paid subscription; skipped without them. The stack must run the billing
  * gateway in sandbox mode (the default).
  */
@@ -30,7 +30,7 @@ async function platformToken(request: APIRequestContext): Promise<string> {
 }
 
 /** A trial school in Telangana converted to a paid plan (yearly, 10 students) through the Super Admin's API. */
-async function payingSchool(request: APIRequestContext, tag: string, plan = "GROWTH") {
+async function payingSchool(request: APIRequestContext, tag: string, plan = "STARTER") {
   const school = newSchool(tag);
   const { tenantId } = await signupViaApi(request, school);
   const headers = { Authorization: `Bearer ${await platformToken(request)}` };
@@ -61,7 +61,7 @@ test("a School Admin pays an open invoice online and the Super Admin sees it pai
   await expect(page).toHaveURL(/\/app\/billing\/pay\/sandbox\/order_SBX/);
   const checkout = page.getByTestId("billing-sandbox-checkout");
   await expect(checkout).toContainText(invoice.invoiceNo);
-  await expect(page.getByTestId("billing-sandbox-amount")).toHaveText("₹2,360");
+  await expect(page.getByTestId("billing-sandbox-amount")).toHaveText("₹9,999");
   await page.getByRole("button", { name: "Payment succeeds" }).click();
 
   await expect(page).toHaveURL(new RegExp(`/app/billing/invoices/${invoice.id}\\?paid=1$`));
@@ -92,49 +92,32 @@ test("a failed sandbox payment charges nothing and can be tried again", async ({
   await expect(page.getByTestId("invoices-table")).toContainText("Unpaid");
 });
 
-test("a Starter school upgrades from Billing: locked menu items open, with an invoice for the rest of the period", async ({
+test("a paying school has every module open, with no plan to upgrade to", async ({ page, request }) => {
+  const { school } = await payingSchool(request, "allin");
+  await loginViaUi(page, adminCredentials(school));
+  await expect(page).toHaveURL(/\/app\/dashboard$/);
+  await expect(page.locator('[data-testid^="nav-locked-"]')).toHaveCount(0);
+  await expect(mainNav(page).getByRole("link", { name: "Library", exact: true })).toBeVisible();
+  await page.goto("/app/billing");
+  await expect(page.getByTestId("billing-plan-name")).toHaveText("All-in-one");
+  await expect(page.getByTestId("plan-slabs")).toContainText("₹9,999");
+  await expect(page.locator('[data-testid^="plan-change-"]')).toHaveCount(0);
+});
+
+test("a school on an old plan switches to All-in-one at renewal, and can cancel and take both back", async ({
   page,
   request,
 }) => {
-  const { school, headers, base } = await payingSchool(request, "upgrade", "STARTER");
-  await loginViaUi(page, adminCredentials(school));
-  await expect(page).toHaveURL(/\/app\/dashboard$/);
-  // Starter leaves out transport, library and inventory: the menu offers an upgrade instead.
-  const locked = page.getByTestId("nav-locked-library");
-  await expect(locked).toContainText("Upgrade");
-  await locked.click();
-  await expect(page).toHaveURL(/\/app\/billing\?upgrade=library$/);
-  await expect(page.getByTestId("billing-upgrade-notice")).toContainText("Library is not in your current plan");
-
-  await page.getByRole("button", { name: "Upgrade: Growth plan" }).click();
-  const dialog = page.getByRole("dialog", { name: "Change to Growth" });
-  await expect(dialog.getByTestId("plan-change-quote")).toContainText("An invoice for the rest of this period");
-  await dialog.getByRole("button", { name: "Change plan" }).click();
-  await expect(page.getByText("The school is now on Growth.")).toBeVisible();
-  await expect(page.getByTestId("billing-plan-name")).toHaveText("Growth");
-  await expect(page.getByTestId("invoices-table").getByRole("row")).toHaveCount(3);
-  await expect(page.getByTestId("nav-locked-library")).toHaveCount(0);
-  await expect(mainNav(page).getByRole("link", { name: "Library", exact: true })).toBeVisible();
-
-  const account = (await (await request.get(base, { headers })).json()) as {
-    school: { plan: string };
-    invoices: { kind: string; previousPlan: string | null }[];
-  };
-  expect(account.school.plan).toBe("GROWTH");
-  expect(account.invoices[0]).toMatchObject({ kind: "UPGRADE", previousPlan: "STARTER" });
-});
-
-test("a School Admin schedules a downgrade and a cancellation, and takes both back", async ({ page, request }) => {
-  const { school, headers, base } = await payingSchool(request, "downgrade");
+  const { school, headers, base } = await payingSchool(request, "oldplan", "GROWTH");
   await loginViaUi(page, adminCredentials(school));
   await expect(page).toHaveURL(/\/app\/dashboard$/);
   await page.goto("/app/billing");
 
-  await page.getByRole("button", { name: "Downgrade: Starter plan" }).click();
-  const dialog = page.getByRole("dialog", { name: "Change to Starter" });
+  await page.getByRole("button", { name: "Switch to this plan: All-in-one plan" }).click();
+  const dialog = page.getByRole("dialog", { name: "Change to All-in-one" });
   await expect(dialog.getByTestId("plan-change-quote")).toContainText("when the next period starts");
   await dialog.getByRole("button", { name: "Change plan" }).click();
-  await expect(page.getByTestId("billing-pending-plan")).toContainText("Moving to Starter");
+  await expect(page.getByTestId("billing-pending-plan")).toContainText("Moving to All-in-one");
   await expect(page.getByTestId("billing-plan-name")).toHaveText("Growth");
   type Account = { subscription: { pendingPlan: string | null; cancelAtPeriodEnd: boolean } };
   let account = (await (await request.get(base, { headers })).json()) as Account;

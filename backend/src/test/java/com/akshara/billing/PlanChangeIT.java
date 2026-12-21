@@ -1,12 +1,9 @@
 package com.akshara.billing;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.hamcrest.Matchers.hasItem;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -21,7 +18,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 
 import com.akshara.platform.TenantStatus;
 import com.akshara.support.BillingFixtures;
-import com.akshara.support.FeeFixtures;
 import com.akshara.support.IntegrationTest;
 import com.akshara.support.SchoolFixtures;
 import com.akshara.support.TestApi;
@@ -31,9 +27,9 @@ import com.akshara.support.TestApi.Session;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * A School Admin changes the plan from the Billing page: an upgrade at once with a prorated GST invoice, a downgrade
- * at the next renewal (refused when the students on roll do not fit), and a cancellation at the period's end that can
- * be taken back. The Super Admin sees each change, and each is audited.
+ * Akshara sells one plan with every feature. A school on it cannot move to the old Growth or Enterprise plans; a
+ * school still on one of them moves to the one plan at its next renewal. A cancellation ends the subscription at the
+ * period's end and can be taken back. The Super Admin sees each change, and each is audited.
  */
 class PlanChangeIT extends IntegrationTest {
 
@@ -61,106 +57,60 @@ class PlanChangeIT extends IntegrationTest {
     }
 
     @Test
-    void anUpgradeIsImmediateWithAProratedGstInvoiceForTheRestOfThePeriodAndASecondClickDoesNothingMore()
-            throws Exception {
-        LocalDate start = today.minusDays(100);
-        billing.start(root, school.tenantId(), "STARTER", "YEARLY", 100, start.toString());
-        api.get("/api/library/rules", admin.accessToken()).andExpect(status().isForbidden());
-
-        LocalDate end = start.plusYears(1).minusDays(1);
-        long periodDays = ChronoUnit.DAYS.between(start, end) + 1;
-        long remaining = ChronoUnit.DAYS.between(today, end) + 1;
-        long unit = BigDecimal.valueOf(200_00 - 83_00).multiply(BigDecimal.valueOf(remaining))
-                .divide(BigDecimal.valueOf(periodDays), 0, RoundingMode.HALF_UP).longValueExact();
-        long taxable = unit * 100;
-        GstMath.Tax tax = GstMath.tax(taxable, "36", "36");
-
-        api.get("/api/billing/plan/quote?plan=GROWTH", admin.accessToken())
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.kind").value("UPGRADE"))
-                .andExpect(jsonPath("$.remainingDays").value(remaining))
-                .andExpect(jsonPath("$.periodDays").value(periodDays))
-                .andExpect(jsonPath("$.unitPricePaise").value(unit))
-                .andExpect(jsonPath("$.taxablePaise").value(taxable))
-                .andExpect(jsonPath("$.totalPaise").value(tax.totalPaise()));
-
-        api.post("/api/billing/plan", admin.accessToken(), """
-                {"plan":"GROWTH"}""")
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.plan").value("GROWTH"))
-                .andExpect(jsonPath("$.invoices.length()").value(2))
-                .andExpect(jsonPath("$.invoices[0].kind").value("UPGRADE"))
-                .andExpect(jsonPath("$.invoices[0].previousPlan").value("STARTER"))
-                .andExpect(jsonPath("$.invoices[1].kind").value("PERIOD"));
-        // A second click (or tab) finds the plan changed: no second invoice.
-        api.post("/api/billing/plan", admin.accessToken(), """
-                {"plan":"GROWTH"}""")
-                .andExpect(status().isOk()).andExpect(jsonPath("$.invoices.length()").value(2));
-
-        String upgradeId = TestApi.read(api.get("/api/billing", admin.accessToken()), "$.invoices[0].id");
-        api.get("/api/billing/invoices/" + upgradeId, admin.accessToken())
-                .andExpect(jsonPath("$.plan").value("GROWTH"))
-                .andExpect(jsonPath("$.kind").value("UPGRADE"))
-                .andExpect(jsonPath("$.periodStart").value(today.toString()))
-                .andExpect(jsonPath("$.periodEnd").value(end.toString()))
-                .andExpect(jsonPath("$.billedStudents").value(100))
-                .andExpect(jsonPath("$.unitPricePaise").value(unit))
-                .andExpect(jsonPath("$.taxablePaise").value(taxable))
-                .andExpect(jsonPath("$.cgstPaise").value(tax.cgstPaise()))
-                .andExpect(jsonPath("$.sgstPaise").value(tax.sgstPaise()))
-                .andExpect(jsonPath("$.totalPaise").value(tax.totalPaise()))
-                .andExpect(jsonPath("$.sacCode").value("998315"))
-                .andExpect(jsonPath("$.invoiceNo").value(org.hamcrest.Matchers.matchesPattern("AKS/\\d{2}-\\d{2}/\\d{6}")));
-        // Unlocked at once; the next renewal is billed at the new plan; the Super Admin sees it.
+    void aSchoolOnTheOnePlanHasEveryFeatureAndCannotMoveToAnOldPlan() throws Exception {
+        billing.start(root, school.tenantId(), "STARTER", "YEARLY", 100, today.minusDays(100).toString());
+        // Every feature is open to a paying school on the one plan.
         api.get("/api/library/rules", admin.accessToken()).andExpect(status().isOk());
+
+        api.get("/api/billing/plan/quote?plan=STARTER", admin.accessToken())
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.kind").value("SAME"))
+                .andExpect(jsonPath("$.totalPaise").value(0))
+                .andExpect(jsonPath("$.allowed").value(true));
+        for (String old : List.of("GROWTH", "ENTERPRISE")) {
+            api.get("/api/billing/plan/quote?plan=" + old, admin.accessToken())
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.errors.plan").exists());
+            api.post("/api/billing/plan", admin.accessToken(), """
+                    {"plan":"%s"}""".formatted(old))
+                    .andExpect(status().isBadRequest());
+        }
+        // Choosing the plan it is on changes nothing.
+        api.post("/api/billing/plan", admin.accessToken(), """
+                {"plan":"STARTER"}""")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.plan").value("STARTER"))
+                .andExpect(jsonPath("$.invoices.length()").value(1));
         api.get(account, root.accessToken())
-                .andExpect(jsonPath("$.school.plan").value("GROWTH"))
-                .andExpect(jsonPath("$.subscription.nextInvoiceTaxablePaise").value(200_00 * 100))
-                .andExpect(jsonPath("$.invoices[0].kind").value("UPGRADE"));
-        api.get("/api/audit-events?limit=30", admin.accessToken())
-                .andExpect(jsonPath("$[?(@.action == 'subscription.upgraded')].details.previousPlan")
-                        .value(hasItem("STARTER")))
-                .andExpect(jsonPath("$[?(@.action == 'subscription.upgraded')]").value(
-                        org.hamcrest.Matchers.hasSize(1)));
-        // The upgrade invoice is paid like any other, online too.
-        api.post("/api/billing/invoices/" + upgradeId + "/orders", admin.accessToken(), "{}")
-                .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.amountPaise").value(tax.totalPaise()));
+                .andExpect(jsonPath("$.school.plan").value("STARTER"))
+                .andExpect(jsonPath("$.subscription.nextInvoiceTaxablePaise").value(9_999_00));
     }
 
     @Test
-    void aDowngradeWaitsForTheRenewalAndIsRefusedWhileTheStudentsOnRollDoNotFit() throws Exception {
+    void aSchoolOnAnOldPlanMovesToTheOnePlanAtItsNextRenewalWithEveryStudentBilled() throws Exception {
         SchoolFixtures fixtures = new SchoolFixtures(api);
         fixtures.currentYear(admin);
         String classFive = fixtures.schoolClass(admin, "Class 5");
         String section = fixtures.section(admin, classFive, "A", 400);
         api.post("/api/students/import?dryRun=false", admin.accessToken(), csv(1, 300)).andExpect(status().isOk());
-        String extra = fixtures.student(admin, section, "DG/301", "One", "More", "Parent", "9700000301");
-        // A monthly Growth subscription whose period ends yesterday is renewed today.
-        billing.start(root, school.tenantId(), "GROWTH", "MONTHLY", 350, today.minusMonths(1).toString());
+        fixtures.student(admin, section, "DG/301", "One", "More", "Parent", "9700000301");
+        // A monthly subscription on the old Growth plan whose period ends yesterday is renewed today.
+        billing.start(root, school.tenantId(), "GROWTH", "MONTHLY", 301, today.minusMonths(1).toString());
         LocalDate nextPeriod = today.minusMonths(1).plusMonths(1);
         String renewalsJobDay = nextPeriod.toString();
 
+        // No student limit any more, so the move fits.
         api.get("/api/billing/plan/quote?plan=STARTER", admin.accessToken())
                 .andExpect(jsonPath("$.kind").value("DOWNGRADE"))
-                .andExpect(jsonPath("$.allowed").value(false))
+                .andExpect(jsonPath("$.allowed").value(true))
                 .andExpect(jsonPath("$.effectiveOn").value(renewalsJobDay));
-        api.post("/api/billing/plan", admin.accessToken(), """
-                {"plan":"STARTER"}""")
-                .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.type").value(PlanChanges.DOWNGRADE_REFUSED_TYPE))
-                .andExpect(jsonPath("$.maxStudents").value(300))
-                .andExpect(jsonPath("$.activeStudents").value(301));
-
-        api.post("/api/students/" + extra + "/leave", admin.accessToken(), """
-                {"status":"TRANSFERRED","leftOn":"%s","reason":"Moved"}""".formatted(FeeFixtures.today()))
-                .andExpect(status().isOk());
+        // 301 students: the 151–350 slab, ₹14,999 a year, ₹1,499.90 a month, on any plan.
         api.post("/api/billing/plan", admin.accessToken(), """
                 {"plan":"STARTER"}""")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.plan").value("GROWTH"))
                 .andExpect(jsonPath("$.subscription.pendingPlan").value("STARTER"))
-                .andExpect(jsonPath("$.subscription.nextInvoiceTaxablePaise").value(8_30 * 300))
+                .andExpect(jsonPath("$.subscription.nextInvoiceTaxablePaise").value(1_499_90))
                 .andExpect(jsonPath("$.invoices.length()").value(1));
         api.get(account, root.accessToken()).andExpect(jsonPath("$.subscription.pendingPlan").value("STARTER"));
         // Withdrawn, and scheduled again.
@@ -169,45 +119,22 @@ class PlanChangeIT extends IntegrationTest {
         api.post("/api/billing/plan", admin.accessToken(), """
                 {"plan":"STARTER"}""").andExpect(status().isOk());
 
-        // The renewal applies it: Starter from the next period, billed students capped at 300.
+        // The renewal applies it: the one plan from the next period, every student still billed.
         BillingRenewals.Outcome outcome = renewals.runFor(school.tenantId(), today, Instant.now());
         assertThat(outcome.renewed()).isTrue();
         assertThat(renewals.runFor(school.tenantId(), today, Instant.now()).changed()).isFalse();
         api.get("/api/billing", admin.accessToken())
                 .andExpect(jsonPath("$.plan").value("STARTER"))
                 .andExpect(jsonPath("$.subscription.pendingPlan").doesNotExist())
-                .andExpect(jsonPath("$.subscription.billedStudents").value(300))
+                .andExpect(jsonPath("$.subscription.billedStudents").value(301))
                 .andExpect(jsonPath("$.invoices[0].plan").value("STARTER"))
                 .andExpect(jsonPath("$.invoices[0].periodStart").value(renewalsJobDay))
                 .andExpect(jsonPath("$.invoices[0].totalPaise").value(
-                        GstMath.tax(8_30L * 300, "36", "36").totalPaise()));
+                        GstMath.tax(1_499_90L, "36", "36").totalPaise()));
         api.get("/api/audit-events?limit=30", admin.accessToken())
                 .andExpect(jsonPath("$[*].action").value(org.hamcrest.Matchers.hasItems(
                         "subscription.downgrade_scheduled", "subscription.downgrade_withdrawn",
                         "subscription.downgraded", "subscription.renewed")));
-    }
-
-    @Test
-    void aDowngradeThatNoLongerFitsAtRenewalIsDroppedAndTheSchoolRenewsOnItsPlan() throws Exception {
-        SchoolFixtures fixtures = new SchoolFixtures(api);
-        fixtures.currentYear(admin);
-        String classFive = fixtures.schoolClass(admin, "Class 5");
-        String section = fixtures.section(admin, classFive, "A", 400);
-        api.post("/api/students/import?dryRun=false", admin.accessToken(), csv(1, 300)).andExpect(status().isOk());
-        billing.start(root, school.tenantId(), "GROWTH", "MONTHLY", 300, today.minusMonths(1).toString());
-        api.post("/api/billing/plan", admin.accessToken(), """
-                {"plan":"STARTER"}""").andExpect(status().isOk());
-        // Growth still allows more students meanwhile.
-        fixtures.student(admin, section, "DG/301", "One", "More", "Parent", "9700000301");
-
-        assertThat(renewals.runFor(school.tenantId(), today, Instant.now()).renewed()).isTrue();
-        api.get("/api/billing", admin.accessToken())
-                .andExpect(jsonPath("$.plan").value("GROWTH"))
-                .andExpect(jsonPath("$.subscription.pendingPlan").doesNotExist())
-                .andExpect(jsonPath("$.invoices[0].plan").value("GROWTH"));
-        api.get("/api/audit-events?limit=30", admin.accessToken())
-                .andExpect(jsonPath("$[?(@.action == 'subscription.downgrade_dropped')].details.activeStudents")
-                        .value(hasItem(301)));
     }
 
     @Test
@@ -255,15 +182,18 @@ class PlanChangeIT extends IntegrationTest {
     }
 
     @Test
-    void aTrialChangesPlanForNothingAndOnlyTheSchoolAdminMayChangeIt() throws Exception {
+    void aTrialStaysOnTheOnePlanAndOnlyTheSchoolAdminMayChangeIt() throws Exception {
         api.post("/api/billing/plan", admin.accessToken(), """
                 {"plan":"ENTERPRISE"}""")
+                .andExpect(status().isBadRequest());
+        api.post("/api/billing/plan", admin.accessToken(), """
+                {"plan":"STARTER"}""")
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.plan").value("ENTERPRISE"))
+                .andExpect(jsonPath("$.plan").value("STARTER"))
                 .andExpect(jsonPath("$.status").value("TRIAL"))
                 .andExpect(jsonPath("$.invoices.length()").value(0));
         api.get("/api/billing/plan/quote?plan=STARTER", admin.accessToken())
-                .andExpect(jsonPath("$.kind").value("TRIAL")).andExpect(jsonPath("$.allowed").value(true));
+                .andExpect(jsonPath("$.kind").value("SAME")).andExpect(jsonPath("$.allowed").value(true));
         // A trial can be cancelled (and taken back): see SubscriptionCancellationIT.
         api.post("/api/billing/cancel", admin.accessToken(), "{}").andExpect(status().isOk())
                 .andExpect(jsonPath("$.cancellation.trial").value(true));
@@ -286,7 +216,7 @@ class PlanChangeIT extends IntegrationTest {
         School other = api.signup();
         api.get(BillingFixtures.school(other.tenantId()), root.accessToken())
                 .andExpect(jsonPath("$.school.plan").value("STARTER"));
-        api.get(account, root.accessToken()).andExpect(jsonPath("$.school.plan").value("ENTERPRISE"));
+        api.get(account, root.accessToken()).andExpect(jsonPath("$.school.plan").value("STARTER"));
     }
 
     // ------------------------------------------------------------------ helpers

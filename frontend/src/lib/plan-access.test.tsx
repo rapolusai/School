@@ -173,12 +173,13 @@ describe("locked menu and Billing page", () => {
     expect(planModule(undefined)).toBeNull();
   });
 
-  it("explains on Billing why the item was locked and shows students against the limit", async () => {
+  it("explains on Billing why the item was locked and shows students with no limit", async () => {
     mine.mockResolvedValue(schoolBilling({ status: "ACTIVE", activeStudents: 280 }));
     renderInSchool(SCHOOL_ADMIN_BILLING, <SchoolBillingView upgrade="library" />);
     expect(await screen.findByTestId("billing-upgrade-notice")).toHaveTextContent(
       "Library is not in your current plan. Upgrade below to use it.",
     );
-    expect(screen.getByTestId("billing-active-students")).toHaveTextContent("280 of 300");
+    expect(screen.getByTestId("billing-active-students")).toHaveTextContent("280");
+    expect(screen.getByTestId("billing-active-students")).not.toHaveTextContent(" of ");
   });
 });

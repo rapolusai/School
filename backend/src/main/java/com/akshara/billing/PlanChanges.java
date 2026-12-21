@@ -77,9 +77,9 @@ public class PlanChanges {
         this.notices = notices;
     }
 
-    /** A dearer plan is an upgrade (prices rise with the plans' limits and features). */
+    /** A higher-ranked plan is an upgrade. */
     static boolean isUpgrade(Plan from, Plan to) {
-        return PlanCatalog.of(to).pricePerStudentPerYearPaise() > PlanCatalog.of(from).pricePerStudentPerYearPaise();
+        return PlanCatalog.of(to).rank() > PlanCatalog.of(from).rank();
     }
 
     // ------------------------------------------------------------------ what a change would be
@@ -89,6 +89,7 @@ public class PlanChanges {
     public PlanChangeQuote quote(Plan target) {
         UUID tenantId = TenantContext.require();
         TenantView school = school(tenantId);
+        requireOffered(school.plan(), target);
         Subscription subscription = subscriptions.findByTenantId(tenantId).orElse(null);
         LocalDate today = BillingDay.today();
         long active = roster.activeCount();
@@ -111,10 +112,10 @@ public class PlanChanges {
                     info.maxStudents(), active);
         }
         Proration proration = Proration.of(subscription, current, target, today);
-        long taxable = Math.multiplyExact(proration.unitPricePaise(), subscription.getBilledStudents());
-        GstMath.Tax tax = GstMath.tax(taxable, properties.seller().stateCode(), subscription.getStateCode());
+        long taxable = proration.amountPaise();
+        GstMath.Tax tax = properties.tax(taxable, subscription.getStateCode());
         return new PlanChangeQuote(target, UPGRADE, today, proration.remainingDays(), proration.periodDays(),
-                proration.unitPricePaise(), subscription.getBilledStudents(), taxable, tax.totalPaise(), true,
+                proration.amountPaise(), subscription.getBilledStudents(), taxable, tax.totalPaise(), true,
                 info.maxStudents(), active);
     }
 
@@ -131,6 +132,7 @@ public class PlanChanges {
         TenantView school = school(tenantId);
         requireNotSuspended(school);
         Plan current = school.plan();
+        requireOffered(current, target);
 
         if (!subscription.isPaid()) {
             if (current != target) {
@@ -307,6 +309,14 @@ public class PlanChanges {
 
     // ------------------------------------------------------------------ helpers
 
+    /** A school can move only to a plan Akshara still sells (or stay on its own plan). */
+    private static void requireOffered(Plan current, Plan target) {
+        if (target != current && !PlanCatalog.of(target).offered()) {
+            throw ApiException.badRequest("This plan is no longer offered. Every school now gets all features on "
+                    + "one plan, priced by its number of students.", "plan");
+        }
+    }
+
     private void upgrade(Subscription subscription, TenantView school, Plan target, Actor by) {
         UUID tenantId = school.id();
         Plan from = school.plan();
@@ -323,7 +333,7 @@ public class PlanChanges {
         }
         if (proratable(subscription, today)) {
             Proration proration = Proration.of(subscription, from, target, today);
-            if (proration.unitPricePaise() > 0) {
+            if (proration.amountPaise() > 0) {
                 Invoice invoice = issuer.issueUpgrade(subscription, updated, from, by, today);
                 details.put("invoiceNo", invoice.getInvoiceNo());
                 details.put("totalPaise", invoice.getTotalPaise());

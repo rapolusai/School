@@ -12,17 +12,30 @@ export type InvoicePaymentMode = (typeof INVOICE_PAYMENT_MODES)[number] | "ONLIN
 
 export type InvoiceStatus = "ISSUED" | "PAID" | "CANCELLED";
 
-export type TaxSplit = "CGST_SGST" | "IGST";
+/** NONE: issued while Akshara was not registered for GST, so no tax at all. */
+export type TaxSplit = "CGST_SGST" | "IGST" | "NONE";
 
 export type NoticeKind = "TRIAL_ENDING" | "TRIAL_ENDED" | "PAYMENT_OVERDUE";
 
 export type RenewalKind = "OVERDUE" | "DUE_FOR_RENEWAL" | "TRIAL_ENDING" | "CANCELLING" | "DOWNGRADE_SCHEDULED";
 
-/** A plan of the catalogue. Prices are per student before GST; `schools` is for the Super Admin only. */
+/** One price slab: a school of up to `upToStudents` students pays these prices, before GST. */
+export type SlabView = {
+  upToStudents: number;
+  yearlyPricePaise: number;
+  monthlyPricePaise: number;
+};
+
+/**
+ * A plan of the catalogue. Prices are per school by its number of students (`slabs`), before GST; above the largest
+ * slab each further student adds `aboveTopSlabPerStudentPerYearPaise` a year. `offered`: a school can choose it.
+ * `schools` is for the Super Admin only.
+ */
 export type PlanView = {
   plan: Plan;
-  pricePerStudentPerYearPaise: number;
-  pricePerStudentPerMonthPaise: number;
+  slabs: SlabView[];
+  aboveTopSlabPerStudentPerYearPaise: number;
+  offered: boolean;
   maxStudents: number | null;
   maxBranches: number | null;
   /** Feature codes, shown with billing.feature.<code>. */
@@ -175,6 +188,8 @@ export type SchoolBilling = {
   cancellation?: Cancellation | null;
   /** False while Akshara takes no online payments (invoices are paid by bank transfer). */
   onlinePayments?: boolean;
+  /** False while Akshara is not registered for GST: invoices carry no GST. Missing means registered. */
+  gstRegistered?: boolean;
 };
 
 /** GET /api/platform/billing/schools/{id}: one school's billing as the Super Admin manages it. */
@@ -189,6 +204,8 @@ export type SchoolAccount = {
   overduePaise: number;
   notice: BillingNotice;
   cancellation?: Cancellation | null;
+  /** False while Akshara is not registered for GST: invoices carry no GST. Missing means registered. */
+  gstRegistered?: boolean;
 };
 
 export type RenewalRow = {

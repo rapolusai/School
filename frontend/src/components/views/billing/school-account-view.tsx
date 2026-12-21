@@ -35,11 +35,23 @@ export function parseStudents(text: string): number | null {
   return value >= 1 && value <= MAX_STUDENTS ? value : null;
 }
 
-/** The price of one period before GST, as the API computes it: students × the plan's price for the cycle. */
+/**
+ * The price of one period before GST, as the API computes it: the price of the slab the students fall in (above the
+ * largest slab, its price plus the per-student amount for each further student), a tenth of it for a month.
+ */
 export function periodPricePaise(plan: PlanView | undefined, cycle: BillingCycle, students: number): number | null {
-  if (!plan) return null;
-  const unit = cycle === "YEARLY" ? plan.pricePerStudentPerYearPaise : plan.pricePerStudentPerMonthPaise;
-  return unit * students;
+  if (!plan || plan.slabs.length === 0) return null;
+  const yearly = yearlyPricePaise(plan, students);
+  return cycle === "YEARLY" ? yearly : Math.floor((yearly + 5) / 10);
+}
+
+/** The yearly price before GST for a school of that many students (at least one). */
+export function yearlyPricePaise(plan: PlanView, students: number): number {
+  const n = Math.max(1, students);
+  const slab = plan.slabs.find((s) => n <= s.upToStudents);
+  if (slab) return slab.yearlyPricePaise;
+  const top = plan.slabs[plan.slabs.length - 1];
+  return top.yearlyPricePaise + (n - top.upToStudents) * plan.aboveTopSlabPerStudentPerYearPaise;
 }
 
 type SubscriptionValues = { plan: Plan; billingCycle: BillingCycle; billedStudents: string; periodStart: string };
@@ -172,7 +184,7 @@ function SubscriptionDialog({
             ) : null}
             {price !== null ? (
               <p className="alert alert-info" data-testid="subscription-price">
-                {t("billing.start.price", {
+                {t(account.gstRegistered === false ? "billing.start.priceNoGst" : "billing.start.price", {
                   amount: formatPaise(price),
                   cycle: cycleLabel(t, v.billingCycle).toLowerCase(),
                 })}
@@ -483,7 +495,7 @@ export function SchoolAccountView({ id }: { id: string }) {
                 <dd>{formatPlainDate(sub.paidSince, locale)}</dd>
                 <dt>{t("billing.subscription.nextInvoice")}</dt>
                 <dd>
-                  {t("billing.subscription.nextInvoiceValue", {
+                  {t(data.gstRegistered === false ? "billing.subscription.nextInvoiceValueNoGst" : "billing.subscription.nextInvoiceValue", {
                     amount: formatPaise(sub.nextInvoiceTaxablePaise),
                     students: (sub.nextBilledStudents ?? sub.billedStudents).toLocaleString("en-IN"),
                     price: formatPaise(sub.nextUnitPricePaise ?? sub.unitPricePaise),
@@ -691,7 +703,7 @@ export function SchoolAccountView({ id }: { id: string }) {
         title={t("billing.issue.title")}
         body={
           sub
-            ? t("billing.issue.body", {
+            ? t(data.gstRegistered === false ? "billing.issue.bodyNoGst" : "billing.issue.body", {
                 amount: formatPaise(sub.nextInvoiceTaxablePaise),
                 date: formatPlainDate(sub.nextRenewalOn, locale),
               })

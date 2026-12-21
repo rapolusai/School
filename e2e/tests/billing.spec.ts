@@ -41,7 +41,7 @@ async function platformToken(request: APIRequestContext): Promise<string> {
   return ((await res.json()) as { accessToken: string }).accessToken;
 }
 
-/** A trial school with billing details in Telangana, converted to Growth (yearly, 10 students) through the API. */
+/** A trial school with billing details in Telangana, on the All-in-one plan (yearly, 10 students) through the API. */
 async function payingSchool(request: APIRequestContext, tag: string) {
   const school = newSchool(tag);
   const { tenantId } = await signupViaApi(request, school);
@@ -54,7 +54,7 @@ async function payingSchool(request: APIRequestContext, tag: string) {
   expect(details.status(), await details.text()).toBe(200);
   const started = await request.post(`${base}/subscription`, {
     headers,
-    data: { plan: "GROWTH", billingCycle: "YEARLY", billedStudents: 10 },
+    data: { plan: "STARTER", billingCycle: "YEARLY", billedStudents: 10 },
   });
   expect(started.status(), await started.text()).toBe(201);
   const account = (await started.json()) as { invoices: { id: string; invoiceNo: string }[] };
@@ -67,7 +67,7 @@ async function openSchoolFromList(page: Page, school: School) {
   await expect(page.getByRole("heading", { name: school.schoolName })).toBeVisible();
 }
 
-test("the Super Admin converts a trial to Growth, prints the GST invoice and records the payment", async ({
+test("the Super Admin converts a trial to the All-in-one plan, prints the invoice (no GST) and records the payment", async ({
   page,
   request,
 }) => {
@@ -97,9 +97,9 @@ test("the Super Admin converts a trial to Growth, prints the GST invoice and rec
 
   await page.getByRole("button", { name: "Start paid subscription" }).click();
   const start = page.getByRole("dialog", { name: "Start a paid subscription" });
-  await start.getByLabel("Plan").selectOption("GROWTH");
+  await start.getByLabel("Plan").selectOption("STARTER");
   await start.getByLabel("Billed students").fill("10");
-  await expect(start.getByTestId("subscription-price")).toHaveText("Each invoice: ₹2,000 + GST 18%, yearly.");
+  await expect(start.getByTestId("subscription-price")).toHaveText("Each invoice: ₹9,999, no GST, yearly.");
   await start.getByRole("button", { name: "Start and issue invoice" }).click();
   await expect(start).toBeHidden();
   await expect(page.getByText(/Subscription started\. Invoice AKS\/\d{2}-\d{2}\/\d{6} issued\./)).toBeVisible();
@@ -110,14 +110,14 @@ test("the Super Admin converts a trial to Growth, prints the GST invoice and rec
   await expect(invoice).toBeVisible();
   expect((await invoice.getByTestId("invoice-no").innerText()).trim()).toMatch(INVOICE_NO);
   await expect(invoice).toContainText("E2E Education Trust");
-  await expect(invoice).toContainText("CGST 9%");
-  await expect(invoice).toContainText("SGST 9%");
-  await expect(invoice).not.toContainText("IGST");
-  await expect(invoice).toContainText("998315");
-  await expect(invoice.getByTestId("invoice-total")).toHaveText("₹2,360");
-  await expect(invoice).toContainText("Rupees Two Thousand Three Hundred");
-  // The stack runs with the placeholder seller GSTIN, so the invoice says it is a sample.
-  await expect(page.getByTestId("invoice-sample")).toBeVisible();
+  // The stack runs with GST registration off (the default): a plain invoice for the plan price alone.
+  await expect(invoice.getByRole("heading", { name: "Invoice", exact: true })).toBeVisible();
+  await expect(invoice).not.toContainText("Tax invoice");
+  await expect(invoice).not.toContainText(/CGST|SGST|IGST|GSTIN/);
+  await expect(invoice).not.toContainText("998315");
+  await expect(invoice.getByTestId("invoice-total")).toHaveText("₹9,999");
+  await expect(invoice).toContainText("Rupees Nine Thousand Nine Hundred Ninety Nine Only");
+  await expect(page.getByTestId("invoice-sample")).toHaveCount(0);
 
   await page.getByRole("button", { name: "Print or save as PDF" }).click();
   expect(await page.evaluate(() => (window as unknown as { printed: number }).printed)).toBe(1);
@@ -129,7 +129,7 @@ test("the Super Admin converts a trial to Growth, prints the GST invoice and rec
 
   await page.getByRole("button", { name: "Record payment" }).click();
   const payment = page.getByRole("dialog", { name: /^Record a payment for AKS/ });
-  await expect(payment.getByLabel("Amount (₹)")).toHaveValue("2360");
+  await expect(payment.getByLabel("Amount (₹)")).toHaveValue("9999");
   await payment.getByLabel("Reference").fill("UTR-E2E-0001");
   await payment.getByRole("button", { name: "Record payment" }).click();
   await expect(payment).toBeHidden();
@@ -180,7 +180,7 @@ test("a School Admin sees the plan, renewal date and invoices, and no other scho
   await expect(page).toHaveURL(/\/app\/dashboard$/);
   await mainNav(page).getByRole("link", { name: "Billing", exact: true }).click();
   await expect(page).toHaveURL(/\/app\/billing$/);
-  await expect(page.getByTestId("billing-plan-name")).toHaveText("Growth");
+  await expect(page.getByTestId("billing-plan-name")).toHaveText("All-in-one");
   await expect(page.getByTestId("billing-renewal")).toBeVisible();
   const table = page.getByTestId("invoices-table");
   await expect(table.getByRole("link", { name: invoice.invoiceNo })).toBeVisible();
