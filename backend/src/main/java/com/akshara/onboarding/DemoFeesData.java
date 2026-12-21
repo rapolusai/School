@@ -168,9 +168,19 @@ class DemoFeesData {
                 planned.add(bounced);
             }
             InstalmentDue q3 = instalments.get(2);
+            // Families who keep up pay the later quarters in the days before they fall due, once those days have
+            // come, so the overdue list stays the same few families whenever the demo is seeded.
+            LocalDate q3On = LocalDate.of(2026, 12, 1 + i % 9);
             if (i % 10 == 0 && !q2Unpaid && q3.balancePaise() > 0) {
                 planned.add(plan(LocalDate.of(2026, 10, 1 + i % 5), i, s.id(), q3.instalmentId(),
                         q3.balancePaise(), 3));
+            } else if (!q1Unpaid && !q2Unpaid && q3.balancePaise() > 0 && q3On.isBefore(today)) {
+                planned.add(plan(q3On, i, s.id(), q3.instalmentId(), q3.balancePaise(), 3));
+            }
+            InstalmentDue q4 = instalments.get(3);
+            LocalDate q4On = LocalDate.of(2027, 2, 1 + i % 9);
+            if (!q1Unpaid && !q2Unpaid && q4.balancePaise() > 0 && q4On.isBefore(today)) {
+                planned.add(plan(q4On, i, s.id(), q4.instalmentId(), q4.balancePaise(), 4));
             }
         }
         planned.sort(Comparator.comparing(Planned::date).thenComparing(Planned::time)
