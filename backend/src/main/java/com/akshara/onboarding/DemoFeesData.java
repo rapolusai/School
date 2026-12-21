@@ -168,9 +168,16 @@ class DemoFeesData {
                 planned.add(bounced);
             }
             InstalmentDue q3 = instalments.get(2);
-            if (i % 10 == 0 && !q2Unpaid && q3.balancePaise() > 0) {
-                planned.add(plan(LocalDate.of(2026, 10, 1 + i % 5), i, s.id(), q3.instalmentId(),
-                        q3.balancePaise(), 3));
+            if (!q2Unpaid && q3.balancePaise() > 0) {
+                // One in ten pay Q3 early, in October; the rest just before it falls due. Dates still to come are
+                // skipped below, so the demo looks the same whenever it is seeded: only Q2's debtors are overdue.
+                LocalDate on = i % 10 == 0 ? LocalDate.of(2026, 10, 1 + i % 5) : LocalDate.of(2026, 12, 1 + i % 9);
+                planned.add(plan(on, i, s.id(), q3.instalmentId(), q3.balancePaise(), 3));
+            }
+            InstalmentDue q4 = instalments.get(3);
+            if (!q2Unpaid && q4.balancePaise() > 0) {
+                planned.add(plan(LocalDate.of(2027, 2, 1 + i % 9), i, s.id(), q4.instalmentId(), q4.balancePaise(),
+                        4));
             }
         }
         planned.sort(Comparator.comparing(Planned::date).thenComparing(Planned::time)
