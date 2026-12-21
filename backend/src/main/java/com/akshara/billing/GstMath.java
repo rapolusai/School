@@ -38,6 +38,20 @@ public final class GstMath {
         return sellerStateCode.equals(buyerStateCode) ? Split.CGST_SGST : Split.IGST;
     }
 
+    /**
+     * The taxes Akshara charges as {@code seller}: none at all while it is not registered for GST (the total is the
+     * taxable value), otherwise 18% as {@link #tax(long, String, String)}.
+     */
+    public static Tax tax(long taxablePaise, BillingProperties.Seller seller, String buyerStateCode) {
+        if (!seller.gstRegistered()) {
+            if (taxablePaise < 0) {
+                throw new IllegalArgumentException("taxable value must not be negative");
+            }
+            return new Tax(split(seller.stateCode(), buyerStateCode), taxablePaise, 0, 0, 0, taxablePaise);
+        }
+        return tax(taxablePaise, seller.stateCode(), buyerStateCode);
+    }
+
     public static Tax tax(long taxablePaise, String sellerStateCode, String buyerStateCode) {
         if (taxablePaise < 0) {
             throw new IllegalArgumentException("taxable value must not be negative");

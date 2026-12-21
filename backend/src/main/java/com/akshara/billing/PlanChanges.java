@@ -112,7 +112,7 @@ public class PlanChanges {
         }
         Proration proration = Proration.of(subscription, current, target, today);
         long taxable = Math.multiplyExact(proration.unitPricePaise(), subscription.getBilledStudents());
-        GstMath.Tax tax = GstMath.tax(taxable, properties.seller().stateCode(), subscription.getStateCode());
+        GstMath.Tax tax = GstMath.tax(taxable, properties.seller(), subscription.getStateCode());
         return new PlanChangeQuote(target, UPGRADE, today, proration.remainingDays(), proration.periodDays(),
                 proration.unitPricePaise(), subscription.getBilledStudents(), taxable, tax.totalPaise(), true,
                 info.maxStudents(), active);

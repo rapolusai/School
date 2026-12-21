@@ -75,22 +75,24 @@ final class BillingMapper {
 
     static InvoiceView view(Invoice i, List<InvoicePayment> payments, LocalDate today) {
         boolean intraState = i.getTaxSplit() == GstMath.Split.CGST_SGST;
+        boolean gst = i.isGstCharged();
         List<PaymentView> paid = payments.stream()
                 .sorted(Comparator.comparing(InvoicePayment::getCreatedAt))
                 .map(p -> new PaymentView(p.getId(), p.getAmountPaise(), p.getMode(), p.getReference(),
                         p.getPaidOn(), p.getRecordedByName(), p.getCreatedAt()))
                 .toList();
         return new InvoiceView(i.getId(), i.getInvoiceNo(), i.getFinancialYear(), i.getInvoiceDate(), i.getDueDate(),
-                new Party(i.getSellerName(), i.getSellerAddress(), i.getSellerStateCode(), i.getSellerGstin()),
+                new Party(i.getSellerName(), i.getSellerAddress(), i.getSellerStateCode(),
+                        i.getSellerGstin().isEmpty() ? null : i.getSellerGstin()),
                 new Party(i.getBuyerName(), i.getBuyerAddress(), i.getBuyerStateCode(), i.getBuyerGstin()),
                 i.getSacCode(), i.getPlan(), i.getBillingCycle(), i.getPeriodStart(), i.getPeriodEnd(),
                 i.getBilledStudents(), i.getUnitPricePaise(), i.getTaxablePaise(), i.getTaxSplit(),
-                intraState ? GstMath.HALF_RATE_BP : 0, intraState ? GstMath.HALF_RATE_BP : 0,
-                intraState ? 0 : GstMath.GST_RATE_BP, i.getCgstPaise(), i.getSgstPaise(), i.getIgstPaise(),
+                gst && intraState ? GstMath.HALF_RATE_BP : 0, gst && intraState ? GstMath.HALF_RATE_BP : 0,
+                gst && !intraState ? GstMath.GST_RATE_BP : 0, i.getCgstPaise(), i.getSgstPaise(), i.getIgstPaise(),
                 i.getTotalPaise(), AmountInWords.rupees(i.getTotalPaise()), i.getStatus(), i.getPaidPaise(),
                 i.balancePaise(), i.getPaidOn(), i.isOverdue(today), i.getIssuedByName(), i.getCancelledAt(),
-                i.getCancelledByName(), i.getCancelReason(), paid, !Gstin.isValid(i.getSellerGstin()), i.getKind(),
-                i.getPreviousPlan());
+                i.getCancelledByName(), i.getCancelReason(), paid, gst && !Gstin.isValid(i.getSellerGstin()), i.getKind(),
+                i.getPreviousPlan(), gst);
     }
 
     /** Whole days of trial left (0 on the last day and after it ends), or null for a school not on trial. */

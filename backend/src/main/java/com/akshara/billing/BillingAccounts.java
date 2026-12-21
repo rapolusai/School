@@ -77,7 +77,8 @@ public class BillingAccounts {
                 all.stream().map(i -> BillingMapper.summary(i, today)).toList(),
                 BillingMapper.notice(school.status(), school.trialEndsAt(), all, today, now,
                         properties.trialWarningDays()),
-                BillingMapper.cancellation(subscription, school.trialEndsAt()), gateways.enabled());
+                BillingMapper.cancellation(subscription, school.trialEndsAt()), gateways.enabled(),
+                properties.seller().gstRegistered());
     }
 
     /** The banner for the school's admins. */
@@ -117,7 +118,7 @@ public class BillingAccounts {
                 all.stream().map(i -> BillingMapper.summary(i, today)).toList(), unpaid, overdue,
                 BillingMapper.notice(school.status(), school.trialEndsAt(), all, today, Instant.now(),
                         properties.trialWarningDays()),
-                BillingMapper.cancellation(subscription, school.trialEndsAt()));
+                BillingMapper.cancellation(subscription, school.trialEndsAt()), properties.seller().gstRegistered());
     }
 
     /** The plan catalogue with how many schools are on each plan. */
@@ -140,7 +141,6 @@ public class BillingAccounts {
         Map<UUID, Subscription> byTenant = subscriptions.findAll().stream()
                 .collect(Collectors.toMap(Subscription::getTenantId, Function.identity()));
         Map<UUID, PlatformCounts.Unpaid> unpaid = counts.unpaid(today);
-        String sellerState = properties.seller().stateCode();
         List<RenewalRow> rows = new ArrayList<>();
         for (TenantSummary school : tenants.summaries()) {
             PlatformCounts.Unpaid owed = unpaid.getOrDefault(school.id(), PlatformCounts.Unpaid.NONE);
@@ -164,7 +164,7 @@ public class BillingAccounts {
                 if (dueSoon || subscription.getPendingPlan() != null) {
                     long taxable = BillingMapper.subscription(subscription, school.plan()).nextInvoiceTaxablePaise();
                     long amount = subscription.getStateCode() == null ? taxable
-                            : GstMath.tax(taxable, sellerState, subscription.getStateCode()).totalPaise();
+                            : GstMath.tax(taxable, properties.seller(), subscription.getStateCode()).totalPaise();
                     if (subscription.getPendingPlan() != null) {
                         rows.add(row(school, "DOWNGRADE_SCHEDULED", next, today, amount, null,
                                 subscription.getPendingPlan(), null));

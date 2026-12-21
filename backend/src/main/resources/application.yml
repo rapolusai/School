@@ -144,6 +144,8 @@ akshara:
       address: "${BILLING_SELLER_ADDRESS:Sample address - set BILLING_SELLER_ADDRESS}"
       state-code: ${BILLING_SELLER_STATE_CODE:36}
       gstin: ${BILLING_SELLER_GSTIN:36XXXXX0000X1ZX}
+      # false until Akshara registers for GST: invoices then add no GST and show no GSTIN. Set true with the real GSTIN.
+      gst-registered: ${BILLING_SELLER_GST_REGISTERED:false}
     # SAC 998315: hosting and IT infrastructure provisioning, which covers software as a service.
     sac-code: ${BILLING_SAC_CODE:998315}
     invoice-prefix: ${BILLING_INVOICE_PREFIX:AKS}

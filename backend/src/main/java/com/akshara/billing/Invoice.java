@@ -130,6 +130,10 @@ class Invoice extends AssignedIdEntity {
     @Column(nullable = false, updatable = false)
     private String sellerGstin;
 
+    /** False when Akshara was not registered for GST on the invoice date: no GST was added and no GSTIN shown. */
+    @Column(nullable = false, updatable = false)
+    private boolean gstCharged;
+
     @Column(nullable = false, updatable = false)
     private String buyerName;
 
@@ -194,7 +198,8 @@ class Invoice extends AssignedIdEntity {
         this.sellerName = issue.seller().name();
         this.sellerAddress = issue.seller().address();
         this.sellerStateCode = issue.seller().stateCode();
-        this.sellerGstin = issue.seller().gstin();
+        this.gstCharged = issue.seller().gstRegistered();
+        this.sellerGstin = gstCharged ? issue.seller().gstin() : "";
         this.buyerName = issue.buyerName();
         this.buyerAddress = issue.buyerAddress();
         this.buyerStateCode = issue.buyerStateCode();
@@ -345,6 +350,10 @@ class Invoice extends AssignedIdEntity {
 
     String getSellerGstin() {
         return sellerGstin;
+    }
+
+    boolean isGstCharged() {
+        return gstCharged;
     }
 
     String getBuyerName() {

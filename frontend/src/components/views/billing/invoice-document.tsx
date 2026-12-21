@@ -35,6 +35,8 @@ export function InvoiceDocument({ invoice }: { invoice: Invoice }) {
   const { t, lang } = useI18n();
   const locale = localeFor(lang);
   const cancelled = invoice.status === "CANCELLED";
+  // Invoices issued before Akshara registered for GST have no tax lines and are not tax invoices.
+  const gst = invoice.gstCharged !== false;
   const description =
     invoice.kind === "UPGRADE" && invoice.previousPlan
       ? t("billing.invoice.upgradeLine", {
@@ -57,7 +59,7 @@ export function InvoiceDocument({ invoice }: { invoice: Invoice }) {
       <header className="receipt-head">
         <PartyBlock label={t("billing.invoice.seller")} party={invoice.seller} />
         <div className="receipt-title">
-          <h2>{t("billing.invoice.title")}</h2>
+          <h2>{t(gst ? "billing.invoice.title" : "billing.invoice.titleNoGst")}</h2>
           <InvoiceStatusPill status={invoice.status} overdue={invoice.overdue} />
         </div>
       </header>
@@ -130,13 +132,15 @@ export function InvoiceDocument({ invoice }: { invoice: Invoice }) {
             </tr>
           </tbody>
           <tfoot className="invoice-totals">
-            <tr>
-              <th scope="row" colSpan={3}>
-                {t("billing.invoice.taxable")}
-              </th>
-              <td className="r num">{formatPaise(invoice.taxablePaise)}</td>
-            </tr>
-            {invoice.taxSplit === "CGST_SGST" ? (
+            {gst ? (
+              <tr>
+                <th scope="row" colSpan={3}>
+                  {t("billing.invoice.taxable")}
+                </th>
+                <td className="r num">{formatPaise(invoice.taxablePaise)}</td>
+              </tr>
+            ) : null}
+            {!gst ? null : invoice.taxSplit === "CGST_SGST" ? (
               <>
                 <tr>
                   <th scope="row" colSpan={3}>
@@ -170,6 +174,12 @@ export function InvoiceDocument({ invoice }: { invoice: Invoice }) {
           </tfoot>
         </table>
       </div>
+
+      {!gst ? (
+        <p className="text-[13px] text-ink-3" data-testid="invoice-no-gst">
+          {t("billing.invoice.noGst")}
+        </p>
+      ) : null}
 
       <p className="receipt-words">
         <span className="text-ink-3">{t("billing.invoice.inWords")}</span> {invoice.amountInWords}
