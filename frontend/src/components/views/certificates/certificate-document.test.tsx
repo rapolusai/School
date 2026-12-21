@@ -21,7 +21,7 @@ describe("CertificateDocument", () => {
     expect(doc).toHaveClass("cert-doc");
     expect(doc).not.toHaveClass("cert-draft");
     expect(doc).toHaveAttribute("data-status", "ISSUED");
-    expect(within(doc).getByRole("heading", { level: 2 })).toHaveTextContent("Akshara Demo School");
+    expect(within(doc).getByRole("heading", { level: 2 })).toHaveTextContent("Rapolus Demo School");
     expect(doc).toHaveTextContent("12 MG Road, Bengaluru 560001");
     expect(doc).toHaveTextContent("Affiliation no. CBSE/1234");
     expect(screen.getByTestId("certificate-serial")).toHaveTextContent("BC/2026-27/0001");

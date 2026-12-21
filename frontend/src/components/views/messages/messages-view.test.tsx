@@ -63,7 +63,7 @@ const PAGE: MessagePage = {
 const DETAIL: MessageDetail = {
   ...message(),
   language: "en",
-  body: "Dear Anitha Sharma, Arjun Sharma (Class 5 A) was marked absent at Akshara Demo School on 08 Oct 2026. Please contact the school if this is unexpected.",
+  body: "Dear Anitha Sharma, Arjun Sharma (Class 5 A) was marked absent at Rapolus Demo School on 08 Oct 2026. Please contact the school if this is unexpected.",
   fallbackChannel: "SMS",
 };
 
@@ -112,7 +112,7 @@ describe("MessagesView", () => {
     const dialog = await screen.findByRole("dialog", { name: "Message" });
     expect(getMessage).toHaveBeenCalledWith("m1");
     expect(await within(dialog).findByTestId("message-detail")).toHaveTextContent(
-      "was marked absent at Akshara Demo School on 08 Oct 2026",
+      "was marked absent at Rapolus Demo School on 08 Oct 2026",
     );
     expect(dialog).toHaveTextContent("SMS if that fails");
     expect(dialog).toHaveTextContent("98765•••01");

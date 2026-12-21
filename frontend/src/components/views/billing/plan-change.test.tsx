@@ -182,7 +182,7 @@ describe("changing the plan from the Billing page", () => {
     renderInSchool(SCHOOL_ADMIN_BILLING, <SchoolBillingView />);
     await user.click(await screen.findByTestId("billing-cancel"));
     const dialog = await screen.findByRole("dialog", { name: "Cancel the subscription" });
-    expect(dialog).toHaveTextContent("keep using Akshara until 31 Mar 2027");
+    expect(dialog).toHaveTextContent("keep using Rapolus until 31 Mar 2027");
     await user.type(within(dialog).getByLabelText("Why are you cancelling? (optional)"), "Budget");
     await user.click(within(dialog).getByRole("button", { name: "Cancel at period end" }));
     await waitFor(() => expect(api.cancelSubscription).toHaveBeenCalledWith("Budget"));
@@ -258,7 +258,7 @@ describe("an upgrade invoice", () => {
     );
     expect(
       screen.getByText(
-        "Akshara School Cloud, upgrade from the All-in-one to the Growth plan for the rest of the yearly period (prorated)",
+        "Rapolus School Cloud, upgrade from the All-in-one to the Growth plan for the rest of the yearly period (prorated)",
       ),
     ).toBeInTheDocument();
   });

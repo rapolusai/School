@@ -85,7 +85,7 @@ describe("SchoolBillingView", () => {
     expect(screen.queryByRole("button", { name: "Edit" })).not.toBeInTheDocument();
   });
 
-  it("says no GST is charged while Akshara is not registered for GST", async () => {
+  it("says no GST is charged while Rapolus is not registered for GST", async () => {
     mine.mockResolvedValue(
       schoolBilling({
         status: "ACTIVE",
@@ -207,7 +207,7 @@ describe("BillingBanner", () => {
     notice.mockResolvedValue(overdue);
     renderInSchool(SCHOOL_ADMIN_BILLING, <BillingBanner pathname="/app/students" />);
     const banner = await screen.findByTestId("billing-banner");
-    expect(banner).toHaveTextContent("A payment of ₹23,600 to Akshara is overdue");
+    expect(banner).toHaveTextContent("A payment of ₹23,600 to Rapolus is overdue");
     expect(within(banner).getByRole("link", { name: "View billing" })).toHaveAttribute("href", "/app/billing");
   });
 

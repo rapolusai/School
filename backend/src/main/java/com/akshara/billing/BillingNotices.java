@@ -67,7 +67,7 @@ class BillingNotices {
     @EventListener
     void on(SchoolSuspended event) {
         String reason = subscriptions.findByTenantId(event.tenantId()).map(Subscription::getSuspensionReason)
-                .filter(r -> !r.isBlank()).orElse("Contact Akshara for the reason.");
+                .filter(r -> !r.isBlank()).orElse("Contact Rapolus for the reason.");
         send(MessageTemplates.BILLING_SUSPENDED, "suspended:" + event.suspendedAt().toEpochMilli(),
                 Map.of("reason", reason.endsWith(".") ? reason : reason + "."));
     }

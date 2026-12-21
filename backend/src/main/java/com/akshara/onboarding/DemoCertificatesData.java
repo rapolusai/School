@@ -67,7 +67,7 @@ class DemoCertificatesData {
     int seed(UUID tenantId, Map<String, UUID> userIds) {
         Actor office = new Actor(userIds.get("frontoffice" + DemoDataSeeder.DEMO_DOMAIN), "Suresh Rao");
         Actor principal = new Actor(userIds.get("principal" + DemoDataSeeder.DEMO_DOMAIN), "Lakshmi Iyer");
-        step(tenantId, "settings", () -> setup.updateSettings(new SettingsForm("Akshara Demo School",
+        step(tenantId, "settings", () -> setup.updateSettings(new SettingsForm("Rapolus Demo School",
                 "12 MG Road, Hyderabad 500001", "CBSE 3630xxx", "ADS", "Lakshmi Iyer", "Principal", true, 12,
                 5000L), office));
         step(tenantId, "the bonafide wording", () -> {

@@ -98,7 +98,7 @@ public class OnlineInvoicePayments {
         TenantContext.require();
         if (!gateways.enabled()) {
             throw conflict("Online payment is off", "Online payment is not available yet. Pay this invoice by bank "
-                    + "transfer to Akshara; the payment is recorded when it arrives.");
+                    + "transfer to Rapolus; the payment is recorded when it arrives.");
         }
         Actor by = signedIn();
         // One invoice's orders are made one at a time, so two tabs paying it share one order.

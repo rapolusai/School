@@ -48,7 +48,7 @@ class SesEmailSenderTest {
         assertThat(request.fromEmailAddress()).isEqualTo("no-reply@school.example");
         assertThat(request.destination().toAddresses()).containsExactly("asha@school.example");
         assertThat(request.configurationSetName()).isEqualTo("akshara-staging");
-        assertThat(request.content().simple().subject().data()).isEqualTo("Your Akshara password reset code");
+        assertThat(request.content().simple().subject().data()).isEqualTo("Your Rapolus password reset code");
         assertThat(request.content().simple().body().text().data()).isEqualTo("आपका कोड 042817 है।");
         assertThat(request.content().simple().body().text().charset()).isEqualTo("UTF-8");
         assertThat(request.emailTags().get(0).value()).isEqualTo("identity_password_reset");
@@ -62,7 +62,7 @@ class SesEmailSenderTest {
     void namesTheSchoolInTheSubjectOfOtherMessages() {
         assertThat(SesEmailSender.subject(email("fees.receipt", Map.of("school", "Sunrise Public School"))))
                 .isEqualTo("Message from Sunrise Public School");
-        assertThat(SesEmailSender.subject(email("fees.receipt", Map.of()))).isEqualTo("Message from Akshara");
+        assertThat(SesEmailSender.subject(email("fees.receipt", Map.of()))).isEqualTo("Message from Rapolus");
     }
 
     @Test

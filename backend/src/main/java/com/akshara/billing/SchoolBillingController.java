@@ -33,8 +33,8 @@ import com.akshara.billing.BillingViews.SchoolBilling;
 import com.akshara.platform.Plan;
 
 /**
- * A school's own billing with Akshara: its plan, trial, subscription and invoices (billing.read, School Admins), its
- * billing details (also settings.manage), and paying an open invoice online through Akshara's payment gateway (also
+ * A school's own billing with Rapolus: its plan, trial, subscription and invoices (billing.read, School Admins), its
+ * billing details (also settings.manage), and paying an open invoice online through Rapolus's payment gateway (also
  * settings.manage). Payments that reach Akshara's bank account outside the app are still recorded by the Super Admin.
  */
 @RestController

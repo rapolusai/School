@@ -119,7 +119,7 @@ class SubscriptionCancellationIT extends IntegrationTest {
                 {"reason":"School closed down","immediate":true}""")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.school.status").value("SUSPENDED"))
-                .andExpect(jsonPath("$.suspension.reason").value("Subscription ended by Akshara: School closed down"));
+                .andExpect(jsonPath("$.suspension.reason").value("Subscription ended by Rapolus: School closed down"));
         api.post("/api/auth/login", null, """
                 {"schoolCode":"%s","email":"%s","password":"%s"}"""
                 .formatted(school.code(), school.adminEmail(), TestApi.PASSWORD))

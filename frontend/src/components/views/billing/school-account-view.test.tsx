@@ -251,7 +251,7 @@ describe("SchoolAccountView", () => {
     const ended = account({
       school: { ...school, status: "SUSPENDED" },
       subscription: PAYING,
-      suspension: { suspendedAt: "2026-10-21T05:00:00Z", reason: "Subscription ended by Akshara: Closed down" },
+      suspension: { suspendedAt: "2026-10-21T05:00:00Z", reason: "Subscription ended by Rapolus: Closed down" },
     });
     api.cancel.mockResolvedValue(ended);
     renderAsSuperAdmin(<SchoolAccountView id="t1" />);
@@ -262,7 +262,7 @@ describe("SchoolAccountView", () => {
     api.account.mockResolvedValue(ended);
     await user.click(within(dialog).getByRole("button", { name: "End now and suspend" }));
     await waitFor(() => expect(api.cancel).toHaveBeenCalledWith("t1", "Closed down", true));
-    expect(await screen.findByTestId("account-suspended")).toHaveTextContent("Subscription ended by Akshara");
+    expect(await screen.findByTestId("account-suspended")).toHaveTextContent("Subscription ended by Rapolus");
   });
 
   it("offers a trial school's cancellation for when its trial ends", async () => {

@@ -83,7 +83,7 @@ describe("report card helpers", () => {
   });
 
   it("makes the school's text logo from its name", () => {
-    expect(schoolInitials("Akshara Demo School")).toBe("ADS");
+    expect(schoolInitials("Rapolus Demo School")).toBe("RDS");
     expect(schoolInitials("  St. Mary's   Convent High School ")).toBe("SMC");
     expect(schoolInitials("विद्या भारती")).toBe("वभ");
     expect(schoolInitials("")).toBe("");

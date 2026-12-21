@@ -85,7 +85,7 @@ public record BillingProperties(
     }
 
     /**
-     * Online payment of subscription invoices. The money is Akshara's, so these are Akshara's own gateway keys, never a
+     * Online payment of subscription invoices. The money is Akshara's, so these are Rapolus's own gateway keys, never a
      * school's: {@code gateway} is "sandbox" (default: no network, no money) or "razorpay". The sandbox secret signs
      * sandbox payments and webhooks (random at startup when empty). Razorpay's keys come from Secrets Manager as
      * environment variables (BILLING_RAZORPAY_KEY_ID, BILLING_RAZORPAY_KEY_SECRET, BILLING_RAZORPAY_WEBHOOK_SECRET); the
@@ -107,7 +107,7 @@ public record BillingProperties(
     }
 
     public record Seller(
-            @DefaultValue("Akshara School Cloud (sample seller)") String name,
+            @DefaultValue("Rapolus School Cloud (sample seller)") String name,
             @DefaultValue("Sample address - set BILLING_SELLER_ADDRESS") String address,
             @DefaultValue("36") String stateCode,
             @DefaultValue(PLACEHOLDER_GSTIN) String gstin) {

@@ -51,7 +51,7 @@ public class BillingRenewals {
     private static final Logger log = LoggerFactory.getLogger(BillingRenewals.class);
 
     /** Who the audit trail and invoices name for the job's changes. */
-    static final String SYSTEM = "Akshara billing";
+    static final String SYSTEM = "Rapolus billing";
 
     /** Advisory lock key: one renewal round at a time across every API instance. */
     static final String LOCK_KEY = "billing.renewals";

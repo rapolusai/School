@@ -117,9 +117,9 @@ public final class BillingViews {
 
     /**
      * The school's own Billing page. {@code trialDaysLeft} is null when the school is not on trial.
-     * {@code cancellation} is null unless the school cancelled. {@code onlinePayments} is false while Akshara has no
+     * {@code cancellation} is null unless the school cancelled. {@code onlinePayments} is false while Rapolus has no
      * payment gateway switched on (invoices are then paid by bank transfer). {@code gstRegistered} is false while
-     * Akshara is not registered for GST: its invoices then carry no GST.
+     * Rapolus is not registered for GST: its invoices then carry no GST.
      */
     public record SchoolBilling(TenantStatus status, Plan plan, Instant trialEndsAt, Integer trialDaysLeft,
             long activeStudents, List<PlanView> plans, SubscriptionView subscription, BillingDetails details,

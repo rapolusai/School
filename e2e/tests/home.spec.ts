@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 test.describe("public home page", () => {
-  test("shows a visitor what Akshara does and leads to the free trial and to sign-in", async ({ page }) => {
+  test("shows a visitor what Rapolus does and leads to the free trial and to sign-in", async ({ page }) => {
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1 })).toContainText("Run your whole school from");
     // Prices come from the same public plan list as sign-up.
@@ -16,7 +16,7 @@ test.describe("public home page", () => {
     await expect(page.getByLabel("School code")).toBeVisible();
 
     // The sign-in panel links back to the home page.
-    await page.getByRole("link", { name: "Akshara School Cloud: back to the home page" }).click();
+    await page.getByRole("link", { name: "Rapolus School Cloud: back to the home page" }).click();
     await expect(page).toHaveURL(/\/$/);
   });
 });

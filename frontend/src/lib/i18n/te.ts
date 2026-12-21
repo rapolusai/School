@@ -2,8 +2,8 @@ import type { MessageKey } from "./en";
 
 /** Telugu dictionary (polite school-office Telugu, AP/Telangana). Typed against en.ts so a missing key fails `tsc`. */
 export const te: Record<MessageKey, string> = {
-  "app.name": "అక్షర",
-  "app.fullName": "అక్షర స్కూల్ క్లౌడ్",
+  "app.name": "రాపోలస్",
+  "app.fullName": "రాపోలస్ స్కూల్ క్లౌడ్",
 
   "common.loading": "లోడ్ అవుతోంది…",
   "common.retry": "మళ్ళీ ప్రయత్నించండి",
@@ -124,7 +124,7 @@ export const te: Record<MessageKey, string> = {
   "login.platform.eyebrow": "సూపర్ అడ్మిన్",
   "login.platform.title": "ప్లాట్‌ఫారం సైన్ ఇన్",
   "login.platform.subtitle":
-    "ప్లాట్‌ఫారంపై పాఠశాలలను చూసుకునే అక్షర సిబ్బంది కోసం.",
+    "ప్లాట్‌ఫారంపై పాఠశాలలను చూసుకునే రాపోలస్ సిబ్బంది కోసం.",
   "login.newSchool": "కొత్త పాఠశాలా?",
   "login.startTrial": "14 రోజుల ఉచిత ట్రయల్ ప్రారంభించండి",
   "login.error.invalid":
@@ -1048,7 +1048,7 @@ export const te: Record<MessageKey, string> = {
   "admissions.public.notFoundTitle": "విచారణ ఫారం అందుబాటులో లేదు",
   "admissions.public.notFound":
     "ఈ లింక్‌కు పాఠశాల కనబడలేదు, లేదా అది ఆన్‌లైన్ విచారణలు తీసుకోవడం లేదు. పాఠశాలతో లింక్ సరిచూడండి.",
-  "admissions.public.poweredBy": "అక్షర అందించిన విచారణ ఫారం",
+  "admissions.public.poweredBy": "రాపోలస్ అందించిన విచారణ ఫారం",
   "admissions.public.website": "వెబ్‌సైట్",
   // ---- attendance ----
   "nav.attendance": "హాజరు",
@@ -2781,7 +2781,7 @@ export const te: Record<MessageKey, string> = {
   "billing.school.trialEnds": "ఉచిత ట్రయల్ ముగింపు",
   "billing.school.activeStudents": "రోల్‌లో ఉన్న విద్యార్థులు",
   "billing.school.contact":
-    "కింద ప్లాన్ మార్చండి: అప్‌గ్రేడ్ వెంటనే మొదలవుతుంది, డౌన్‌గ్రేడ్ తదుపరి పునరుద్ధరణలో. ఇన్వాయిస్ గురించి ప్రశ్నలకు అక్షర సపోర్ట్‌కు రాయండి.",
+    "కింద ప్లాన్ మార్చండి: అప్‌గ్రేడ్ వెంటనే మొదలవుతుంది, డౌన్‌గ్రేడ్ తదుపరి పునరుద్ధరణలో. ఇన్వాయిస్ గురించి ప్రశ్నలకు రాపోలస్ సపోర్ట్‌కు రాయండి.",
   "billing.subscription.plan": "ప్లాన్",
   "billing.subscription.cycle": "బిల్లింగ్ సైకిల్",
   "billing.subscription.students": "బిల్ వేసిన విద్యార్థులు",
@@ -2796,26 +2796,26 @@ export const te: Record<MessageKey, string> = {
   "billing.cycle.YEARLY": "వార్షిక",
   "billing.cycle.MONTHLY": "నెలవారీ",
   "billing.notice.overdue":
-    "అక్షరకు {amount} చెల్లింపు {date} నుంచి గడువు దాటింది. అంతరాయం లేకుండా అక్షరను వాడటం కొనసాగించడానికి దయచేసి చెల్లింపు ఏర్పాటు చేయండి.",
+    "రాపోలస్కు {amount} చెల్లింపు {date} నుంచి గడువు దాటింది. అంతరాయం లేకుండా రాపోలస్ను వాడటం కొనసాగించడానికి దయచేసి చెల్లింపు ఏర్పాటు చేయండి.",
   "billing.notice.pastDue":
-    "అక్షరకు మీ చెల్లింపు గడువు దాటింది. అంతరాయం లేకుండా అక్షరను వాడటం కొనసాగించడానికి దయచేసి చెల్లింపు ఏర్పాటు చేయండి.",
+    "రాపోలస్కు మీ చెల్లింపు గడువు దాటింది. అంతరాయం లేకుండా రాపోలస్ను వాడటం కొనసాగించడానికి దయచేసి చెల్లింపు ఏర్పాటు చేయండి.",
   "billing.notice.trialEnding.one":
     "మీ ఉచిత ట్రయల్ {date}న ముగుస్తుంది: 1 రోజు మిగిలింది. మీ పాఠశాల డేటా, యాక్సెస్ ఉంచుకోవడానికి ప్లాన్ ఎంచుకోండి.",
   "billing.notice.trialEnding.other":
     "మీ ఉచిత ట్రయల్ {date}న ముగుస్తుంది: {count} రోజులు మిగిలాయి. మీ పాఠశాల డేటా, యాక్సెస్ ఉంచుకోవడానికి ప్లాన్ ఎంచుకోండి.",
   "billing.notice.trialEnded":
-    "మీ ఉచిత ట్రయల్ {date}న ముగిసింది. అక్షరను వాడటం కొనసాగించడానికి ప్లాన్ ఎంచుకోండి.",
+    "మీ ఉచిత ట్రయల్ {date}న ముగిసింది. రాపోలస్ను వాడటం కొనసాగించడానికి ప్లాన్ ఎంచుకోండి.",
   "billing.banner.link": "బిల్లింగ్ చూడండి",
   "billing.details.heading": "బిల్లింగ్ వివరాలు",
   "billing.details.title": "బిల్లింగ్ వివరాలు",
   "billing.details.description":
-    "అక్షర GST ఇన్వాయిస్‌లపై కొనుగోలుదారుగా పాఠశాల. మార్పులు భవిష్యత్ ఇన్వాయిస్‌లకు వర్తిస్తాయి.",
+    "రాపోలస్ GST ఇన్వాయిస్‌లపై కొనుగోలుదారుగా పాఠశాల. మార్పులు భవిష్యత్ ఇన్వాయిస్‌లకు వర్తిస్తాయి.",
   "billing.details.legalName": "చట్టపరమైన పేరు",
   "billing.details.legalNameHint": "పాఠశాల పేరు వాడటానికి ఖాళీగా వదిలేయండి.",
   "billing.details.address": "బిల్లింగ్ చిరునామా",
   "billing.details.state": "రాష్ట్రం",
   "billing.details.stateHint":
-    "సరఫరా స్థలం: అక్షర రాష్ట్రంలో CGST, SGST; ఇతర చోట్ల IGST.",
+    "సరఫరా స్థలం: రాపోలస్ రాష్ట్రంలో CGST, SGST; ఇతర చోట్ల IGST.",
   "billing.details.stateMissing": "సెట్ కాలేదు",
   "billing.details.stateRequired": "రాష్ట్రం ఎంచుకోండి.",
   "billing.details.gstin": "GSTIN",
@@ -2861,7 +2861,7 @@ export const te: Record<MessageKey, string> = {
   "billing.invoice.sacShort": "SAC {code}",
   "billing.invoice.description": "వివరణ",
   "billing.invoice.line":
-    "అక్షర స్కూల్ క్లౌడ్, {plan} ప్లాన్, {cycle} సబ్‌స్క్రిప్షన్",
+    "రాపోలస్ స్కూల్ క్లౌడ్, {plan} ప్లాన్, {cycle} సబ్‌స్క్రిప్షన్",
   "billing.invoice.students": "విద్యార్థులు",
   "billing.invoice.rate": "ధర",
   "billing.invoice.amount": "సొమ్ము",
@@ -2929,7 +2929,7 @@ export const te: Record<MessageKey, string> = {
   "billing.platform.title": "ప్లాన్‌లు & బిల్లింగ్",
   "billing.renewals.title": "పునరుద్ధరణలు",
   "billing.renewals.note":
-    "గడువు దాటిన ఇన్వాయిస్‌లు, రాబోయే 30 రోజుల్లో పునరుద్ధరణలు, రాబోయే 7 రోజుల్లో ముగిసే ట్రయల్‌లు. ప్రతి రాత్రి అక్షర పునరుద్ధరణ ఇన్వాయిస్‌లు జారీ చేస్తుంది, గడువు దాటిన ఇన్వాయిస్ లేదా ముగిసిన ట్రయల్ ఉన్న పాఠశాలలను గడువు దాటినవిగా గుర్తిస్తుంది, గ్రేస్ వ్యవధి తర్వాత వాటిని నిలిపివేస్తుంది.",
+    "గడువు దాటిన ఇన్వాయిస్‌లు, రాబోయే 30 రోజుల్లో పునరుద్ధరణలు, రాబోయే 7 రోజుల్లో ముగిసే ట్రయల్‌లు. ప్రతి రాత్రి రాపోలస్ పునరుద్ధరణ ఇన్వాయిస్‌లు జారీ చేస్తుంది, గడువు దాటిన ఇన్వాయిస్ లేదా ముగిసిన ట్రయల్ ఉన్న పాఠశాలలను గడువు దాటినవిగా గుర్తిస్తుంది, గ్రేస్ వ్యవధి తర్వాత వాటిని నిలిపివేస్తుంది.",
   "billing.renewals.filter": "చూపించు",
   "billing.renewals.kind.ALL": "అన్నీ",
   "billing.renewals.kind.OVERDUE": "గడువు దాటినవి",
@@ -2992,7 +2992,7 @@ export const te: Record<MessageKey, string> = {
   "billing.payment.button": "చెల్లింపు నమోదు చేయండి",
   "billing.payment.title": "{number}కు చెల్లింపు నమోదు చేయండి",
   "billing.payment.description":
-    "అక్షర ఖాతాకు చేరిన డబ్బు. {amount} ఇంకా చెల్లించాలి.",
+    "రాపోలస్ ఖాతాకు చేరిన డబ్బు. {amount} ఇంకా చెల్లించాలి.",
   "billing.payment.amount": "సొమ్ము (₹)",
   "billing.payment.amountInvalid":
     "రూపాయల్లో సొమ్ము రాయండి, ఉదా. 23600 లేదా 23600.50.",
@@ -3063,9 +3063,9 @@ export const te: Record<MessageKey, string> = {
   "billing.pay.unavailable": "ఆన్‌లైన్ చెల్లింపు ప్రస్తుతం అందుబాటులో లేదు. కొన్ని నిమిషాల తర్వాత మళ్ళీ ప్రయత్నించండి.",
   "billing.pay.done": "చెల్లింపు అందింది. ఇన్వాయిస్ {number} చెల్లించబడింది.",
   "billing.pay.paidBanner": "ధన్యవాదాలు. ఈ ఇన్వాయిస్ చెల్లించబడింది.",
-  "billing.pay.note": "అక్షర చెల్లింపు గేట్‌వే ద్వారా కార్డ్, యూపీఐ లేదా నెట్ బ్యాంకింగ్‌తో చెల్లించండి. చెల్లింపు వెంటనే ఇన్వాయిస్‌పై నమోదవుతుంది.",
+  "billing.pay.note": "రాపోలస్ చెల్లింపు గేట్‌వే ద్వారా కార్డ్, యూపీఐ లేదా నెట్ బ్యాంకింగ్‌తో చెల్లించండి. చెల్లింపు వెంటనే ఇన్వాయిస్‌పై నమోదవుతుంది.",
   "billing.sandbox.eyebrow": "శాండ్‌బాక్స్",
-  "billing.sandbox.title": "అక్షర ఇన్వాయిస్ చెల్లింపు",
+  "billing.sandbox.title": "రాపోలస్ ఇన్వాయిస్ చెల్లింపు",
   "billing.sandbox.note": "పరీక్ష చెల్లింపు పేజీ. డబ్బు కదలదు: చెల్లింపు విజయవంతం కావాలా విఫలం కావాలా ఎంచుకోండి.",
   "billing.sandbox.payee": "చెల్లింపు అందుకునేవారు",
   "billing.sandbox.school": "పాఠశాల",
@@ -3104,7 +3104,7 @@ export const te: Record<MessageKey, string> = {
   "billing.self.kept": "పాఠశాల {plan}లోనే ఉంటుంది.",
   "billing.end.button": "సబ్‌స్క్రిప్షన్ రద్దు చేయండి",
   "billing.end.title": "సబ్‌స్క్రిప్షన్ రద్దు",
-  "billing.end.body": "సబ్‌స్క్రిప్షన్ పునరుద్ధరించబడదు. పాఠశాలలోని అందరూ {date} వరకు అక్షరను ఉపయోగించవచ్చు; ఆ తర్వాత పాఠశాల నిలిపివేయబడుతుంది. అప్పటి వరకు మీరు రద్దును వెనక్కి తీసుకోవచ్చు.",
+  "billing.end.body": "సబ్‌స్క్రిప్షన్ పునరుద్ధరించబడదు. పాఠశాలలోని అందరూ {date} వరకు రాపోలస్ను ఉపయోగించవచ్చు; ఆ తర్వాత పాఠశాల నిలిపివేయబడుతుంది. అప్పటి వరకు మీరు రద్దును వెనక్కి తీసుకోవచ్చు.",
   "billing.end.reason": "ఎందుకు రద్దు చేస్తున్నారు? (ఐచ్ఛికం)",
   "billing.end.confirm": "వ్యవధి చివరిలో రద్దు చేయండి",
   "billing.end.back": "వెనక్కి",
@@ -3112,7 +3112,7 @@ export const te: Record<MessageKey, string> = {
   "billing.end.scheduled": "రద్దు చేయబడింది: సబ్‌స్క్రిప్షన్ {date}న ముగుస్తుంది, పునరుద్ధరించబడదు.",
   "billing.end.resume": "సబ్‌స్క్రిప్షన్ కొనసాగించండి",
   "billing.end.resumed": "సబ్‌స్క్రిప్షన్ మునుపటిలాగే పునరుద్ధరించబడుతుంది.",
-  "billing.invoice.upgradeLine": "అక్షర స్కూల్ క్లౌడ్, {cycle} వ్యవధిలో మిగిలిన భాగానికి {previous} నుంచి {plan} ప్లాన్‌కు అప్‌గ్రేడ్ (దామాషా)",
+  "billing.invoice.upgradeLine": "రాపోలస్ స్కూల్ క్లౌడ్, {cycle} వ్యవధిలో మిగిలిన భాగానికి {previous} నుంచి {plan} ప్లాన్‌కు అప్‌గ్రేడ్ (దామాషా)",
   "billing.invoice.kindUpgrade": "అప్‌గ్రేడ్",
   "billing.account.pendingPlan": "{date}న {plan}కు మారుతోంది (పాఠశాల ఎంచుకుంది)",
   "billing.account.cancelling": "పాఠశాల రద్దు చేసింది: {date}న ముగుస్తుంది",
@@ -3507,7 +3507,7 @@ export const te: Record<MessageKey, string> = {
   "portal.home.leaveLink": "సెలవు అభ్యర్థనలు",
   "portal.home.noNotices": "ఇంకా నోటీసులు లేవు.",
   "portal.home.unread": "చదవనివి:",
-  "portal.install.title": "అక్షరను మీ హోమ్ స్క్రీన్‌కు జోడించండి",
+  "portal.install.title": "రాపోలస్ను మీ హోమ్ స్క్రీన్‌కు జోడించండి",
   "portal.install.how":
     "మీ బ్రౌజర్ మెనూ తెరిచి “హోమ్ స్క్రీన్‌కు జోడించు” లేదా “యాప్ ఇన్‌స్టాల్ చేయి” ఎంచుకోండి. iPhoneలో Share నొక్కి, ఆపై “Add to Home Screen” ఎంచుకోండి.",
   "portal.install.ready": "మీ హోమ్ స్క్రీన్ నుంచే ఇతర యాప్‌ల లాగా తెరవండి.",
@@ -3773,7 +3773,7 @@ export const te: Record<MessageKey, string> = {
     "పనిదినాల్లో ఆమోదించిన సెలవు. పెండింగ్ అభ్యర్థనలు విడిగా చూపించబడతాయి, మొత్తాల్లో ఉండవు.",
   "reports.start.title": "మీ పాఠశాలను సిద్ధం చేయండి",
   "reports.start.progress": "{total}లో {done} పూర్తయ్యాయి",
-  "reports.start.intro": "కొన్ని దశలు చాలు, మీ సిబ్బంది, తల్లిదండ్రులు, విద్యార్థులు అక్షరను వాడటం మొదలుపెట్టవచ్చు. ప్రతి దశ మిమ్మల్ని సరైన పేజీకి తీసుకెళ్తుంది.",
+  "reports.start.intro": "కొన్ని దశలు చాలు, మీ సిబ్బంది, తల్లిదండ్రులు, విద్యార్థులు రాపోలస్ను వాడటం మొదలుపెట్టవచ్చు. ప్రతి దశ మిమ్మల్ని సరైన పేజీకి తీసుకెళ్తుంది.",
   "reports.start.doneLabel": "(పూర్తయింది)",
   "reports.start.year": "ప్రస్తుత విద్యా సంవత్సరాన్ని జోడించండి",
   "reports.start.yearHint": "పాఠశాల సెటప్ → విద్యా సంవత్సరాలు. విద్యార్థులు అందులో చేరతారు.",
@@ -10648,7 +10648,7 @@ export const te: Record<MessageKey, string> = {
   "activity.filter.school": "పాఠశాల",
   "activity.filter.allSchools": "అన్ని పాఠశాలలు",
   "activity.col.school": "పాఠశాల",
-  "activity.platform": "Akshara",
+  "activity.platform": "Rapolus",
   "activity.superAdmin": "సూపర్ అడ్మిన్",
   "activity.empty": "ఇంకా ఏదీ నమోదు కాలేదు.",
   "activity.automatic": "ఆటోమేటిక్",
@@ -10678,13 +10678,13 @@ export const te: Record<MessageKey, string> = {
   "billing.renewals.kind.DOWNGRADE_SCHEDULED": "డౌన్‌గ్రేడ్ షెడ్యూల్ అయింది",
   "billing.end.trialButton": "ట్రయల్ రద్దు చేయండి",
   "billing.end.trialTitle": "ఉచిత ట్రయల్ రద్దు చేయండి",
-  "billing.end.trialBody": "ట్రయల్ {date}న ముగిసే వరకు పాఠశాలలో అందరూ Akshara వాడవచ్చు; తర్వాత పాఠశాల నిలిపివేయబడుతుంది. అప్పటివరకు మీరు దీన్ని వెనక్కి తీసుకోవచ్చు లేదా ప్లాన్‌కు చెల్లించవచ్చు.",
+  "billing.end.trialBody": "ట్రయల్ {date}న ముగిసే వరకు పాఠశాలలో అందరూ Rapolus వాడవచ్చు; తర్వాత పాఠశాల నిలిపివేయబడుతుంది. అప్పటివరకు మీరు దీన్ని వెనక్కి తీసుకోవచ్చు లేదా ప్లాన్‌కు చెల్లించవచ్చు.",
   "billing.end.trialConfirm": "ట్రయల్ రద్దు చేయండి",
   "billing.end.trialDone": "ట్రయల్ {date}న ముగుస్తుంది.",
   "billing.end.trialScheduled": "ట్రయల్ రద్దు: {date}న ముగిసినప్పుడు పాఠశాల నిలిపివేయబడుతుంది.",
   "billing.end.trialResume": "ట్రయల్ కొనసాగించండి",
   "billing.end.trialResumed": "ట్రయల్ మునుపటిలా కొనసాగుతుంది.",
-  "billing.pay.offline": "ఆన్‌లైన్ చెల్లింపు ఇంకా అందుబాటులో లేదు. ఇన్‌వాయిస్‌లోని వివరాలతో బ్యాంక్ ట్రాన్స్‌ఫర్ చేయండి, Akshara దాన్ని నమోదు చేస్తుంది.",
+  "billing.pay.offline": "ఆన్‌లైన్ చెల్లింపు ఇంకా అందుబాటులో లేదు. ఇన్‌వాయిస్‌లోని వివరాలతో బ్యాంక్ ట్రాన్స్‌ఫర్ చేయండి, Rapolus దాన్ని నమోదు చేస్తుంది.",
   // ---- subjects by class ----
   "subjectPlan.title": "తరగతుల వారీ సబ్జెక్టులు",
   "subjectPlan.open": "తరగతుల వారీ సబ్జెక్టులు",
@@ -10720,7 +10720,7 @@ export const te: Record<MessageKey, string> = {
   "subjectPlan.noClasses.setup": "తరగతులు జోడించండి",
   "subjectPlan.noClasses.import": "Excel నుండి ఇంపోర్ట్",
   "audit.action.subjects.plan_saved": "తరగతుల వారీ సబ్జెక్టులు సేవ్ అయ్యాయి",
-  "login.art.home": "అక్షర స్కూల్ క్లౌడ్: హోమ్ పేజీకి తిరిగి",
+  "login.art.home": "రాపోలస్ స్కూల్ క్లౌడ్: హోమ్ పేజీకి తిరిగి",
   "login.art.point.attendance": "సెకన్లలో హాజరు, తల్లిదండ్రులకు అదే రోజు సమాచారం",
   "login.art.point.fees": "కాగితాల పని లేకుండా ఫీజులు, రసీదులు, బకాయిలు",
   "login.art.point.whatsapp": "WhatsAppలో నోటీసులు, రిమైండర్లు",
@@ -10749,7 +10749,7 @@ export const te: Record<MessageKey, string> = {
   "home.trust.backups": "ప్రతి రోజు బ్యాకప్",
   "home.features.eyebrow": "అన్నీ ఒకే చోట",
   "home.features.title": "పాఠశాల రోజులో ప్రతి పని, సులభంగా.",
-  "home.features.body": "రిజిస్టర్లు, Excel షీట్లు, WhatsApp గ్రూపుల హడావిడి ఇక వద్దు. కాగితపు పని అక్షర చేస్తుంది, మీ ఉపాధ్యాయులు బోధిస్తారు.",
+  "home.features.body": "రిజిస్టర్లు, Excel షీట్లు, WhatsApp గ్రూపుల హడావిడి ఇక వద్దు. కాగితపు పని రాపోలస్ చేస్తుంది, మీ ఉపాధ్యాయులు బోధిస్తారు.",
   "home.f.admissions": "అడ్మిషన్లు",
   "home.f.admissions.body": "విచారణ నుంచి అడ్మిషన్ వరకు నిమిషాల్లో, పత్రాలు, ఆఫర్ లెటర్లతో.",
   "home.f.attendance": "హాజరు",
@@ -10791,5 +10791,5 @@ export const te: Record<MessageKey, string> = {
   "home.faq.a4": "మీ పాఠశాల పరిమాణానికి ఏటా చెల్లించండి, మీరు ఏర్పాటు చేసినవన్నీ అలాగే ఉంటాయి. అన్ని ఫీచర్లు అందుబాటులో ఉంటాయి.",
   "home.cta.title": "మీ పాఠశాలతో ప్రయత్నించడానికి సిద్ధమా?",
   "home.cta.body": "ఒక మధ్యాహ్నంలో సిద్ధం. 14 రోజులు ఉచితం.",
-  "home.footer.rights": "© {year} అక్షర స్కూల్ క్లౌడ్",
+  "home.footer.rights": "© {year} రాపోలస్ స్కూల్ క్లౌడ్",
 };

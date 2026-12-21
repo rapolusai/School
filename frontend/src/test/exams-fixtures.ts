@@ -126,7 +126,7 @@ export function reportCard(overrides: Partial<ReportCard> = {}): ReportCard {
 export function reportCards(overrides: Partial<ReportCards> = {}): ReportCards {
   return {
     school: {
-      name: "Akshara Demo School",
+      name: "Rapolus Demo School",
       code: "demo",
       board: "CBSE",
       city: "Hyderabad",

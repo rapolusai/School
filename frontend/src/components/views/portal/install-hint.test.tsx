@@ -31,7 +31,7 @@ describe("InstallHint", () => {
     const user = userEvent.setup();
     screenLike({ phone: true, installed: false });
     renderAs(["dashboard.view"], <InstallHint />, ["PARENT"]);
-    expect(screen.getByText("Add Akshara to your home screen")).toBeInTheDocument();
+    expect(screen.getByText("Add Rapolus to your home screen")).toBeInTheDocument();
     expect(screen.getByText(/Add to Home screen/)).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Hide this tip" }));
     expect(screen.queryByTestId("install-hint")).not.toBeInTheDocument();

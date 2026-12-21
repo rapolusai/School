@@ -85,7 +85,7 @@ class BillingRenewalsIT extends IntegrationTest {
                 .andExpect(jsonPath("$.subscription.periodStart").value(secondPeriod.toString()));
         Session admin = api.login(school);
         api.get("/api/audit-events?limit=30", admin.accessToken())
-                .andExpect(jsonPath("$[?(@.action == 'subscription.renewed')].actorName").value(hasItem("Akshara billing")))
+                .andExpect(jsonPath("$[?(@.action == 'subscription.renewed')].actorName").value(hasItem("Rapolus billing")))
                 .andExpect(jsonPath("$[?(@.action == 'invoice.issued')].details.invoiceNo")
                         .value(hasItem(first.invoiceNo())));
         assertThat(events.stream(SubscriptionInvoiceIssued.class)).hasSize(2);

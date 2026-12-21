@@ -364,7 +364,7 @@ class DemoDataSeederIT extends IntegrationTest {
                 .andExpect(jsonPath("$.items.length()").value(DemoTimetableHomeworkData.HOMEWORK.size()));
         api.get("/api/homework?when=all", ravi.accessToken())
                 .andExpect(jsonPath("$.total").value(DemoTimetableHomeworkData.HOMEWORK.size()));
-        // Billing with Akshara: a yearly subscription on the one plan in Telangana, its one invoice paid by bank transfer.
+        // Billing with Rapolus: a yearly subscription on the one plan in Telangana, its one invoice paid by bank transfer.
         String invoice = TestApi.read(api.get("/api/billing", admin.accessToken())
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("ACTIVE"))
@@ -472,7 +472,7 @@ class DemoDataSeederIT extends IntegrationTest {
         api.get("/api/me/payslips/" + payslip, ravi.accessToken())
                 .andExpect(jsonPath("$.person.name").value("Ravi Kumar"))
                 .andExpect(jsonPath("$.person.panMasked").value(startsWith("XXXXXX")))
-                .andExpect(jsonPath("$.school.name").value("Akshara Demo School"));
+                .andExpect(jsonPath("$.school.name").value("Rapolus Demo School"));
         // Exams: Periodic Test 1 for Class 5 marked, locked and published, so the demo parent sees Arjun's results
         // and report card; the Half-Yearly date sheet for Classes 2 and 5 is published.
         api.get("/api/exams/structure", principal.accessToken())

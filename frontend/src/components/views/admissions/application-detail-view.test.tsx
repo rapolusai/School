@@ -491,7 +491,7 @@ describe("Admitting from the application", () => {
 describe("The offer letter", () => {
   const PROFILE: SchoolProfile = {
     id: "t1",
-    name: "Akshara Demo School",
+    name: "Rapolus Demo School",
     code: "akshara-demo",
     board: "CBSE",
     city: "Pune",
@@ -507,7 +507,7 @@ describe("The offer letter", () => {
     mocks.getSchoolProfile.mockResolvedValue(PROFILE);
     renderAs(ADMISSIONS_STAFF, <OfferLetterView id="a4" />);
     const letter = await screen.findByTestId("offer-letter");
-    expect(within(letter).getByText("Akshara Demo School", { selector: ".offer-letter-school" })).toBeInTheDocument();
+    expect(within(letter).getByText("Rapolus Demo School", { selector: ".offer-letter-school" })).toBeInTheDocument();
     expect(within(letter).getByText("12 MG Road, Pune 411001")).toBeInTheDocument();
     expect(within(letter).getByText(/UDISE 27251234567/)).toBeInTheDocument();
     expect(within(letter).getByText("To: Meera Bhatt", { exact: false })).toBeInTheDocument();

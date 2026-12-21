@@ -19,7 +19,7 @@ vi.mock("@/lib/admissions-api", async (importOriginal) => {
 });
 
 const INFO: PublicSchoolInfo = {
-  name: "Akshara Demo School",
+  name: "Rapolus Demo School",
   board: "CBSE",
   city: "Pune",
   classes: ["Nursery", "LKG", "UKG", "Class 1"],
@@ -63,14 +63,14 @@ describe("The public enquiry page", () => {
   it("shows only what a parent needs about the school", async () => {
     await openForm();
     expect(mocks.publicInfo).toHaveBeenCalledWith("akshara-demo");
-    expect(screen.getByRole("heading", { level: 1, name: "Akshara Demo School" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Rapolus Demo School" })).toBeInTheDocument();
     expect(screen.getByText("CBSE · Pune")).toBeInTheDocument();
     const classes = within(screen.getByLabelText("Class")).getAllByRole("option");
     expect(classes.map((o) => o.textContent)).toEqual(["Choose…", "Nursery", "LKG", "UKG", "Class 1"]);
     const years = within(screen.getByRole("radiogroup", { name: "Academic year" })).getAllByRole("radio");
     expect(years.map((radio) => (radio as HTMLInputElement).checked)).toEqual([false, false]);
     expect(screen.getByRole("checkbox")).not.toBeChecked();
-    expect(screen.getByText(/I agree that Akshara Demo School may keep these details/)).toBeInTheDocument();
+    expect(screen.getByText(/I agree that Rapolus Demo School may keep these details/)).toBeInTheDocument();
   });
 
   it("checks the form before sending and asks for consent", async () => {
@@ -111,7 +111,7 @@ describe("The public enquiry page", () => {
     const sent = await screen.findByTestId("enquiry-sent");
     expect(within(sent).getByRole("heading", { name: "Thank you, Meera Bhatt" })).toBeInTheDocument();
     expect(
-      within(sent).getByText("Akshara Demo School has your enquiry for Aanya Bhatt and will contact you on 98765 02001."),
+      within(sent).getByText("Rapolus Demo School has your enquiry for Aanya Bhatt and will contact you on 98765 02001."),
     ).toBeInTheDocument();
 
     await user.click(within(sent).getByRole("button", { name: "Send another enquiry" }));

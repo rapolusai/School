@@ -34,7 +34,7 @@ import com.akshara.shared.TenantContext;
 
 /**
  * Changing a school's billing: converting a trial to a paid subscription, changing the plan, billing details, issuing
- * invoices, recording the payments that reach Akshara's bank account, cancelling an unpaid invoice, and the school's
+ * invoices, recording the payments that reach Rapolus's bank account, cancelling an unpaid invoice, and the school's
  * status (past due, suspension, reactivation). Every method runs as the school ({@link TenantContext}): the Super
  * Admin's controller selects it first. Each school's changes are serialised on its subscription row, and every change
  * is written to the school's own audit trail. Nothing here runs by itself: a school's status changes only when the
@@ -44,7 +44,7 @@ import com.akshara.shared.TenantContext;
 @Transactional
 public class BillingService {
 
-    /** How far back a first period may start (a school that has been using Akshara before paying). */
+    /** How far back a first period may start (a school that has been using Rapolus before paying). */
     static final int MAX_BACKDATE_DAYS = 365;
 
     /** How far ahead a first period may start. */
@@ -279,7 +279,7 @@ public class BillingService {
         return accounts.view(issuer.issue(subscription, school, by));
     }
 
-    /** Records money that reached Akshara for an invoice; the invoice is PAID once nothing is left. */
+    /** Records money that reached Rapolus for an invoice; the invoice is PAID once nothing is left. */
     public InvoiceView recordPayment(UUID invoiceId, PaymentForm form, Actor actor) {
         TenantContext.require();
         Actor by = actor(actor);
@@ -480,7 +480,7 @@ public class BillingService {
             details.put("trial", true);
         }
         audit.record(by, "subscription.ended", "school", tenantId, details);
-        suspendNow(subscription, school, "Subscription ended by Akshara: " + text, by,
+        suspendNow(subscription, school, "Subscription ended by Rapolus: " + text, by,
                 Map.of("cancelled", true, "immediate", true));
         return accounts.account();
     }
@@ -569,7 +569,7 @@ public class BillingService {
         if (actor != null) {
             return actor;
         }
-        return new Actor(CurrentUser.id().orElse(null), CurrentUser.name().orElse("Akshara"));
+        return new Actor(CurrentUser.id().orElse(null), CurrentUser.name().orElse("Rapolus"));
     }
 
     private static String blankToNull(String value) {

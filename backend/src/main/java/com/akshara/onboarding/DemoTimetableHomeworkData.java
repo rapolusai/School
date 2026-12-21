@@ -288,7 +288,7 @@ class DemoTimetableHomeworkData {
                     setOn.plusDays(h.dueInDays()), h.online()), teacher, at(setOn, LocalTime.of(14, 50)), setOn);
             if (h.pdf()) {
                 IncomingFile pdf = FileUploads.check(fileName(h.title()) + ".pdf",
-                        samplePdf(h.title(), List.of(h.instructions(), "Class 5 A - Akshara Demo School")), "file");
+                        samplePdf(h.title(), List.of(h.instructions(), "Class 5 A - Rapolus Demo School")), "file");
                 homework.addAttachment(HomeworkScope.WHOLE_SCHOOL, created.id(), pdf, teacher, setOn);
             }
             ids.add(created.id());

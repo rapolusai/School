@@ -54,7 +54,7 @@ public class SandboxPaymentGateway implements PaymentGateway {
 
     /**
      * A sandbox gateway with a secret of its own (a random one when empty), for payments that are not school fees
-     * (Akshara's subscription invoices). Not a Spring bean.
+     * (Rapolus's subscription invoices). Not a Spring bean.
      */
     public static SandboxPaymentGateway withSecret(String secret, JsonMapper json) {
         return new SandboxPaymentGateway(secret, json);

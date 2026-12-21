@@ -121,7 +121,7 @@ export function udisePreview(): ExportPreview {
         key: "school",
         title: "School profile",
         columns: ["UDISE code", "School name"],
-        rows: [["36011200912", "Akshara Demo School"]],
+        rows: [["36011200912", "Rapolus Demo School"]],
       },
       {
         key: "enrolment",
@@ -239,7 +239,7 @@ export function runDetail(): LotteryRunDetail {
       current: true,
     },
     intake: intake({ status: "LOTTERY_DONE", currentRunId: "r1", runs: 1 }),
-    schoolName: "Akshara Demo School",
+    schoolName: "Rapolus Demo School",
     allotments: [
       {
         position: 1,

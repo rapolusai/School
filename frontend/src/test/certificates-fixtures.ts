@@ -3,7 +3,7 @@ import type { CertificateDetail, CertificateSubject, IdCard, SchoolHeader } from
 /* Test-only fixtures for the certificates and ID card views (docs/api/phase-2-certificates.md). */
 
 export const SCHOOL: SchoolHeader = {
-  name: "Akshara Demo School",
+  name: "Rapolus Demo School",
   address: "12 MG Road, Bengaluru 560001",
   affiliationNo: "CBSE/1234",
   logoText: "ADS",

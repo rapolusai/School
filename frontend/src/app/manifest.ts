@@ -7,8 +7,8 @@ import type { MetadataRoute } from "next";
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: "/",
-    name: "Akshara School Cloud",
-    short_name: "Akshara",
+    name: "Rapolus School Cloud",
+    short_name: "Rapolus",
     description: "Attendance, homework, fees, notices and leave for your child's school.",
     lang: "en",
     start_url: "/app/dashboard",

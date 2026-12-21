@@ -13,7 +13,7 @@ import { useApiData } from "@/lib/use-api-data";
 import { formatScore, shortTime } from "./exams-shared";
 
 /** The school's name, board, city and address over a printed page. */
-/** The school's text logo: the first letters of up to three words of its name ("Akshara Demo School" → "ADS"). */
+/** The school's text logo: the first letters of up to three words of its name ("Rapolus Demo School" → "ADS"). */
 export function schoolInitials(name: string): string {
   return name
     .split(/\s+/)
