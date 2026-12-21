@@ -75,6 +75,7 @@ final class BillingMapper {
 
     static InvoiceView view(Invoice i, List<InvoicePayment> payments, LocalDate today) {
         boolean intraState = i.getTaxSplit() == GstMath.Split.CGST_SGST;
+        boolean interState = i.getTaxSplit() == GstMath.Split.IGST;
         List<PaymentView> paid = payments.stream()
                 .sorted(Comparator.comparing(InvoicePayment::getCreatedAt))
                 .map(p -> new PaymentView(p.getId(), p.getAmountPaise(), p.getMode(), p.getReference(),
@@ -86,10 +87,11 @@ final class BillingMapper {
                 i.getSacCode(), i.getPlan(), i.getBillingCycle(), i.getPeriodStart(), i.getPeriodEnd(),
                 i.getBilledStudents(), i.getUnitPricePaise(), i.getTaxablePaise(), i.getTaxSplit(),
                 intraState ? GstMath.HALF_RATE_BP : 0, intraState ? GstMath.HALF_RATE_BP : 0,
-                intraState ? 0 : GstMath.GST_RATE_BP, i.getCgstPaise(), i.getSgstPaise(), i.getIgstPaise(),
+                interState ? GstMath.GST_RATE_BP : 0, i.getCgstPaise(), i.getSgstPaise(), i.getIgstPaise(),
                 i.getTotalPaise(), AmountInWords.rupees(i.getTotalPaise()), i.getStatus(), i.getPaidPaise(),
                 i.balancePaise(), i.getPaidOn(), i.isOverdue(today), i.getIssuedByName(), i.getCancelledAt(),
-                i.getCancelledByName(), i.getCancelReason(), paid, !Gstin.isValid(i.getSellerGstin()), i.getKind(),
+                i.getCancelledByName(), i.getCancelReason(), paid,
+                i.getTaxSplit() != GstMath.Split.NONE && !Gstin.isValid(i.getSellerGstin()), i.getKind(),
                 i.getPreviousPlan());
     }
 

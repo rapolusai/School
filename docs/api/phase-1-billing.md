@@ -128,6 +128,12 @@ banner).
 - **Buyer** is the school's billing details at the time of issue; its GSTIN is optional ("not registered").
 - **Tax** is 18% of the taxable value. Seller and buyer in the same state: CGST 9% + SGST 9%, each rounded half up to
   whole paise (`taxSplit: "CGST_SGST"`); otherwise IGST 18% (`"IGST"`). The place of supply is the buyer's state.
+- **No GST while not registered.** `akshara.billing.gst-registered` (env `BILLING_GST_REGISTERED`, default `false`):
+  while Akshara is not registered for GST it may not charge any, so every new invoice, renewal amount and upgrade
+  quote has `taxSplit: "NONE"`, all tax amounts and rates 0 and `totalPaise` = `taxablePaise`; such an invoice is
+  printed as a plain "Invoice" without GSTINs or SAC, and `sample` is false. `GET /api/billing` and the Super Admin's
+  school account carry `gstRegistered`, so the pages say "no GST" instead of "+ GST". Switch it on from the day of
+  registration (with the real `BILLING_SELLER_GSTIN`); invoices already issued keep the tax they were issued with.
 - **SAC** `998315` (hosting and IT infrastructure provisioning, which covers software as a service;
   `akshara.billing.sac-code`), to be confirmed by Akshara's tax adviser. The amount in words is in Indian numbering
   ("Rupees Thirteen Thousand Nine Hundred Twenty Four Only").

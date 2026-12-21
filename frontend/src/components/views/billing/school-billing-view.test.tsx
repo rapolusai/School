@@ -85,6 +85,34 @@ describe("SchoolBillingView", () => {
     expect(screen.queryByRole("button", { name: "Edit" })).not.toBeInTheDocument();
   });
 
+  it("says no GST is charged while Akshara is not registered for GST", async () => {
+    mine.mockResolvedValue(
+      schoolBilling({
+        status: "ACTIVE",
+        plan: "GROWTH",
+        trialEndsAt: null,
+        trialDaysLeft: null,
+        notice: NO_NOTICE,
+        gstRegistered: false,
+        subscription: {
+          billingCycle: "YEARLY",
+          billedStudents: 250,
+          periodStart: "2026-10-09",
+          periodEnd: "2027-10-08",
+          nextRenewalOn: "2027-10-09",
+          paidSince: "2026-10-09",
+          unitPricePaise: 200_00,
+          nextInvoiceTaxablePaise: 50_000_00,
+        },
+      }),
+    );
+    renderInSchool(BILLING_READ_ONLY, <SchoolBillingView />);
+    expect(await screen.findByText("₹50,000, no GST (250 students × ₹200)")).toBeInTheDocument();
+    expect(screen.getByText("No GST is charged.")).toBeInTheDocument();
+    expect(screen.queryByText(/\+ GST/)).not.toBeInTheDocument();
+    expect(screen.queryByText("Prices are before GST (18%).")).not.toBeInTheDocument();
+  });
+
   it("lets a School Admin set the billing details, checking the state and GSTIN first", async () => {
     const user = userEvent.setup();
     updateDetails.mockResolvedValue(schoolBilling());

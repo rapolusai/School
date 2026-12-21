@@ -111,6 +111,35 @@ describe("InvoiceDocument", () => {
     expect(within(doc).getByText("Unpaid")).toBeInTheDocument();
   });
 
+  it("prints a plain invoice without GST, GSTIN or SAC while Akshara is not registered for GST", () => {
+    renderInSchool(
+      BILLING_READ_ONLY,
+      <InvoiceDocument
+        invoice={invoice({
+          taxSplit: "NONE",
+          cgstRateBp: 0,
+          sgstRateBp: 0,
+          cgstPaise: 0,
+          sgstPaise: 0,
+          totalPaise: 50_000_00,
+          balancePaise: 50_000_00,
+          amountInWords: "Rupees Fifty Thousand Only",
+          sample: false,
+        })}
+      />,
+    );
+    const doc = screen.getByRole("article", { name: "Invoice AKS/26-27/000007" });
+    expect(within(doc).getByRole("heading", { name: "Invoice" })).toBeInTheDocument();
+    expect(within(doc).queryByText("Tax invoice")).not.toBeInTheDocument();
+    expect(within(doc).queryByText(/GSTIN/)).not.toBeInTheDocument();
+    expect(within(doc).queryByText(/CGST|SGST|IGST/)).not.toBeInTheDocument();
+    expect(within(doc).queryByText("998315")).not.toBeInTheDocument();
+    expect(within(doc).queryByText("Taxable value")).not.toBeInTheDocument();
+    expect(within(doc).getByTestId("invoice-total")).toHaveTextContent("₹50,000");
+    expect(within(doc).getByText("Rupees Fifty Thousand Only")).toBeInTheDocument();
+    expect(screen.queryByTestId("invoice-sample")).not.toBeInTheDocument();
+  });
+
   it("shows IGST for a school in another state, the payments and a paid status", () => {
     renderInSchool(
       BILLING_READ_ONLY,

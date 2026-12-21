@@ -5,7 +5,7 @@ import { localeFor, translateOr, useI18n } from "@/lib/i18n";
 import type { Invoice, Party } from "@/lib/types";
 import { cycleLabel, InvoiceStatusPill, periodLabel, planLabel, rateLabel, stateLabel } from "./billing-ui";
 
-function PartyBlock({ label, party }: { label: string; party: Party }) {
+function PartyBlock({ label, party, gst }: { label: string; party: Party; gst: boolean }) {
   const { t } = useI18n();
   return (
     <div className="min-w-0">
@@ -13,15 +13,17 @@ function PartyBlock({ label, party }: { label: string; party: Party }) {
       <p className="font-semibold">{party.name}</p>
       {party.address ? <p className="whitespace-pre-line text-[13px] text-ink-2">{party.address}</p> : null}
       <p className="text-[13px] text-ink-2">{t("billing.invoice.stateLine", { state: stateLabel(t, party.stateCode) })}</p>
-      <p className="text-[13px] text-ink-2">
-        {party.gstin ? (
-          <>
-            {t("billing.invoice.gstinLabel")} <span className="mono">{party.gstin}</span>
-          </>
-        ) : (
-          t("billing.invoice.unregistered")
-        )}
-      </p>
+      {gst ? (
+        <p className="text-[13px] text-ink-2">
+          {party.gstin ? (
+            <>
+              {t("billing.invoice.gstinLabel")} <span className="mono">{party.gstin}</span>
+            </>
+          ) : (
+            t("billing.invoice.unregistered")
+          )}
+        </p>
+      ) : null}
     </div>
   );
 }
@@ -35,6 +37,8 @@ export function InvoiceDocument({ invoice }: { invoice: Invoice }) {
   const { t, lang } = useI18n();
   const locale = localeFor(lang);
   const cancelled = invoice.status === "CANCELLED";
+  // NONE: issued while Akshara was not registered for GST. A plain invoice: no GSTIN, SAC or tax lines.
+  const gst = invoice.taxSplit !== "NONE";
   const description =
     invoice.kind === "UPGRADE" && invoice.previousPlan
       ? t("billing.invoice.upgradeLine", {
@@ -55,9 +59,9 @@ export function InvoiceDocument({ invoice }: { invoice: Invoice }) {
       data-testid="invoice"
     >
       <header className="receipt-head">
-        <PartyBlock label={t("billing.invoice.seller")} party={invoice.seller} />
+        <PartyBlock label={t("billing.invoice.seller")} party={invoice.seller} gst={gst} />
         <div className="receipt-title">
-          <h2>{t("billing.invoice.title")}</h2>
+          <h2>{gst ? t("billing.invoice.title") : t("billing.invoice.titlePlain")}</h2>
           <InvoiceStatusPill status={invoice.status} overdue={invoice.overdue} />
         </div>
       </header>
@@ -91,13 +95,15 @@ export function InvoiceDocument({ invoice }: { invoice: Invoice }) {
           <dt>{t("billing.invoice.placeOfSupply")}</dt>
           <dd>{stateLabel(t, invoice.buyer.stateCode)}</dd>
         </div>
-        <div>
-          <dt>{t("billing.invoice.sac")}</dt>
-          <dd className="mono">{invoice.sacCode}</dd>
-        </div>
+        {gst ? (
+          <div>
+            <dt>{t("billing.invoice.sac")}</dt>
+            <dd className="mono">{invoice.sacCode}</dd>
+          </div>
+        ) : null}
       </dl>
 
-      <PartyBlock label={t("billing.invoice.buyer")} party={invoice.buyer} />
+      <PartyBlock label={t("billing.invoice.buyer")} party={invoice.buyer} gst={gst} />
 
       <div className="table-wrap">
         <table className="table receipt-lines">
@@ -120,8 +126,8 @@ export function InvoiceDocument({ invoice }: { invoice: Invoice }) {
               <td>
                 <b>{description}</b>
                 <span className="block text-[12.5px] text-ink-3">
-                  {periodLabel(invoice.periodStart, invoice.periodEnd, locale)} ·{" "}
-                  {t("billing.invoice.sacShort", { code: invoice.sacCode })}
+                  {periodLabel(invoice.periodStart, invoice.periodEnd, locale)}
+                  {gst ? <> · {t("billing.invoice.sacShort", { code: invoice.sacCode })}</> : null}
                 </span>
               </td>
               <td className="r num">{invoice.billedStudents.toLocaleString("en-IN")}</td>
@@ -130,13 +136,15 @@ export function InvoiceDocument({ invoice }: { invoice: Invoice }) {
             </tr>
           </tbody>
           <tfoot className="invoice-totals">
-            <tr>
-              <th scope="row" colSpan={3}>
-                {t("billing.invoice.taxable")}
-              </th>
-              <td className="r num">{formatPaise(invoice.taxablePaise)}</td>
-            </tr>
-            {invoice.taxSplit === "CGST_SGST" ? (
+            {gst ? (
+              <tr>
+                <th scope="row" colSpan={3}>
+                  {t("billing.invoice.taxable")}
+                </th>
+                <td className="r num">{formatPaise(invoice.taxablePaise)}</td>
+              </tr>
+            ) : null}
+            {!gst ? null : invoice.taxSplit === "CGST_SGST" ? (
               <>
                 <tr>
                   <th scope="row" colSpan={3}>

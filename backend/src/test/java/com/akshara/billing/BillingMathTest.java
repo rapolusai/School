@@ -45,6 +45,41 @@ class BillingMathTest {
     }
 
     @Test
+    void withoutGstRegistrationThereIsNoTaxAndTheTotalIsTheTaxableValue() {
+        GstMath.Tax none = GstMath.none(50_000_00);
+        assertThat(none.split()).isEqualTo(GstMath.Split.NONE);
+        assertThat(none.cgstPaise()).isZero();
+        assertThat(none.sgstPaise()).isZero();
+        assertThat(none.igstPaise()).isZero();
+        assertThat(none.totalPaise()).isEqualTo(50_000_00);
+        assertThatThrownBy(() -> GstMath.none(-1)).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void theGstSettingDecidesWhetherInvoicesCarryGst() {
+        BillingProperties registered = properties(true);
+        assertThat(registered.tax(10_000_00, "36").split()).isEqualTo(GstMath.Split.CGST_SGST);
+        assertThat(registered.tax(10_000_00, "27").split()).isEqualTo(GstMath.Split.IGST);
+        assertThat(registered.tax(10_000_00, "27").totalPaise()).isEqualTo(11_800_00);
+
+        BillingProperties unregistered = properties(false);
+        for (String state : List.of("36", "27")) {
+            GstMath.Tax tax = unregistered.tax(10_000_00, state);
+            assertThat(tax.split()).isEqualTo(GstMath.Split.NONE);
+            assertThat(tax.totalPaise()).isEqualTo(10_000_00);
+        }
+    }
+
+    private static BillingProperties properties(boolean gstRegistered) {
+        return new BillingProperties(
+                new BillingProperties.Seller("Seller", "Address", "36", BillingProperties.PLACEHOLDER_GSTIN),
+                "998315", "AKS", 15, 30, 7, new BillingProperties.Renewals(0, 15, 7, 7),
+                new BillingProperties.Payments("sandbox", "", new BillingProperties.Razorpay("", "", "",
+                        "https://api.razorpay.com", java.time.Duration.ofSeconds(10))),
+                gstRegistered);
+    }
+
+    @Test
     void financialYearsRunAprilToMarchAndNumbersFitSixteenCharacters() {
         assertThat(GstMath.financialYear(LocalDate.of(2026, 10, 9))).isEqualTo("2026-27");
         assertThat(GstMath.financialYear(LocalDate.of(2027, 3, 31))).isEqualTo("2026-27");
