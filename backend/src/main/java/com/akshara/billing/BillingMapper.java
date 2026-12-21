@@ -34,12 +34,12 @@ final class BillingMapper {
         if (s == null || !s.isPaid()) {
             return null;
         }
-        long unit = PlanCatalog.of(plan).unitPricePaise(s.getBillingCycle());
+        long unit = PlanCatalog.of(plan).pricePaise(s.getBilledStudents(), s.getBillingCycle());
         Plan next = s.getPendingPlan() != null ? s.getPendingPlan() : plan;
-        long nextUnit = PlanCatalog.of(next).unitPricePaise(s.getBillingCycle());
         int nextStudents = BillingService.billedStudentsOn(next, s.getBilledStudents());
+        long nextUnit = PlanCatalog.of(next).pricePaise(nextStudents, s.getBillingCycle());
         return new SubscriptionView(s.getBillingCycle(), s.getBilledStudents(), s.getPeriodStart(), s.getPeriodEnd(),
-                s.nextRenewalOn(), s.getPaidSince(), unit, Math.multiplyExact(nextUnit, nextStudents),
+                s.nextRenewalOn(), s.getPaidSince(), unit, nextUnit,
                 s.getPendingPlan(), s.getPendingPlanRequestedAt(), s.isCancelAtPeriodEnd(), s.getCancelRequestedAt(),
                 nextUnit, nextStudents);
     }

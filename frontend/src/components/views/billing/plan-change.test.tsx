@@ -8,6 +8,7 @@ import {
   BILLING_READ_ONLY,
   invoice,
   NO_NOTICE,
+  OFFERED_PLANS,
   PLANS,
   renderInSchool,
   SCHOOL_ADMIN_BILLING,
@@ -119,10 +120,10 @@ describe("changing the plan from the Billing page", () => {
       quote({ plan: "STARTER", kind: "DOWNGRADE", allowed: false, maxStudents: 300, activeStudents: 420 }),
     );
     renderInSchool(SCHOOL_ADMIN_BILLING, <SchoolBillingView />);
-    await user.click(await screen.findByRole("button", { name: "Downgrade: Starter plan" }));
-    const dialog = await screen.findByRole("dialog", { name: "Change to Starter" });
+    await user.click(await screen.findByRole("button", { name: "Downgrade: All-in-one plan" }));
+    const dialog = await screen.findByRole("dialog", { name: "Change to All-in-one" });
     expect(await within(dialog).findByTestId("plan-change-refused")).toHaveTextContent(
-      "The Starter plan covers up to 300 students on roll and the school has 420.",
+      "The All-in-one plan covers up to 300 students on roll and the school has 420.",
     );
     expect(within(dialog).getByRole("button", { name: "Change plan" })).toBeDisabled();
   });
@@ -140,13 +141,20 @@ describe("changing the plan from the Billing page", () => {
       }),
     );
     renderInSchool(SCHOOL_ADMIN_BILLING, <SchoolBillingView />);
-    await user.click(await screen.findByRole("button", { name: "Downgrade: Starter plan" }));
+    await user.click(await screen.findByRole("button", { name: "Downgrade: All-in-one plan" }));
     const dialog = await screen.findByRole("dialog");
     expect(await within(dialog).findByTestId("plan-change-quote")).toHaveTextContent(
-      "The school moves to Starter on 1 Apr 2027",
+      "The school moves to All-in-one on 1 Apr 2027",
     );
     await user.click(within(dialog).getByRole("button", { name: "Change plan" }));
     expect(await within(dialog).findByText(/covers up to 300 students on roll and the school has 301/)).toBeVisible();
+  });
+
+  it("offers a school on an old plan a switch to the one plan, not a downgrade", async () => {
+    api.mine.mockResolvedValue(paying({}, { plan: "GROWTH", plans: OFFERED_PLANS }));
+    renderInSchool(SCHOOL_ADMIN_BILLING, <SchoolBillingView />);
+    expect(await screen.findByRole("button", { name: "Switch to this plan: All-in-one plan" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Downgrade|Upgrade/ })).not.toBeInTheDocument();
   });
 
   it("shows a scheduled downgrade with a way to keep the plan", async () => {
@@ -158,7 +166,7 @@ describe("changing the plan from the Billing page", () => {
     api.mine.mockResolvedValue(pending);
     api.withdrawDowngrade.mockResolvedValue(paying({}, { plan: "GROWTH" }));
     renderInSchool(SCHOOL_ADMIN_BILLING, <SchoolBillingView />);
-    expect(await screen.findByTestId("billing-pending-plan")).toHaveTextContent("Moving to Starter on 1 Apr 2027.");
+    expect(await screen.findByTestId("billing-pending-plan")).toHaveTextContent("Moving to All-in-one on 1 Apr 2027.");
     // No second button for the plan already chosen.
     expect(screen.queryByTestId("plan-change-STARTER")).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Keep Growth" }));
@@ -250,7 +258,7 @@ describe("an upgrade invoice", () => {
     );
     expect(
       screen.getByText(
-        "Akshara School Cloud, upgrade from the Starter to the Growth plan for the rest of the yearly period (prorated)",
+        "Akshara School Cloud, upgrade from the All-in-one to the Growth plan for the rest of the yearly period (prorated)",
       ),
     ).toBeInTheDocument();
   });

@@ -15,7 +15,7 @@ import { billingApi } from "@/lib/billing-api";
 import { errorMessage, fieldErrorMessages } from "@/lib/error-message";
 import { formatPaise } from "@/lib/format";
 import { plural, translateOr, useI18n, type MessageKey } from "@/lib/i18n";
-import { BOARDS, PLANS, type Board, type Plan, type PlanView, type SignupRequest } from "@/lib/types";
+import { BOARDS, type Board, type Plan, type PlanView, type SignupRequest } from "@/lib/types";
 import {
   isValidEmail,
   isValidSchoolCode,
@@ -353,7 +353,7 @@ export function SignupView() {
   );
 }
 
-/** The plan the school starts its trial on: name, price per student and limits, with Starter chosen by default. */
+/** The plan the school starts its trial on: the one all-features plan, with its starting price by school size. */
 function PlanPicker({
   value,
   plans,
@@ -364,7 +364,8 @@ function PlanPicker({
   onChange: (plan: Plan) => void;
 }) {
   const { t } = useI18n();
-  const options = plans ?? PLANS.map((plan) => ({ plan }) as Partial<PlanView> & { plan: Plan });
+  // Until the catalogue loads, only the plan a school can choose today (the API refuses the old ones).
+  const options = plans ?? [{ plan: "STARTER" } as Partial<PlanView> & { plan: Plan }];
   return (
     <fieldset className="flex flex-col gap-2" data-testid="signup-plans">
       <legend className="field-label mb-1.5">{t("signup.plan")}</legend>
@@ -389,10 +390,9 @@ function PlanPicker({
                   </>
                 ) : null}
               </b>
-              {option.pricePerStudentPerYearPaise !== undefined ? (
+              {option.slabs && option.slabs.length > 0 ? (
                 <span className="text-[13px] text-ink-2">
-                  <b className="font-semibold text-ink">{formatPaise(option.pricePerStudentPerYearPaise)}</b>{" "}
-                  {t("billing.plans.perStudentYear")}
+                  {t("billing.plans.fromPrice", { amount: formatPaise(option.slabs[0].yearlyPricePaise) })}
                 </span>
               ) : null}
             </span>

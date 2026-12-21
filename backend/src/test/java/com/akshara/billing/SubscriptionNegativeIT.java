@@ -23,7 +23,6 @@ import java.util.concurrent.Future;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
@@ -31,7 +30,6 @@ import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import com.akshara.platform.TenantStatus;
 import com.akshara.support.BillingFixtures;
 import com.akshara.support.IntegrationTest;
-import com.akshara.support.SchoolFixtures;
 import com.akshara.support.TestApi;
 import com.akshara.support.TestApi.School;
 import com.akshara.support.TestApi.Session;
@@ -162,23 +160,6 @@ class SubscriptionNegativeIT extends IntegrationTest {
         assertThat(count("billing.invoice_payment")).isEqualTo(1);
         api.post(orders(invoiceId), admin.accessToken(), "{}").andExpect(status().isConflict());
 
-        // A cancelled invoice cannot be paid; the order made before it was cancelled records nothing on it.
-        // An upgrade issues a second invoice; once the Super Admin cancels it, it cannot be paid, and the order made
-        // before it was cancelled records nothing on it.
-        api.post("/api/billing/plan", admin.accessToken(), """
-                {"plan":"ENTERPRISE"}""").andExpect(status().isOk());
-        String second = TestApi.read(api.get("/api/billing", admin.accessToken()), "$.invoices[0].id");
-        String secondOrder = TestApi.read(api.post(orders(second), admin.accessToken(), "{}")
-                .andExpect(status().isCreated()), "$.gatewayOrderId");
-        String secondOrderId = TestApi.read(api.get("/api/billing/sandbox/orders/" + secondOrder,
-                admin.accessToken()), "$.orderId");
-        api.post(BillingFixtures.school(school.tenantId()) + "/invoices/" + second + "/cancel", root.accessToken(), """
-                {"reason":"Issued by mistake"}""").andExpect(status().isOk());
-        api.post(orders(second), admin.accessToken(), "{}").andExpect(status().isConflict());
-        api.post("/api/billing/orders/" + secondOrderId + "/verify", admin.accessToken(), """
-                {"gatewayPaymentId":"pay_SBXlate2","signature":"%s"}"""
-                .formatted(OnlineInvoicePaymentIT.sign(secondOrder + "|pay_SBXlate2")))
-                .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("CANCELLED"));
         assertThat(count("billing.invoice_payment")).isEqualTo(1);
     }
 
@@ -192,64 +173,6 @@ class SubscriptionNegativeIT extends IntegrationTest {
                 {"plan":"ENTERPRISE"}""").andExpect(status().isConflict());
         api.post("/api/billing/cancel", admin.accessToken(), null).andExpect(status().isConflict());
         api.post(orders(invoiceId), admin.accessToken(), "{}").andExpect(status().isCreated());
-    }
-
-    // ------------------------------------------------------------------ plan gates and limits
-
-    @Test
-    void aGatedFeatureCannotBeReachedThroughAnotherSpellingOfItsPath() throws Exception {
-        billing.details(root, school.tenantId(), "36", null);
-        billing.start(root, school.tenantId(), "STARTER", "YEARLY", 20, null);
-        api.get("/api/transport/vehicles", admin.accessToken()).andExpect(status().isForbidden());
-        for (String path : List.of("/api/%74ransport/vehicles", "/api/transport/%76ehicles",
-                "/api/library/%72ules", "/api/%6Ce/library", "/api/exams/report%2Dcards?sectionId=x",
-                "/api/transport/vehicles/", "/api/TRANSPORT/vehicles", "/api/inventory/lookups;x=1",
-                "/api//library/rules", "/api/library/./rules", "/api/me/../library/rules")) {
-            int code = mvc.perform(MockMvcRequestBuilders.get(URI.create(path))
-                    .header(HttpHeaders.AUTHORIZATION, "Bearer " + admin.accessToken()))
-                    .andReturn().getResponse().getStatus();
-            assertThat(code).as(path).isIn(400, 403, 404);
-        }
-    }
-
-    @Test
-    void twoAdditionsRacingForTheLastPlaceOnlyOneFits() throws Exception {
-        SchoolFixtures fixtures = new SchoolFixtures(api);
-        fixtures.currentYear(admin);
-        String classFive = fixtures.schoolClass(admin, "Class 5");
-        String section = fixtures.section(admin, classFive, "A", 400);
-        StringBuilder csv = new StringBuilder(PlanLimitsIT.CSV_HEADER).append('\n');
-        for (int i = 1; i <= 298; i++) {
-            csv.append("RACE/%d,Kid%d,,2015-01-01,F,Class 5,A,Parent %d,MOTHER,97%08d,\n".formatted(i, i, i, i));
-        }
-        api.post("/api/students/import?dryRun=false", admin.accessToken(),
-                tools.jackson.databind.json.JsonMapper.builder().build()
-                        .writeValueAsString(java.util.Map.of("csv", csv.toString())))
-                .andExpect(status().isOk()).andExpect(jsonPath("$.created").value(298));
-        billing.details(root, school.tenantId(), "36", null);
-        billing.start(root, school.tenantId(), "STARTER", "YEARLY", 300, null);
-
-        // 298 on roll, room for 2; four additions at once: exactly two fit.
-        ExecutorService pool = Executors.newFixedThreadPool(4);
-        try {
-            List<Callable<Integer>> adds = new ArrayList<>();
-            for (int i = 0; i < 4; i++) {
-                String no = "RACE/X" + i;
-                String phone = "96000000%02d".formatted(i);
-                adds.add(() -> api.post("/api/students", admin.accessToken(),
-                        SchoolFixtures.studentJson(section, no, "Racer", null, "Parent", phone, null))
-                        .andReturn().getResponse().getStatus());
-            }
-            List<Integer> codes = new ArrayList<>();
-            for (Future<Integer> f : pool.invokeAll(adds)) {
-                codes.add(f.get());
-            }
-            assertThat(codes).filteredOn(c -> c == 201).hasSize(2);
-            assertThat(codes).filteredOn(c -> c == 409).hasSize(2);
-        } finally {
-            pool.shutdownNow();
-        }
-        api.get("/api/billing/plan-access", admin.accessToken()).andExpect(jsonPath("$.activeStudents").value(300));
     }
 
     // ------------------------------------------------------------------ plan changes
@@ -271,27 +194,15 @@ class SubscriptionNegativeIT extends IntegrationTest {
         api.post("/api/billing/plan", root.accessToken(), """
                 {"plan":"GROWTH"}""").andExpect(status().is4xxClientError());
 
-        // Upgrade near the end of a monthly period, one student: a small, correctly rounded invoice. On some dates
-        // (30 October, say) no monthly period ends today, so the period may still have a second day to run.
+        // A paying school cannot move to an old plan, and asking changes nothing.
         billing.details(root, school.tenantId(), "36", null);
-        LocalDate today = BillingDay.today();
-        LocalDate start = today.minusMonths(1).plusDays(1);
-        LocalDate end = BillingCycle.MONTHLY.periodEnd(start);
-        long remaining = java.time.temporal.ChronoUnit.DAYS.between(today, end) + 1;
-        assertThat(remaining).isBetween(1L, 2L);
-        billing.start(root, school.tenantId(), "STARTER", "MONTHLY", 1, start.toString());
-        api.get("/api/billing/plan/quote?plan=GROWTH", admin.accessToken())
-                .andExpect(jsonPath("$.remainingDays").value((int) remaining));
-        String body = api.post("/api/billing/plan", admin.accessToken(), """
-                {"plan":"GROWTH"}""").andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
-        assertThat((Integer) JsonPath.read(body, "$.invoices.length()")).isEqualTo(2);
-        long periodDays = java.time.temporal.ChronoUnit.DAYS.between(start, end) + 1;
-        long unit = Math.round((2000 - 830) * remaining / (double) periodDays);
-        String upgrade = JsonPath.read(body, "$.invoices[0].id");
-        api.get("/api/billing/invoices/" + upgrade, admin.accessToken())
-                .andExpect(jsonPath("$.kind").value("UPGRADE"))
-                .andExpect(jsonPath("$.unitPricePaise").value(unit))
-                .andExpect(jsonPath("$.taxablePaise").value(unit));
+        billing.start(root, school.tenantId(), "STARTER", "MONTHLY", 1, null);
+        api.get("/api/billing/plan/quote?plan=GROWTH", admin.accessToken()).andExpect(status().isBadRequest());
+        api.post("/api/billing/plan", admin.accessToken(), """
+                {"plan":"GROWTH"}""").andExpect(status().isBadRequest());
+        api.get("/api/billing", admin.accessToken())
+                .andExpect(jsonPath("$.plan").value("STARTER"))
+                .andExpect(jsonPath("$.invoices.length()").value(1));
 
         // Cancel twice is one cancellation; resume twice is one resumption.
         api.post("/api/billing/cancel", admin.accessToken(), """

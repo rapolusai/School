@@ -76,10 +76,6 @@ class BillingIT extends IntegrationTest {
 
         billing.details(root, school.tenantId(), "36", null);
         api.post(base + "/subscription", root.accessToken(), """
-                {"plan":"STARTER","billingCycle":"YEARLY","billedStudents":301}""")
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.errors.billedStudents").value("The Starter plan covers up to 300 students."));
-        api.post(base + "/subscription", root.accessToken(), """
                 {"plan":"GROWTH","billingCycle":"YEARLY","billedStudents":250,"periodStart":"%s"}"""
                 .formatted(today.minusYears(2)))
                 .andExpect(status().isBadRequest())
@@ -94,12 +90,12 @@ class BillingIT extends IntegrationTest {
                 .andExpect(jsonPath("$.subscription.periodStart").value(today.toString()))
                 .andExpect(jsonPath("$.subscription.periodEnd").value(today.plusYears(1).minusDays(1).toString()))
                 .andExpect(jsonPath("$.subscription.nextRenewalOn").value(today.plusYears(1).toString()))
-                .andExpect(jsonPath("$.subscription.unitPricePaise").value(200_00))
-                .andExpect(jsonPath("$.subscription.nextInvoiceTaxablePaise").value(50_000_00))
+                .andExpect(jsonPath("$.subscription.unitPricePaise").value(14_999_00))
+                .andExpect(jsonPath("$.subscription.nextInvoiceTaxablePaise").value(14_999_00))
                 .andExpect(jsonPath("$.invoices.length()").value(1))
-                .andExpect(jsonPath("$.unpaidPaise").value(59_000_00)), "$.invoices[0].id");
+                .andExpect(jsonPath("$.unpaidPaise").value(17_698_82)), "$.invoices[0].id");
 
-        // 250 students × ₹200 = ₹50,000; CGST 9% + SGST 9% = ₹9,000; ₹59,000 in all.
+        // 250 students: the 151–350 slab, ₹14,999 a year; CGST 9% + SGST 9% = ₹2,699.82; ₹17,698.82 in all.
         api.get(base + "/invoices/" + invoiceId, root.accessToken())
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.invoiceNo", matchesPattern(INVOICE_NO)))
@@ -115,13 +111,16 @@ class BillingIT extends IntegrationTest {
                 .andExpect(jsonPath("$.buyer.gstin").isEmpty())
                 .andExpect(jsonPath("$.sacCode").value("998315"))
                 .andExpect(jsonPath("$.taxSplit").value("CGST_SGST"))
-                .andExpect(jsonPath("$.taxablePaise").value(50_000_00))
+                .andExpect(jsonPath("$.billedStudents").value(250))
+                .andExpect(jsonPath("$.unitPricePaise").value(14_999_00))
+                .andExpect(jsonPath("$.taxablePaise").value(14_999_00))
                 .andExpect(jsonPath("$.cgstRateBp").value(900))
-                .andExpect(jsonPath("$.cgstPaise").value(4_500_00))
-                .andExpect(jsonPath("$.sgstPaise").value(4_500_00))
+                .andExpect(jsonPath("$.cgstPaise").value(1_349_91))
+                .andExpect(jsonPath("$.sgstPaise").value(1_349_91))
                 .andExpect(jsonPath("$.igstPaise").value(0))
-                .andExpect(jsonPath("$.totalPaise").value(59_000_00))
-                .andExpect(jsonPath("$.amountInWords").value("Rupees Fifty Nine Thousand Only"))
+                .andExpect(jsonPath("$.totalPaise").value(17_698_82))
+                .andExpect(jsonPath("$.amountInWords")
+                        .value("Rupees Seventeen Thousand Six Hundred Ninety Eight and Eighty Two Paise Only"))
                 .andExpect(jsonPath("$.status").value("ISSUED"))
                 .andExpect(jsonPath("$.issuedByName").value("Test Platform Admin"));
 
@@ -159,20 +158,20 @@ class BillingIT extends IntegrationTest {
                 .andExpect(jsonPath("$.details.legalName").isEmpty());
 
         String invoiceId = billing.start(root, school.tenantId(), "STARTER", "MONTHLY", 120, null);
-        // 120 students × ₹8.30 a month = ₹996; IGST 18% = ₹179.28.
+        // 120 students: the up-to-150 slab, ₹9,999 a year, so ₹999.90 a month; IGST 18% = ₹179.98.
         api.get(base + "/invoices/" + invoiceId, root.accessToken())
                 .andExpect(jsonPath("$.taxSplit").value("IGST"))
                 .andExpect(jsonPath("$.buyer.name").value("Test School " + school.code()))
                 .andExpect(jsonPath("$.buyer.gstin").value(gstin))
-                .andExpect(jsonPath("$.unitPricePaise").value(8_30))
-                .andExpect(jsonPath("$.taxablePaise").value(996_00))
+                .andExpect(jsonPath("$.unitPricePaise").value(999_90))
+                .andExpect(jsonPath("$.taxablePaise").value(999_90))
                 .andExpect(jsonPath("$.cgstPaise").value(0))
                 .andExpect(jsonPath("$.sgstPaise").value(0))
                 .andExpect(jsonPath("$.igstRateBp").value(1800))
-                .andExpect(jsonPath("$.igstPaise").value(179_28))
-                .andExpect(jsonPath("$.totalPaise").value(1_175_28))
+                .andExpect(jsonPath("$.igstPaise").value(179_98))
+                .andExpect(jsonPath("$.totalPaise").value(1_179_88))
                 .andExpect(jsonPath("$.amountInWords")
-                        .value("Rupees One Thousand One Hundred Seventy Five and Twenty Eight Paise Only"))
+                        .value("Rupees One Thousand One Hundred Seventy Nine and Eighty Eight Paise Only"))
                 .andExpect(jsonPath("$.periodEnd").value(today.plusMonths(1).minusDays(1).toString()));
     }
 
@@ -180,11 +179,11 @@ class BillingIT extends IntegrationTest {
     void paymentsAreRecordedByHandUntilTheInvoiceIsPaid() throws Exception {
         String invoiceId = billing.paying(root, school.tenantId(), "36");
         String pay = base + "/invoices/" + invoiceId + "/payments";
-        // ₹20,000 + 18% = ₹23,600.
+        // 100 students: ₹9,999 + 18% = ₹11,798.82.
         api.post(pay, root.accessToken(), """
-                {"amountPaise":2360001,"mode":"UPI","reference":"UPI-1","paidOn":"%s"}""".formatted(today))
+                {"amountPaise":1179883,"mode":"UPI","reference":"UPI-1","paidOn":"%s"}""".formatted(today))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.errors.amountPaise").value("This is more than the ₹23,600 still due."));
+                .andExpect(jsonPath("$.errors.amountPaise").value("This is more than the ₹11,798.82 still due."));
         api.post(pay, root.accessToken(), """
                 {"amountPaise":1000000,"mode":"UPI","reference":"UPI-1","paidOn":"%s"}""".formatted(today.plusDays(1)))
                 .andExpect(status().isBadRequest())
@@ -198,14 +197,14 @@ class BillingIT extends IntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("ISSUED"))
                 .andExpect(jsonPath("$.paidPaise").value(10_000_00))
-                .andExpect(jsonPath("$.balancePaise").value(13_600_00));
+                .andExpect(jsonPath("$.balancePaise").value(1_798_82));
         assertThat(events.stream(SubscriptionInvoicePaid.class)).isEmpty();
         // Without an amount, the rest is paid.
         api.post(pay, root.accessToken(), """
                 {"mode":"CHEQUE","reference":"CHQ 445566","paidOn":"%s"}""".formatted(today))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("PAID"))
-                .andExpect(jsonPath("$.paidPaise").value(23_600_00))
+                .andExpect(jsonPath("$.paidPaise").value(11_798_82))
                 .andExpect(jsonPath("$.balancePaise").value(0))
                 .andExpect(jsonPath("$.paidOn").value(today.toString()))
                 .andExpect(jsonPath("$.payments.length()").value(2))
@@ -224,7 +223,7 @@ class BillingIT extends IntegrationTest {
                 .andExpect(jsonPath("$.invoices[0].status").value("PAID"));
         api.get("/api/audit-events?limit=20", admin.accessToken())
                 .andExpect(jsonPath("$[?(@.action == 'invoice.payment_recorded')].details.amountPaise",
-                        hasItems(10_000_00, 13_600_00)));
+                        hasItems(10_000_00, 1_798_82)));
     }
 
     @Test
@@ -253,13 +252,13 @@ class BillingIT extends IntegrationTest {
                 {"plan":"GROWTH","billingCycle":"MONTHLY","billedStudents":80}""")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.subscription.billingCycle").value("MONTHLY"))
-                .andExpect(jsonPath("$.subscription.nextInvoiceTaxablePaise").value(1_600_00));
+                .andExpect(jsonPath("$.subscription.nextInvoiceTaxablePaise").value(999_90));
         String second = TestApi.read(api.post(base + "/invoices", root.accessToken(), null)
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.periodStart").value(today.toString()))
                 .andExpect(jsonPath("$.periodEnd").value(today.plusMonths(1).minusDays(1).toString()))
                 .andExpect(jsonPath("$.billedStudents").value(80))
-                .andExpect(jsonPath("$.taxablePaise").value(1_600_00))
+                .andExpect(jsonPath("$.taxablePaise").value(999_90))
                 .andExpect(jsonPath("$.invoiceNo", not(firstNo))), "$.id");
         assertThat(second).isNotEqualTo(first);
         api.get(base, root.accessToken())
@@ -292,7 +291,7 @@ class BillingIT extends IntegrationTest {
                 .andExpect(jsonPath("$[?(@.tenantId == '%s' && @.kind == 'DUE_FOR_RENEWAL')].days"
                         .formatted(school.tenantId())).value(hasItem(11)))
                 .andExpect(jsonPath("$[?(@.tenantId == '%s' && @.kind == 'DUE_FOR_RENEWAL')].amountPaise"
-                        .formatted(school.tenantId())).value(hasItem(23_600_00)));
+                        .formatted(school.tenantId())).value(hasItem(11_798_82)));
         api.post(base + "/invoices", root.accessToken(), null)
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.periodStart").value(end.plusDays(1).toString()))
@@ -323,7 +322,7 @@ class BillingIT extends IntegrationTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errors.billingCycle").exists());
         api.put(base + "/subscription", root.accessToken(), """
-                {"plan":"STARTER","billingCycle":"YEARLY","billedStudents":400}""")
+                {"plan":"STARTER","billingCycle":"YEARLY","billedStudents":0}""")
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errors.billedStudents").exists());
         api.put(base + "/subscription", root.accessToken(), """
@@ -331,7 +330,7 @@ class BillingIT extends IntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.school.plan").value("ENTERPRISE"))
                 .andExpect(jsonPath("$.subscription.billedStudents").value(120))
-                .andExpect(jsonPath("$.subscription.nextInvoiceTaxablePaise").value(60_000_00));
+                .andExpect(jsonPath("$.subscription.nextInvoiceTaxablePaise").value(9_999_00));
         // The issued invoice is unchanged.
         api.get(base + "/invoices/" + invoiceId, root.accessToken())
                 .andExpect(jsonPath("$.plan").value("GROWTH"))
@@ -380,10 +379,12 @@ class BillingIT extends IntegrationTest {
                 .andExpect(jsonPath("$.plan").value("STARTER"))
                 .andExpect(jsonPath("$.trialEndsAt").isNotEmpty())
                 .andExpect(jsonPath("$.trialDaysLeft").value(14))
-                .andExpect(jsonPath("$.plans.length()").value(3))
-                .andExpect(jsonPath("$.plans[1].plan").value("GROWTH"))
-                .andExpect(jsonPath("$.plans[1].pricePerStudentPerYearPaise").value(200_00))
-                .andExpect(jsonPath("$.plans[1].schools").isEmpty())
+                .andExpect(jsonPath("$.plans.length()").value(1))
+                .andExpect(jsonPath("$.plans[0].plan").value("STARTER"))
+                .andExpect(jsonPath("$.plans[0].slabs[1].upToStudents").value(350))
+                .andExpect(jsonPath("$.plans[0].slabs[1].yearlyPricePaise").value(14_999_00))
+                .andExpect(jsonPath("$.plans[0].notIncluded").isEmpty())
+                .andExpect(jsonPath("$.plans[0].schools").isEmpty())
                 .andExpect(jsonPath("$.subscription").isEmpty())
                 .andExpect(jsonPath("$.invoices.length()").value(0))
                 .andExpect(jsonPath("$.notice.kind").isEmpty());
@@ -400,7 +401,7 @@ class BillingIT extends IntegrationTest {
                 .andExpect(jsonPath("$.trialDaysLeft").isEmpty())
                 .andExpect(jsonPath("$.subscription.nextRenewalOn").value(today.plusYears(1).toString()))
                 .andExpect(jsonPath("$.invoices[0].id").value(invoiceId))
-                .andExpect(jsonPath("$.invoices[0].totalPaise").value(11_800_00));
+                .andExpect(jsonPath("$.invoices[0].totalPaise").value(11_798_82));
         api.get("/api/billing/invoices/" + invoiceId, admin.accessToken())
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.buyer.name").value("Own Trust"))
@@ -464,10 +465,12 @@ class BillingIT extends IntegrationTest {
         api.get("/api/platform/billing/plans", root.accessToken())
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].plan").value("STARTER"))
-                .andExpect(jsonPath("$[0].maxStudents").value(300))
+                .andExpect(jsonPath("$[0].maxStudents").isEmpty())
                 .andExpect(jsonPath("$[0].features", hasItem("fees_online")))
-                .andExpect(jsonPath("$[1].popular").value(true))
-                .andExpect(jsonPath("$[1].pricePerStudentPerMonthPaise").value(20_00))
+                .andExpect(jsonPath("$[0].popular").value(true))
+                .andExpect(jsonPath("$[0].offered").value(true))
+                .andExpect(jsonPath("$[0].slabs[0].monthlyPricePaise").value(999_90))
+                .andExpect(jsonPath("$[1].offered").value(false))
                 .andExpect(jsonPath("$[1].schools").value(Integer.parseInt(before) + 1))
                 .andExpect(jsonPath("$[2].maxStudents").isEmpty());
     }
@@ -500,19 +503,19 @@ class BillingIT extends IntegrationTest {
         }
         api.get("/api/billing/notice", admin.accessToken())
                 .andExpect(jsonPath("$.kind").value("PAYMENT_OVERDUE"))
-                .andExpect(jsonPath("$.overduePaise").value(23_600_00))
+                .andExpect(jsonPath("$.overduePaise").value(11_798_82))
                 .andExpect(jsonPath("$.overdueInvoices").value(1))
                 .andExpect(jsonPath("$.oldestDueDate").value(today.minusDays(25).toString()));
         api.get("/api/platform/billing/renewals", root.accessToken())
                 .andExpect(jsonPath("$[?(@.tenantId == '%s' && @.kind == 'OVERDUE')].days"
                         .formatted(school.tenantId())).value(hasItem(-25)))
                 .andExpect(jsonPath("$[?(@.tenantId == '%s' && @.kind == 'OVERDUE')].amountPaise"
-                        .formatted(school.tenantId())).value(hasItem(23_600_00)))
+                        .formatted(school.tenantId())).value(hasItem(11_798_82)))
                 .andExpect(jsonPath("$[?(@.tenantId == '%s')].kind".formatted(school.tenantId()))
                         .value(not(hasItem("TRIAL_ENDING"))));
         api.get(base, root.accessToken())
                 .andExpect(jsonPath("$.school.status").value("ACTIVE"))
-                .andExpect(jsonPath("$.overduePaise").value(23_600_00))
+                .andExpect(jsonPath("$.overduePaise").value(11_798_82))
                 .andExpect(jsonPath("$.invoices[0].overdue").value(true));
         api.get("/api/billing", admin.accessToken())
                 .andExpect(jsonPath("$.notice.kind").value("PAYMENT_OVERDUE"));

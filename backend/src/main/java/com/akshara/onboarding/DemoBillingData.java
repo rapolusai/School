@@ -54,7 +54,7 @@ class DemoBillingData {
             billing.updateDetails(new DetailsForm(LEGAL_NAME, "Plot 12, Road No. 3, Banjara Hills, Hyderabad 500034",
                     "36", null), demo);
             int students = (int) Math.max(1, accounts.account().activeStudents());
-            SchoolAccount account = billing.start(new StartForm(Plan.GROWTH, BillingCycle.YEARLY, students,
+            SchoolAccount account = billing.start(new StartForm(Plan.STARTER, BillingCycle.YEARLY, students,
                     periodStart), demo);
             var invoice = account.invoices().getFirst();
             billing.recordPayment(invoice.id(), new PaymentForm(null, PaymentMode.BANK_TRANSFER, UTR, today), demo);

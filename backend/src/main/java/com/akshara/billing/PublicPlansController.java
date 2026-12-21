@@ -13,6 +13,6 @@ public class PublicPlansController {
 
     @GetMapping("/api/public/plans")
     public List<PlanView> plans() {
-        return PlanCatalog.all().stream().map(p -> PlanView.of(p, null)).toList();
+        return PlanCatalog.offered().stream().map(p -> PlanView.of(p, null)).toList();
     }
 }

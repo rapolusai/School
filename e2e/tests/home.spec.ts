@@ -5,7 +5,7 @@ test.describe("public home page", () => {
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1 })).toContainText("Run your whole school from");
     // Prices come from the same public plan list as sign-up.
-    await expect(page.getByTestId("home-plans")).toContainText("per student a year");
+    await expect(page.getByTestId("home-plans")).toContainText("₹9,999");
 
     await page.getByTestId("home-start-trial").click();
     await expect(page).toHaveURL(/\/signup$/);

@@ -72,7 +72,7 @@ public class BillingAccounts {
         List<Invoice> all = invoices.newestFirst();
         return new SchoolBilling(school.status(), school.plan(), school.trialEndsAt(),
                 BillingMapper.trialDaysLeft(school.status(), school.trialEndsAt(), now), roster.activeCount(),
-                PlanCatalog.all().stream().map(p -> PlanView.of(p, null)).toList(),
+                PlanCatalog.offered().stream().map(p -> PlanView.of(p, null)).toList(),
                 BillingMapper.subscription(subscription, school.plan()), BillingMapper.details(subscription),
                 all.stream().map(i -> BillingMapper.summary(i, today)).toList(),
                 BillingMapper.notice(school.status(), school.trialEndsAt(), all, today, now,

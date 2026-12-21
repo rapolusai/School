@@ -19,11 +19,23 @@ export type NoticeKind = "TRIAL_ENDING" | "TRIAL_ENDED" | "PAYMENT_OVERDUE";
 
 export type RenewalKind = "OVERDUE" | "DUE_FOR_RENEWAL" | "TRIAL_ENDING" | "CANCELLING" | "DOWNGRADE_SCHEDULED";
 
-/** A plan of the catalogue. Prices are per student before GST; `schools` is for the Super Admin only. */
+/** One price slab: a school of up to `upToStudents` students pays these prices, before GST. */
+export type SlabView = {
+  upToStudents: number;
+  yearlyPricePaise: number;
+  monthlyPricePaise: number;
+};
+
+/**
+ * A plan of the catalogue. Prices are per school by its number of students (`slabs`), before GST; above the largest
+ * slab each further student adds `aboveTopSlabPerStudentPerYearPaise` a year. `offered`: a school can choose it.
+ * `schools` is for the Super Admin only.
+ */
 export type PlanView = {
   plan: Plan;
-  pricePerStudentPerYearPaise: number;
-  pricePerStudentPerMonthPaise: number;
+  slabs: SlabView[];
+  aboveTopSlabPerStudentPerYearPaise: number;
+  offered: boolean;
   maxStudents: number | null;
   maxBranches: number | null;
   /** Feature codes, shown with billing.feature.<code>. */

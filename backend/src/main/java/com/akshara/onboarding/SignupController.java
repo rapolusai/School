@@ -17,10 +17,12 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.akshara.billing.PlanCatalog;
 import com.akshara.platform.Board;
 import com.akshara.platform.Plan;
 import com.akshara.platform.TenantStatus;
 import com.akshara.shared.AksharaProperties;
+import com.akshara.shared.ApiException;
 import com.akshara.shared.PasswordRules;
 
 /**
@@ -61,6 +63,10 @@ public class SignupController {
     @ResponseStatus(HttpStatus.CREATED)
     public SignupResponse signup(@Valid @RequestBody SignupRequest request, HttpServletRequest http) {
         PasswordRules.check(request.password(), "password");
+        if (request.plan() != null && !PlanCatalog.of(request.plan()).offered()) {
+            throw ApiException.badRequest("This plan is no longer offered. Every school now gets all features on one "
+                    + "plan, priced by its number of students.", "plan");
+        }
         limiter.take(http.getRemoteAddr());
         Instant trialEndsAt = Instant.now().plus(properties.trial().length());
         var provisioned = provisioning.provision(new SchoolProvisioning.NewSchool(request.schoolName(),

@@ -13,25 +13,24 @@ vi.mock("next/navigation", () => ({
 const publicPlans = vi.fn();
 vi.mock("@/lib/billing-api", () => ({ billingApi: { publicPlans: () => publicPlans() } }));
 
+const SLABS = [
+  { upToStudents: 150, yearlyPricePaise: 9_999_00, monthlyPricePaise: 999_90 },
+  { upToStudents: 350, yearlyPricePaise: 14_999_00, monthlyPricePaise: 1_499_90 },
+  { upToStudents: 700, yearlyPricePaise: 17_999_00, monthlyPricePaise: 1_799_90 },
+  { upToStudents: 1500, yearlyPricePaise: 24_999_00, monthlyPricePaise: 2_499_90 },
+  { upToStudents: 2500, yearlyPricePaise: 39_999_00, monthlyPricePaise: 3_999_90 },
+];
+
+// What the public catalogue sends: only the one plan schools can choose.
 const PLANS: PlanView[] = [
   {
     plan: "STARTER",
-    pricePerStudentPerYearPaise: 12000,
-    pricePerStudentPerMonthPaise: 1000,
-    maxStudents: 500,
-    maxBranches: 1,
-    features: ["core"],
-    notIncluded: [],
-    popular: false,
-    schools: null,
-  },
-  {
-    plan: "GROWTH",
-    pricePerStudentPerYearPaise: 20000,
-    pricePerStudentPerMonthPaise: 1667,
-    maxStudents: 1500,
-    maxBranches: 3,
-    features: ["everything_starter", "exams_timetable"],
+    offered: true,
+    slabs: SLABS,
+    aboveTopSlabPerStudentPerYearPaise: 16_00,
+    maxStudents: null,
+    maxBranches: null,
+    features: ["all_modules"],
     notIncluded: [],
     popular: true,
     schools: null,
@@ -68,8 +67,9 @@ describe("HomeView", () => {
     expect(screen.getByTestId("home-start-trial")).toHaveAttribute("href", "/signup");
     expect(screen.getByTestId("home-sign-in")).toHaveAttribute("href", "/login");
     const plans = await screen.findByTestId("home-plans");
-    expect(within(plans).getByText("₹120")).toBeInTheDocument();
-    expect(within(plans).getByText("₹200")).toBeInTheDocument();
+    expect(within(plans).getByText("₹9,999")).toBeInTheDocument();
+    expect(within(plans).getByText("₹14,999")).toBeInTheDocument();
+    expect(within(plans).getByText("Unlimited students · unlimited branches")).toBeInTheDocument();
     expect(replace).not.toHaveBeenCalled();
   });
 

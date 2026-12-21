@@ -451,12 +451,11 @@ class SchoolImportIT extends IntegrationTest {
     }
 
     @Test
-    void aPayingStarterSchoolCannotImportPastItsPlansStudentLimit() throws Exception {
+    void aPayingSchoolCanImportPastTheNumberOfStudentsItPaidFor() throws Exception {
         List<Object[]> rows = new ArrayList<>();
         for (int n = 1; n <= 300; n++) {
             rows.add(studentRow("CAP/" + n, n));
         }
-        // In the trial the limit does not apply.
         upload(admin, workbook(staffSheet(), studentSheet("Class 6 - A", rows.toArray(Object[][]::new))), false, true)
                 .andExpect(status().isOk()).andExpect(jsonPath("$.studentsCreated").value(300));
         BillingFixtures billing = new BillingFixtures(api);
@@ -464,13 +463,11 @@ class SchoolImportIT extends IntegrationTest {
         billing.details(root, school.tenantId(), "36", null);
         billing.start(root, school.tenantId(), "STARTER", "YEARLY", 300, null);
 
+        // The one plan has no student limit: more students only move the school to a higher price slab next year.
         byte[] one = workbook(staffSheet(), studentSheet("Class 6 - A", studentRow("CAP/301", 301)));
-        upload(admin, one, true, true).andExpect(jsonPath("$.ready").value(true));
         upload(admin, one, false, true)
-                .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.type").value("urn:akshara:problem:plan-student-limit"))
-                .andExpect(jsonPath("$.maxStudents").value(300));
-        api.get("/api/students?size=1", admin.accessToken()).andExpect(jsonPath("$.total").value(300));
+                .andExpect(status().isOk()).andExpect(jsonPath("$.studentsCreated").value(1));
+        api.get("/api/students?size=1", admin.accessToken()).andExpect(jsonPath("$.total").value(301));
     }
 
     // ------------------------------------------------------------------ helpers

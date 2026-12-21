@@ -2,7 +2,7 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { AuthContext, type AuthContextValue } from "@/lib/auth";
-import { PLANS } from "@/test/billing-fixtures";
+import { OFFERED_PLANS } from "@/test/billing-fixtures";
 import { SignupView, validateSignupStep } from "./signup-view";
 
 const replace = vi.fn();
@@ -45,7 +45,7 @@ beforeEach(() => {
   replace.mockReset();
   signup.mockReset();
   publicPlans.mockReset();
-  publicPlans.mockResolvedValue(PLANS);
+  publicPlans.mockResolvedValue(OFFERED_PLANS);
 });
 
 async function fillFirstTwoSteps(user: ReturnType<typeof userEvent.setup>) {
@@ -122,20 +122,19 @@ describe("SignupView", () => {
     expect(replace).toHaveBeenCalledWith("/app/dashboard");
   });
 
-  it("lets the school choose its plan, with prices and limits, before it is created", async () => {
+  it("shows the one plan with its starting price and signs the school up on it", async () => {
     const user = userEvent.setup();
     signup.mockResolvedValue({ tenantId: "t1", schoolCode: "sunrise-public-school", trialEndsAt: "2026-10-23T00:00:00Z" });
     renderSignup(vi.fn().mockResolvedValue({}));
     await fillFirstTwoSteps(user);
 
     const plans = within(screen.getByRole("group", { name: "Plan" }));
-    expect(plans.getByRole("radio", { name: /^Starter/ })).toBeChecked();
-    expect(await plans.findByText(/Up to 1,500 students/)).toBeInTheDocument();
-    await user.click(plans.getByRole("radio", { name: /^Growth/ }));
-    expect(plans.getByRole("radio", { name: /^Growth/ })).toBeChecked();
+    expect(plans.getAllByRole("radio")).toHaveLength(1);
+    expect(plans.getByRole("radio", { name: /^All-in-one/ })).toBeChecked();
+    expect(await plans.findByText(/from ₹9,999 a year, every feature/)).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Create my school" }));
 
-    expect(signup).toHaveBeenCalledWith(expect.objectContaining({ plan: "GROWTH" }));
+    expect(signup).toHaveBeenCalledWith(expect.objectContaining({ plan: "STARTER" }));
   });
 
   it("still lists the plans by name when the catalogue cannot be loaded", async () => {
@@ -145,11 +144,7 @@ describe("SignupView", () => {
     await fillFirstTwoSteps(user);
 
     const plans = within(screen.getByRole("group", { name: "Plan" }));
-    expect(plans.getAllByRole("radio").map((r) => (r as HTMLInputElement).value)).toEqual([
-      "STARTER",
-      "GROWTH",
-      "ENTERPRISE",
-    ]);
+    expect(plans.getAllByRole("radio").map((r) => (r as HTMLInputElement).value)).toEqual(["STARTER"]);
     expect(plans.queryByText(/per student a year/)).not.toBeInTheDocument();
   });
 
