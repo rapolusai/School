@@ -145,8 +145,6 @@ export type Invoice = {
   cancelReason: string | null;
   payments: InvoicePayment[];
   sample: boolean;
-  /** False for an invoice issued while Akshara was not registered for GST: no tax lines, no seller GSTIN. */
-  gstCharged?: boolean;
   kind?: InvoiceKind;
   previousPlan?: Plan | null;
 };
@@ -177,8 +175,6 @@ export type SchoolBilling = {
   cancellation?: Cancellation | null;
   /** False while Akshara takes no online payments (invoices are paid by bank transfer). */
   onlinePayments?: boolean;
-  /** False while Akshara is not registered for GST: invoices add no GST. */
-  gstRegistered?: boolean;
 };
 
 /** GET /api/platform/billing/schools/{id}: one school's billing as the Super Admin manages it. */
@@ -193,8 +189,6 @@ export type SchoolAccount = {
   overduePaise: number;
   notice: BillingNotice;
   cancellation?: Cancellation | null;
-  /** False while Akshara is not registered for GST: invoices add no GST. */
-  gstRegistered?: boolean;
 };
 
 export type RenewalRow = {

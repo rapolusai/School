@@ -117,7 +117,6 @@ services:
       BILLING_SELLER_ADDRESS: ${BILLING_SELLER_ADDRESS:-Sample address - set BILLING_SELLER_ADDRESS}
       BILLING_SELLER_STATE_CODE: ${BILLING_SELLER_STATE_CODE:-36}
       BILLING_SELLER_GSTIN: ${BILLING_SELLER_GSTIN:-36XXXXX0000X1ZX}
-      BILLING_SELLER_GST_REGISTERED: ${BILLING_SELLER_GST_REGISTERED:-false}
       BILLING_INVOICE_PREFIX: ${BILLING_INVOICE_PREFIX:-AKS}
       # Replaces the image's -XX:MaxRAMPercentage=75: 75% of 1 GB would leave only ~256 MB for metaspace, code
       # cache, threads and buffers. 60% gives a ~600 MB heap and ~400 MB for the rest. Serial GC: smallest footprint.

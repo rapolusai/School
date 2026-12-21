@@ -2791,7 +2791,6 @@ export const te: Record<MessageKey, string> = {
   "billing.subscription.nextInvoice": "తరువాతి ఇన్వాయిస్",
   "billing.subscription.nextInvoiceValue":
     "{amount} + GST ({students} విద్యార్థులు × {price})",
-  "billing.subscription.nextInvoiceValueNoGst": "{amount} ({students} విద్యార్థులు × {price}), GST లేదు",
   "billing.subscription.paid": "సబ్‌స్క్రిప్షన్",
   "billing.subscription.notPaying": "ప్రారంభం కాలేదు",
   "billing.cycle.YEARLY": "వార్షిక",
@@ -2844,14 +2843,12 @@ export const te: Record<MessageKey, string> = {
   "billing.invoiceStatus.CANCELLED": "రద్దైంది",
   "billing.invoiceStatus.OVERDUE": "గడువు దాటింది",
   "billing.invoice.title": "పన్ను ఇన్వాయిస్",
-  "billing.invoice.titleNoGst": "ఇన్వాయిస్",
   "billing.invoice.titleNo": "ఇన్వాయిస్ {number}",
   "billing.invoice.seller": "నుంచి",
   "billing.invoice.buyer": "బిల్ వేసినది",
   "billing.invoice.stateLine": "రాష్ట్రం: {state}",
   "billing.invoice.gstinLabel": "GSTIN:",
   "billing.invoice.unregistered": "GSTIN: రిజిస్టర్ కాలేదు",
-  "billing.invoice.noGst": "GST వసూలు చేయలేదు: విక్రేత GST కోసం రిజిస్టర్ కాలేదు.",
   "billing.invoice.sample":
     "నమూనా ఇన్వాయిస్: అమ్మకందారు GSTIN ప్లేస్‌హోల్డర్, కాబట్టి ఇది చెల్లుబాటు అయ్యే పన్ను ఇన్వాయిస్ కాదు.",
   "billing.invoice.number": "ఇన్వాయిస్ నం.",
@@ -2902,7 +2899,6 @@ export const te: Record<MessageKey, string> = {
   "billing.plans.schools.one": "ఈ ప్లాన్‌లో 1 పాఠశాల",
   "billing.plans.schools.other": "ఈ ప్లాన్‌లో {count} పాఠశాలలు",
   "billing.plans.gstNote": "ధరలు GST (18%)కు ముందువి.",
-  "billing.plans.noGstNote": "ఈ ధరలపై GST జోడించబడదు.",
   "billing.plans.priceNote":
     "ధరలు GST (18%)కు ముందువి, కోడ్‌లో (PlanCatalog) సెట్ చేయబడ్డాయి. ఒక నెల ఖర్చు సంవత్సరంలో పదోవంతు.",
   "billing.feature.core": "విద్యార్థులు, అడ్మిషన్లు, హాజరు",
@@ -2963,7 +2959,6 @@ export const te: Record<MessageKey, string> = {
   "billing.start.overPlan":
     "ఈ ప్లాన్ అంతమంది విద్యార్థులను కవర్ చేయదు. పెద్ద ప్లాన్ ఎంచుకోండి.",
   "billing.start.price": "ప్రతి ఇన్వాయిస్: {amount} + GST 18%, {cycle}.",
-  "billing.start.priceNoGst": "ప్రతి ఇన్వాయిస్: {amount}, {cycle}. GST లేదు.",
   "billing.start.needsState":
     "సబ్‌స్క్రిప్షన్ ప్రారంభించే ముందు పాఠశాల బిల్లింగ్ వివరాలు (రాష్ట్రం) జోడించండి.",
   "billing.start.submit": "ప్రారంభించి ఇన్వాయిస్ జారీ చేయండి",
@@ -2981,7 +2976,6 @@ export const te: Record<MessageKey, string> = {
   "billing.issue.title": "తరువాతి ఇన్వాయిస్ జారీ చేయాలా?",
   "billing.issue.body":
     "{date} నుంచి కాలానికి ఇన్వాయిస్: {amount} + GST. పునరుద్ధరణను అది మొదలయ్యే 30 రోజుల ముందు నుంచి జారీ చేయవచ్చు.",
-  "billing.issue.bodyNoGst": "{date} నుంచి కాలానికి ఇన్వాయిస్: {amount}, GST లేదు. పునరుద్ధరణను అది మొదలయ్యే 30 రోజుల ముందు నుంచి జారీ చేయవచ్చు.",
   "billing.issue.submit": "ఇన్వాయిస్ జారీ చేయండి",
   "billing.issue.done": "ఇన్వాయిస్ {number} జారీ అయింది.",
   "billing.payment.button": "చెల్లింపు నమోదు చేయండి",
@@ -3086,7 +3080,6 @@ export const te: Record<MessageKey, string> = {
   "billing.self.title": "{plan}కు మార్చండి",
   "billing.self.upgradeNow": "{plan} ఈరోజు నుంచి మొదలవుతుంది: దాని ఫీచర్లు, విద్యార్థుల పరిమితి వెంటనే వర్తిస్తాయి.",
   "billing.self.upgradeInvoice": "ఈ వ్యవధిలో మిగిలిన భాగానికి ({total}లో {days} రోజులు) ఇన్వాయిస్ ఇప్పుడే జారీ అవుతుంది: {students} విద్యార్థులు × {unit} = {amount} + GST, మొత్తం {totalAmount}.",
-  "billing.self.upgradeInvoiceNoGst": "ఈ వ్యవధిలో మిగిలిన భాగానికి ({total}లో {days} రోజులు) ఇన్వాయిస్ ఇప్పుడే జారీ అవుతుంది: {students} విద్యార్థులు × {unit} = {totalAmount}.",
   "billing.self.upgradeNoInvoice": "ఇప్పుడు చెల్లించాల్సింది ఏమీ లేదు; తదుపరి ఇన్వాయిస్ {plan} ధరలో ఉంటుంది.",
   "billing.self.downgradeOn": "తదుపరి వ్యవధి మొదలయ్యే {date}న పాఠశాల {plan}కు మారుతుంది. అప్పటి వరకు ఏమీ మారదు, మీరు దీన్ని వెనక్కి తీసుకోవచ్చు.",
   "billing.self.downgradeRefused": "{plan} ప్లాన్‌లో గరిష్ఠంగా {max} మంది నమోదైన విద్యార్థులు ఉంటారు, పాఠశాలలో {active} మంది ఉన్నారు. ముందు నమోదైన విద్యార్థులను తగ్గించండి, లేదా పెద్ద ప్లాన్‌నే ఉంచండి.",

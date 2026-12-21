@@ -111,33 +111,6 @@ describe("InvoiceDocument", () => {
     expect(within(doc).getByText("Unpaid")).toBeInTheDocument();
   });
 
-  it("prints a plain invoice with no GST lines or seller GSTIN before Akshara registers for GST", () => {
-    renderInSchool(
-      BILLING_READ_ONLY,
-      <InvoiceDocument
-        invoice={invoice({
-          seller: { name: "Akshara School Cloud", address: "Hyderabad", stateCode: "36", gstin: null },
-          cgstRateBp: 0,
-          sgstRateBp: 0,
-          cgstPaise: 0,
-          sgstPaise: 0,
-          igstPaise: 0,
-          totalPaise: 50_000_00,
-          amountInWords: "Rupees Fifty Thousand Only",
-          sample: false,
-          gstCharged: false,
-        })}
-      />,
-    );
-    const doc = screen.getByRole("article", { name: "Invoice AKS/26-27/000007" });
-    expect(within(doc).getByRole("heading", { name: "Invoice" })).toBeInTheDocument();
-    expect(within(doc).queryByText("Tax invoice")).not.toBeInTheDocument();
-    expect(within(doc).queryByText(/CGST|SGST|IGST/)).not.toBeInTheDocument();
-    expect(within(doc).getByTestId("invoice-no-gst")).toHaveTextContent("No GST is charged");
-    expect(within(doc).getByTestId("invoice-total")).toHaveTextContent("₹50,000");
-    expect(screen.queryByTestId("invoice-sample")).not.toBeInTheDocument();
-  });
-
   it("shows IGST for a school in another state, the payments and a paid status", () => {
     renderInSchool(
       BILLING_READ_ONLY,

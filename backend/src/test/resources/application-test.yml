@@ -24,9 +24,6 @@ akshara:
     sandbox:
       secret: test-only-sandbox-secret-not-for-real-use
   billing:
-    # Most billing tests check GST invoices; tests of a seller without GST registration set this themselves.
-    seller:
-      gst-registered: true
     renewals:
       # Tests run the renewal job themselves, for their own school only.
       enabled: false

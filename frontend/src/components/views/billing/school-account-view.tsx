@@ -172,7 +172,7 @@ function SubscriptionDialog({
             ) : null}
             {price !== null ? (
               <p className="alert alert-info" data-testid="subscription-price">
-                {t(account.gstRegistered === false ? "billing.start.priceNoGst" : "billing.start.price", {
+                {t("billing.start.price", {
                   amount: formatPaise(price),
                   cycle: cycleLabel(t, v.billingCycle).toLowerCase(),
                 })}
@@ -483,7 +483,7 @@ export function SchoolAccountView({ id }: { id: string }) {
                 <dd>{formatPlainDate(sub.paidSince, locale)}</dd>
                 <dt>{t("billing.subscription.nextInvoice")}</dt>
                 <dd>
-                  {t(data.gstRegistered === false ? "billing.subscription.nextInvoiceValueNoGst" : "billing.subscription.nextInvoiceValue", {
+                  {t("billing.subscription.nextInvoiceValue", {
                     amount: formatPaise(sub.nextInvoiceTaxablePaise),
                     students: (sub.nextBilledStudents ?? sub.billedStudents).toLocaleString("en-IN"),
                     price: formatPaise(sub.nextUnitPricePaise ?? sub.unitPricePaise),
@@ -691,7 +691,7 @@ export function SchoolAccountView({ id }: { id: string }) {
         title={t("billing.issue.title")}
         body={
           sub
-            ? t(data.gstRegistered === false ? "billing.issue.bodyNoGst" : "billing.issue.body", {
+            ? t("billing.issue.body", {
                 amount: formatPaise(sub.nextInvoiceTaxablePaise),
                 date: formatPlainDate(sub.nextRenewalOn, locale),
               })

@@ -83,8 +83,7 @@ public final class BillingViews {
     /**
      * A printable GST tax invoice. The place of supply is the buyer's state. Rates are in basis points (900 = 9%).
      * {@code sample} is true when the seller's GSTIN is not a valid GSTIN (the placeholder): such an invoice is not a
-     * valid tax invoice. {@code gstCharged} is false for an invoice issued while Akshara was not registered for GST: it
-     * has no tax lines and no seller GSTIN, and it is an invoice rather than a tax invoice.
+     * valid tax invoice.
      */
     public record InvoiceView(UUID id, String invoiceNo, String financialYear, LocalDate invoiceDate, LocalDate dueDate,
             Party seller, Party buyer, String sacCode, Plan plan, BillingCycle billingCycle, LocalDate periodStart,
@@ -92,7 +91,7 @@ public final class BillingViews {
             int cgstRateBp, int sgstRateBp, int igstRateBp, long cgstPaise, long sgstPaise, long igstPaise,
             long totalPaise, String amountInWords, String status, long paidPaise, long balancePaise, LocalDate paidOn,
             boolean overdue, String issuedByName, Instant cancelledAt, String cancelledByName, String cancelReason,
-            List<PaymentView> payments, boolean sample, String kind, Plan previousPlan, boolean gstCharged) {
+            List<PaymentView> payments, boolean sample, String kind, Plan previousPlan) {
     }
 
     /**
@@ -109,19 +108,17 @@ public final class BillingViews {
     /**
      * The school's own Billing page. {@code trialDaysLeft} is null when the school is not on trial.
      * {@code cancellation} is null unless the school cancelled. {@code onlinePayments} is false while Akshara has no
-     * payment gateway switched on (invoices are then paid by bank transfer). {@code gstRegistered} is false while
-     * Akshara charges no GST.
+     * payment gateway switched on (invoices are then paid by bank transfer).
      */
     public record SchoolBilling(TenantStatus status, Plan plan, Instant trialEndsAt, Integer trialDaysLeft,
             long activeStudents, List<PlanView> plans, SubscriptionView subscription, BillingDetails details,
-            List<InvoiceSummary> invoices, Notice notice, Cancellation cancellation, boolean onlinePayments,
-            boolean gstRegistered) {
+            List<InvoiceSummary> invoices, Notice notice, Cancellation cancellation, boolean onlinePayments) {
     }
 
     /** One school's billing as the Super Admin manages it. {@code cancellation} is null unless it cancelled. */
     public record SchoolAccount(TenantSummary school, long activeStudents, SubscriptionView subscription,
             BillingDetails details, Suspension suspension, List<InvoiceSummary> invoices, long unpaidPaise,
-            long overduePaise, Notice notice, Cancellation cancellation, boolean gstRegistered) {
+            long overduePaise, Notice notice, Cancellation cancellation) {
     }
 
     /**

@@ -277,7 +277,7 @@ public class BillingRenewals {
             if (daysLeft > 0 && daysLeft <= properties.renewals().reminderDays()) {
                 long taxable = BillingMapper.subscription(subscription, school.plan()).nextInvoiceTaxablePaise();
                 long amount = subscription.getStateCode() == null ? taxable
-                        : GstMath.tax(taxable, properties.seller(), subscription.getStateCode())
+                        : GstMath.tax(taxable, properties.seller().stateCode(), subscription.getStateCode())
                                 .totalPaise();
                 notices.renewalReminder(next, amount);
             }

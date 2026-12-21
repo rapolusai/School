@@ -4,8 +4,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.context.properties.bind.DefaultValue;
 
 /**
- * Akshara as the seller on GST invoices, and billing rules. {@code seller.gstRegistered} (BILLING_SELLER_GST_REGISTERED)
- * is false until Akshara registers for GST: invoices then add no GST and show no GSTIN. The seller defaults are obvious placeholders (an "XXXXX"
+ * Akshara as the seller on GST invoices, and billing rules. The seller defaults are obvious placeholders (an "XXXXX"
  * GSTIN that cannot belong to anyone): each environment sets the real name, address, state and GSTIN.
  *
  * @param sacCode          SAC 998315, "Hosting and information technology infrastructure provisioning services",
@@ -96,15 +95,11 @@ public record BillingProperties(
             @DefaultValue("Akshara School Cloud (sample seller)") String name,
             @DefaultValue("Sample address - set BILLING_SELLER_ADDRESS") String address,
             @DefaultValue("36") String stateCode,
-            @DefaultValue(PLACEHOLDER_GSTIN) String gstin,
-            @DefaultValue("false") boolean gstRegistered) {
+            @DefaultValue(PLACEHOLDER_GSTIN) String gstin) {
 
-        /**
-         * True while the seller is registered for GST but still has the placeholder GSTIN: such invoices are marked as
-         * samples. A seller not registered for GST charges no GST and shows no GSTIN, so its invoices are never samples.
-         */
+        /** True while the seller still has the placeholder GSTIN: such invoices are marked as samples. */
         public boolean placeholder() {
-            return gstRegistered && (PLACEHOLDER_GSTIN.equals(gstin) || !Gstin.isValid(gstin));
+            return PLACEHOLDER_GSTIN.equals(gstin) || !Gstin.isValid(gstin);
         }
     }
 }
