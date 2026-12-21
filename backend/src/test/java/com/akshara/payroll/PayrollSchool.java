@@ -113,7 +113,7 @@ final class PayrollSchool {
                 {"payDay":1,"prorationBasis":"CALENDAR_DAYS","pfEnabled":true,"pfOnFullWages":false,
                  "esiEnabled":true,"ptEnabled":true,"ptState":"TG","pfEstablishmentCode":"TSHYD0012345000",
                  "esiEmployerCode":"52000123450000999","ptRegistration":"PT123","tan":"HYDA12345B",
-                 "bankName":"Akshara Test Bank","bankBranch":"Banjara Hills","bankAccountNumber":"000000900001",
+                 "bankName":"Rapolus Test Bank","bankBranch":"Banjara Hills","bankAccountNumber":"000000900001",
                  "bankIfsc":"AKSH0000001"}""").andExpect(status().isOk());
     }
 

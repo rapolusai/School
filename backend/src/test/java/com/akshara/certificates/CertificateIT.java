@@ -38,7 +38,7 @@ class CertificateIT extends IntegrationTest {
                 .andExpect(jsonPath("$.signatoryDesignation").value("Principal"))
                 .andExpect(jsonPath("$.cardValidMonths").value(12));
         api.put("/api/certificates/settings", s.office.accessToken(), """
-                {"headerName":"Akshara Vidyalaya","headerAddress":"12 MG Road","affiliationNo":"CBSE 123",
+                {"headerName":"Rapolus Vidyalaya","headerAddress":"12 MG Road","affiliationNo":"CBSE 123",
                  "logoText":"AV","signatoryName":"Prem Principal","signatoryDesignation":"Principal",
                  "tcDuesCheck":true,"cardValidMonths":24,"lostCardFeePaise":10000}""")
                 .andExpect(status().isOk())
@@ -76,7 +76,7 @@ class CertificateIT extends IntegrationTest {
     void officePreparesPrincipalSignsAndOnlySignedCertificatesAreIssued() throws Exception {
         CertificatesSchool s = new CertificatesSchool(api);
         api.put("/api/certificates/settings", s.office.accessToken(), """
-                {"headerName":"Akshara Vidyalaya","signatoryName":"Prem Principal","signatoryDesignation":"Principal",
+                {"headerName":"Rapolus Vidyalaya","signatoryName":"Prem Principal","signatoryDesignation":"Principal",
                  "tcDuesCheck":true,"cardValidMonths":12,"lostCardFeePaise":0}""").andExpect(status().isOk());
         // Teachers cannot prepare; the office can, and the fields come prefilled.
         api.post("/api/certificates", s.teacher.accessToken(), """
