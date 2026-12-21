@@ -44,7 +44,7 @@ smoke_test() {
     insecure=""
     [ "$(env_get CADDY_TLS "")" = "internal" ] && insecure="-k"
     if [ "$(env_get SHARED_PROXY 0)" = 1 ]; then # behind the server's own proxy: test Caddy's local port directly
-        url="http://127.0.0.1:$(env_get LOCAL_HTTP_PORT 8088)/login"
+        url="http://$(env_get LOCAL_HTTP_BIND 127.0.0.1):$(env_get LOCAL_HTTP_PORT 8088)/login"
     else
         url="https://$domain:$port/login"
     fi
