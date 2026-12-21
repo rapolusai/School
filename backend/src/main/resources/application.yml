@@ -147,6 +147,10 @@ akshara:
     # SAC 998315: hosting and IT infrastructure provisioning, which covers software as a service.
     sac-code: ${BILLING_SAC_CODE:998315}
     invoice-prefix: ${BILLING_INVOICE_PREFIX:AKS}
+    # Whether Akshara is registered for GST. Off: invoices carry no GST (the plan price alone) and are plain invoices,
+    # not tax invoices. Switch on (BILLING_GST_REGISTERED=true) from the day of registration, with the real GSTIN in
+    # BILLING_SELLER_GSTIN; invoices already issued keep the tax they were issued with.
+    gst-registered: ${BILLING_GST_REGISTERED:false}
     payment-terms-days: 15
     renewal-window-days: 30
     trial-warning-days: 7

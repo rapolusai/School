@@ -12,7 +12,8 @@ export type InvoicePaymentMode = (typeof INVOICE_PAYMENT_MODES)[number] | "ONLIN
 
 export type InvoiceStatus = "ISSUED" | "PAID" | "CANCELLED";
 
-export type TaxSplit = "CGST_SGST" | "IGST";
+/** NONE: issued while Akshara was not registered for GST, so no tax at all. */
+export type TaxSplit = "CGST_SGST" | "IGST" | "NONE";
 
 export type NoticeKind = "TRIAL_ENDING" | "TRIAL_ENDED" | "PAYMENT_OVERDUE";
 
@@ -175,6 +176,8 @@ export type SchoolBilling = {
   cancellation?: Cancellation | null;
   /** False while Akshara takes no online payments (invoices are paid by bank transfer). */
   onlinePayments?: boolean;
+  /** False while Akshara is not registered for GST: invoices carry no GST. Missing means registered. */
+  gstRegistered?: boolean;
 };
 
 /** GET /api/platform/billing/schools/{id}: one school's billing as the Super Admin manages it. */
@@ -189,6 +192,8 @@ export type SchoolAccount = {
   overduePaise: number;
   notice: BillingNotice;
   cancellation?: Cancellation | null;
+  /** False while Akshara is not registered for GST: invoices carry no GST. Missing means registered. */
+  gstRegistered?: boolean;
 };
 
 export type RenewalRow = {

@@ -24,6 +24,8 @@ akshara:
     sandbox:
       secret: test-only-sandbox-secret-not-for-real-use
   billing:
+    # The billing tests check the 18% GST arithmetic; GstOffIT runs with it switched off.
+    gst-registered: true
     renewals:
       # Tests run the renewal job themselves, for their own school only.
       enabled: false

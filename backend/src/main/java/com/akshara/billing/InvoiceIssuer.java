@@ -58,7 +58,7 @@ class InvoiceIssuer {
         long unit = PlanCatalog.of(school.plan()).unitPricePaise(subscription.getBillingCycle());
         long taxable = Math.multiplyExact(unit, subscription.getBilledStudents());
         BillingProperties.Seller seller = properties.seller();
-        GstMath.Tax tax = GstMath.tax(taxable, seller.stateCode(), subscription.getStateCode());
+        GstMath.Tax tax = properties.tax(taxable, subscription.getStateCode());
         LocalDate due = today.plusDays(properties.paymentTermsDays());
         if (subscription.getPeriodStart().isAfter(due)) {
             due = subscription.getPeriodStart();
@@ -99,7 +99,7 @@ class InvoiceIssuer {
         String financialYear = GstMath.financialYear(today);
         long taxable = Math.multiplyExact(proration.unitPricePaise(), subscription.getBilledStudents());
         BillingProperties.Seller seller = properties.seller();
-        GstMath.Tax tax = GstMath.tax(taxable, seller.stateCode(), subscription.getStateCode());
+        GstMath.Tax tax = properties.tax(taxable, subscription.getStateCode());
         LocalDate due = today.plusDays(properties.paymentTermsDays());
         String buyerName = subscription.getLegalName() != null ? subscription.getLegalName() : school.name();
         int seq = nextSeq(financialYear);

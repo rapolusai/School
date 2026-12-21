@@ -164,7 +164,7 @@ function PlanSummary({
             <dd data-testid="billing-renewal">{formatPlainDate(sub.nextRenewalOn, locale)}</dd>
             <dt>{t("billing.subscription.nextInvoice")}</dt>
             <dd>
-              {t("billing.subscription.nextInvoiceValue", {
+              {t(billing.gstRegistered === false ? "billing.subscription.nextInvoiceValueNoGst" : "billing.subscription.nextInvoiceValue", {
                 amount: formatPaise(sub.nextInvoiceTaxablePaise),
                 students: (sub.nextBilledStudents ?? sub.billedStudents).toLocaleString("en-IN"),
                 price: formatPaise(sub.nextUnitPricePaise ?? sub.unitPricePaise),
@@ -285,7 +285,7 @@ export function SchoolBillingView({ upgrade = null }: { upgrade?: PlanModule | n
                   : undefined
               }
             />
-            <p className="text-[13px] text-ink-3">{t("billing.plans.gstNote")}</p>
+            <p className="text-[13px] text-ink-3">{t(data.gstRegistered === false ? "billing.plans.noGstNote" : "billing.plans.gstNote")}</p>
           </section>
         </div>
       )}

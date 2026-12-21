@@ -19,6 +19,10 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
  *                         keeps working before it is suspended
  * @param payments         how schools pay their invoices online: Akshara's own gateway account, separate from the
  *                         schools' fee gateway ({@code akshara.payments})
+ * @param gstRegistered    whether Akshara is registered for GST. When false (BILLING_GST_REGISTERED=false), invoices
+ *                         carry no GST: they are plain invoices (not tax invoices) for the plan price alone. Switch it
+ *                         on from the day of registration, with the real GSTIN in {@code seller.gstin}; invoices
+ *                         already issued keep the tax they were issued with.
  */
 @ConfigurationProperties("akshara.billing")
 public record BillingProperties(
@@ -29,10 +33,21 @@ public record BillingProperties(
         @DefaultValue("30") int renewalWindowDays,
         @DefaultValue("7") int trialWarningDays,
         @DefaultValue Renewals renewals,
-        @DefaultValue Payments payments) {
+        @DefaultValue Payments payments,
+        @DefaultValue("true") boolean gstRegistered) {
 
     /** The placeholder GSTIN: "XXXXX" is not a valid PAN, so it can never be a real registration. */
     public static final String PLACEHOLDER_GSTIN = "36XXXXX0000X1ZX";
+
+    /**
+     * The tax on an invoice of {@code taxablePaise} to a school in {@code buyerStateCode}: 18% GST (CGST + SGST or IGST)
+     * while Akshara is registered for GST ({@code gstRegistered}), otherwise none at all, so the total is the taxable
+     * value. Every invoice, renewal amount and upgrade quote goes through here.
+     */
+    public GstMath.Tax tax(long taxablePaise, String buyerStateCode) {
+        return gstRegistered ? GstMath.tax(taxablePaise, seller.stateCode(), buyerStateCode)
+                : GstMath.none(taxablePaise);
+    }
 
     public BillingProperties {
         if (!invoicePrefix.matches("^[A-Z]{1,3}$")) {

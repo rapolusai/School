@@ -67,7 +67,7 @@ async function openSchoolFromList(page: Page, school: School) {
   await expect(page.getByRole("heading", { name: school.schoolName })).toBeVisible();
 }
 
-test("the Super Admin converts a trial to Growth, prints the GST invoice and records the payment", async ({
+test("the Super Admin converts a trial to Growth, prints the invoice (no GST) and records the payment", async ({
   page,
   request,
 }) => {
@@ -99,7 +99,7 @@ test("the Super Admin converts a trial to Growth, prints the GST invoice and rec
   const start = page.getByRole("dialog", { name: "Start a paid subscription" });
   await start.getByLabel("Plan").selectOption("GROWTH");
   await start.getByLabel("Billed students").fill("10");
-  await expect(start.getByTestId("subscription-price")).toHaveText("Each invoice: ₹2,000 + GST 18%, yearly.");
+  await expect(start.getByTestId("subscription-price")).toHaveText("Each invoice: ₹2,000, no GST, yearly.");
   await start.getByRole("button", { name: "Start and issue invoice" }).click();
   await expect(start).toBeHidden();
   await expect(page.getByText(/Subscription started\. Invoice AKS\/\d{2}-\d{2}\/\d{6} issued\./)).toBeVisible();
@@ -110,14 +110,14 @@ test("the Super Admin converts a trial to Growth, prints the GST invoice and rec
   await expect(invoice).toBeVisible();
   expect((await invoice.getByTestId("invoice-no").innerText()).trim()).toMatch(INVOICE_NO);
   await expect(invoice).toContainText("E2E Education Trust");
-  await expect(invoice).toContainText("CGST 9%");
-  await expect(invoice).toContainText("SGST 9%");
-  await expect(invoice).not.toContainText("IGST");
-  await expect(invoice).toContainText("998315");
-  await expect(invoice.getByTestId("invoice-total")).toHaveText("₹2,360");
-  await expect(invoice).toContainText("Rupees Two Thousand Three Hundred");
-  // The stack runs with the placeholder seller GSTIN, so the invoice says it is a sample.
-  await expect(page.getByTestId("invoice-sample")).toBeVisible();
+  // The stack runs with GST registration off (the default): a plain invoice for the plan price alone.
+  await expect(invoice.getByRole("heading", { name: "Invoice", exact: true })).toBeVisible();
+  await expect(invoice).not.toContainText("Tax invoice");
+  await expect(invoice).not.toContainText(/CGST|SGST|IGST|GSTIN/);
+  await expect(invoice).not.toContainText("998315");
+  await expect(invoice.getByTestId("invoice-total")).toHaveText("₹2,000");
+  await expect(invoice).toContainText("Rupees Two Thousand Only");
+  await expect(page.getByTestId("invoice-sample")).toHaveCount(0);
 
   await page.getByRole("button", { name: "Print or save as PDF" }).click();
   expect(await page.evaluate(() => (window as unknown as { printed: number }).printed)).toBe(1);
@@ -129,7 +129,7 @@ test("the Super Admin converts a trial to Growth, prints the GST invoice and rec
 
   await page.getByRole("button", { name: "Record payment" }).click();
   const payment = page.getByRole("dialog", { name: /^Record a payment for AKS/ });
-  await expect(payment.getByLabel("Amount (₹)")).toHaveValue("2360");
+  await expect(payment.getByLabel("Amount (₹)")).toHaveValue("2000");
   await payment.getByLabel("Reference").fill("UTR-E2E-0001");
   await payment.getByRole("button", { name: "Record payment" }).click();
   await expect(payment).toBeHidden();

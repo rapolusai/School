@@ -173,7 +173,7 @@ function QuoteText({ quote, name, locale }: { quote: PlanChangeQuote; name: stri
       <p>{t("billing.self.upgradeNow", { plan: name })}</p>
       <p>
         {quote.totalPaise > 0
-          ? t("billing.self.upgradeInvoice", {
+          ? t(quote.totalPaise === quote.taxablePaise ? "billing.self.upgradeInvoiceNoGst" : "billing.self.upgradeInvoice", {
               days: quote.remainingDays,
               total: quote.periodDays,
               students: quote.billedStudents.toLocaleString("en-IN"),
