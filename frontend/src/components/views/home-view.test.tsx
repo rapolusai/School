@@ -1,9 +1,8 @@
 import { render, screen, within } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { AuthContext, type AuthContextValue } from "@/lib/auth";
 import type { Me, PlanView } from "@/lib/types";
-import { LandingView } from "./landing-view";
+import { HomeView } from "./home-view";
 
 const replace = vi.fn();
 vi.mock("next/navigation", () => ({
@@ -51,12 +50,12 @@ function renderWith(status: AuthContextValue["status"], me: Me | null = null) {
   } as unknown as AuthContextValue;
   return render(
     <AuthContext.Provider value={value}>
-      <LandingView />
+      <HomeView />
     </AuthContext.Provider>,
   );
 }
 
-describe("LandingView", () => {
+describe("HomeView", () => {
   beforeEach(() => {
     replace.mockReset();
     publicPlans.mockReset();
@@ -65,41 +64,26 @@ describe("LandingView", () => {
   it("shows a visitor the headline, the way in, and the live plan prices", async () => {
     publicPlans.mockResolvedValue(PLANS);
     renderWith("anonymous");
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Run the whole school from one register.");
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Run your whole school from");
     expect(screen.getByTestId("home-start-trial")).toHaveAttribute("href", "/signup");
-    expect(screen.getAllByRole("link", { name: "Sign in" })[0]).toHaveAttribute("href", "/login");
-
+    expect(screen.getByTestId("home-sign-in")).toHaveAttribute("href", "/login");
     const plans = await screen.findByTestId("home-plans");
-    await within(plans).findByText("₹200");
-    expect(plans).toHaveTextContent("₹120");
-    expect(plans).toHaveTextContent("Most popular");
-    expect(plans).toHaveTextContent("Up to 1,500 students");
+    expect(within(plans).getByText("₹120")).toBeInTheDocument();
+    expect(within(plans).getByText("₹200")).toBeInTheDocument();
     expect(replace).not.toHaveBeenCalled();
   });
 
-  it("lists the plans by name when the price list cannot be fetched", async () => {
+  it("still shows the page when the plan list cannot be loaded", async () => {
     publicPlans.mockRejectedValue(new Error("offline"));
     renderWith("anonymous");
-    const plans = screen.getByTestId("home-plans");
-    expect(within(plans).getAllByRole("heading", { level: 3 })).toHaveLength(3);
-  });
-
-  it("switches what each role sees, also with the arrow keys", async () => {
-    publicPlans.mockResolvedValue(PLANS);
-    const user = userEvent.setup();
-    renderWith("anonymous");
-    expect(screen.getByTestId("home-role-panel")).toHaveTextContent("Approve leave");
-    await user.click(screen.getByRole("tab", { name: "Parent" }));
-    expect(screen.getByRole("tab", { name: "Parent" })).toHaveAttribute("aria-selected", "true");
-    expect(screen.getByTestId("home-role-panel")).toHaveTextContent("Fee dues and receipts");
-    await user.keyboard("{ArrowRight}");
-    expect(screen.getByRole("tab", { name: "Student" })).toHaveFocus();
-    expect(screen.getByTestId("home-role-panel")).toHaveTextContent("Today's timetable and homework");
+    expect(screen.getByRole("heading", { level: 1 })).toBeInTheDocument();
+    await vi.waitFor(() => expect(publicPlans).toHaveBeenCalled());
+    expect(screen.queryByTestId("home-plans")).not.toBeInTheDocument();
   });
 
   it("sends someone already signed in on to the app", () => {
-    publicPlans.mockResolvedValue(PLANS);
-    renderWith("authenticated", { id: "u1", name: "A", email: "a@b.c", roles: [], permissions: [], platformAdmin: false, tenant: null } as Me);
+    publicPlans.mockResolvedValue([]);
+    renderWith("authenticated", { name: "Lakshmi" } as unknown as Me);
     expect(replace).toHaveBeenCalledWith("/app");
   });
 });
