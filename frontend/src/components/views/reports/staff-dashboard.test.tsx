@@ -4,7 +4,7 @@ import { ApiError } from "@/lib/api";
 import { translate, type Translate } from "@/lib/i18n";
 import type { DashboardSummary } from "@/lib/types";
 import { renderAs } from "@/test/render";
-import { chartsFor, dashboardLayout, dayTick, isStaffMember, StaffDashboard, tilesFor } from "./staff-dashboard";
+import { chartsFor, dashboardLayout, dayTick, isStaffMember, setupSteps, StaffDashboard, tilesFor } from "./staff-dashboard";
 
 const { dashboard } = vi.hoisted(() => ({ dashboard: vi.fn() }));
 
@@ -390,9 +390,48 @@ describe("chartsFor", () => {
   });
 });
 
+describe("setupSteps", () => {
+  const NEW_SCHOOL: DashboardSummary = {
+    ...SUMMARY,
+    academicYearName: null,
+    attendance: SUMMARY.attendance ? { ...SUMMARY.attendance, sectionCount: 0 } : null,
+    students: { onRoll: 0, admittedThisMonth: 0, admittedThisYear: 0 },
+    fees: SUMMARY.fees
+      ? { ...SUMMARY.fees, outstandingPaise: 0, thisMonth: { amountPaise: 0, receiptCount: 0 } }
+      : null,
+    staff: SUMMARY.staff ? { ...SUMMARY.staff, activeStaff: 1 } : null,
+  };
+
+  it("lists the first steps for a new school and hides itself once a running school has done them", () => {
+    const steps = setupSteps(NEW_SCHOOL);
+    expect(steps?.map((s) => [s.key, s.done])).toEqual([
+      ["year", false],
+      ["classes", false],
+      ["people", false],
+      ["fees", false],
+      ["logins", false],
+    ]);
+    expect(setupSteps({ ...NEW_SCHOOL, academicYearName: "2026-27" })?.[0].done).toBe(true);
+    expect(setupSteps(SUMMARY)).toBeNull();
+  });
+});
+
 describe("StaffDashboard", () => {
   beforeEach(() => {
     dashboard.mockReset();
+  });
+
+  it("shows a School Admin of a new school how to get started", async () => {
+    dashboard.mockResolvedValue({
+      ...SUMMARY,
+      academicYearName: null,
+      students: { onRoll: 0, admittedThisMonth: 0, admittedThisYear: 0 },
+    });
+    renderAs([...PRINCIPAL, "settings.manage"], <StaffDashboard />, ["SCHOOL_ADMIN"]);
+    const card = await screen.findByTestId("getting-started");
+    expect(card).toHaveTextContent("Get your school ready");
+    expect(within(card).getByRole("link", { name: "Add the current academic year" })).toHaveAttribute("href", "/app/setup");
+    expect(screen.getByTestId("start-people")).toHaveAttribute("data-done", "false");
   });
 
   it("shows the principal tiles, the three charts and what waits for approval", async () => {
