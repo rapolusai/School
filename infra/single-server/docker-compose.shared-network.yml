@@ -1,0 +1,12 @@
+# Added by compose.sh when .env sets SHARED_PROXY_NETWORK (with SHARED_PROXY=1): for a server whose proxy runs in a
+# container (e.g. ParkingPilotAI's Caddy). Akshara's Caddy also joins that proxy's Docker network, so the proxy can
+# forward APP_DOMAIN to http://akshara-caddy-1:80 by name. Only Caddy joins; db, api and web stay on Akshara's own
+# network. Nothing about the other app's containers changes.
+services:
+  caddy:
+    networks: [internal, shared-proxy]
+
+networks:
+  shared-proxy:
+    external: true
+    name: ${SHARED_PROXY_NETWORK}

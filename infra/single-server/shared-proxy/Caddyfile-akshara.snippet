@@ -1,0 +1,24 @@
+# Site block for Akshara when the shared server's existing proxy is Caddy (owns ports 80/443).
+# Add it to that Caddyfile (or `import` this file), then validate and reload, never restart:
+#   caddy validate --config /etc/caddy/Caddyfile && sudo systemctl reload caddy
+#   (Caddy in Docker: docker exec <container> caddy validate --config /etc/caddy/Caddyfile, then caddy reload)
+# Caddy gets the certificate for app.rapolu.in by itself. Remove the block and reload to undo.
+# If that Caddy runs in a container, 127.0.0.1 is the container itself: use host.docker.internal (with
+# extra_hosts: host-gateway) or the Docker bridge address instead. Port = LOCAL_HTTP_PORT (default 8088).
+app.rapolu.in {
+	request_body {
+		max_size 30MB
+	}
+	reverse_proxy 127.0.0.1:8088
+}
+
+# Proxy in a container on the same server (ParkingPilotAI's gateway): set SHARED_PROXY_NETWORK in Akshara's .env,
+# and use this block instead:
+#   app.rapolu.in {
+#   	request_body {
+#   		max_size 30MB
+#   	}
+#   	reverse_proxy akshara-caddy-1:80
+#   }
+# The ParkingPilotAI Caddyfile is a single-file bind mount: edit it in place (keep the same file, e.g. with a
+# shell redirect), then: docker exec parkingpilotai-prod-gateway-1 caddy reload --config /etc/caddy/Caddyfile

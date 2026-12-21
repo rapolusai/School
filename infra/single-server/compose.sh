@@ -8,4 +8,13 @@ if [ ! -f .env ]; then
     exit 1
 fi
 [ -f release.env ] || echo "APP_TAG=latest" > release.env
-exec docker compose -f docker-compose.prod.yml --env-file .env --env-file release.env "$@"
+# SHARED_PROXY=1 in .env: Akshara sits behind the server's existing proxy (docker-compose.shared.yml).
+files="-f docker-compose.prod.yml"
+if grep -qx 'SHARED_PROXY=1' .env; then
+    files="$files -f docker-compose.shared.yml"
+    if grep -q '^SHARED_PROXY_NETWORK=.' .env; then
+        files="$files -f docker-compose.shared-network.yml"
+    fi
+fi
+# shellcheck disable=SC2086
+exec docker compose $files --env-file .env --env-file release.env "$@"

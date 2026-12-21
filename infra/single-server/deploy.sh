@@ -43,9 +43,14 @@ smoke_test() {
     port=$(env_get HTTPS_PORT 443)
     insecure=""
     [ "$(env_get CADDY_TLS "")" = "internal" ] && insecure="-k"
+    if [ "$(env_get SHARED_PROXY 0)" = 1 ]; then # behind the server's own proxy: test Caddy's local port directly
+        url="http://$(env_get LOCAL_HTTP_BIND 127.0.0.1):$(env_get LOCAL_HTTP_PORT 8088)/login"
+    else
+        url="https://$domain:$port/login"
+    fi
     i=0
     while :; do
-        if curl -fsS $insecure -o /dev/null --resolve "$domain:$port:127.0.0.1" "https://$domain:$port/login" \
+        if curl -fsS $insecure -o /dev/null -H "Host: $domain" --resolve "$domain:$port:127.0.0.1" "$url" \
             && "$COMPOSE" exec -T api wget -qO- http://127.0.0.1:8080/actuator/health/readiness | grep -q '"UP"'; then
             return 0
         fi
