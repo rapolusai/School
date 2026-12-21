@@ -716,6 +716,34 @@
     opacity: 0.92;
     position: relative;
   }
+  .auth-home-link {
+    color: #fff;
+    text-decoration: none;
+    width: fit-content;
+  }
+  .auth-home-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .auth-highlights {
+    display: grid;
+    gap: 8px;
+    position: relative;
+    font-size: 15px;
+  }
+  .auth-highlights li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .auth-highlights svg {
+    flex-shrink: 0;
+    padding: 3px;
+    box-sizing: content-box;
+    border-radius: 999px;
+    background: rgba(248, 200, 110, 0.22);
+    color: #f8c86e;
+  }
   .auth-stats {
     display: flex;
     gap: 28px;
@@ -765,7 +793,8 @@
       font-size: 24px;
       max-width: none;
     }
-    .auth-stats {
+    .auth-stats,
+    .auth-highlights {
       display: none;
     }
     .auth-form {

@@ -9641,6 +9641,11 @@ export const hi: Record<MessageKey, string> = {
   "subjectPlan.noClasses.setup": "कक्षाएँ जोड़ें",
   "subjectPlan.noClasses.import": "Excel से इम्पोर्ट करें",
   "audit.action.subjects.plan_saved": "कक्षावार विषय सेव हुए",
+  "login.art.home": "अक्षरा स्कूल क्लाउड: होम पेज पर वापस",
+  "login.art.point.attendance": "सेकंडों में उपस्थिति, अभिभावकों को उसी दिन सूचना",
+  "login.art.point.fees": "बिना काग़ज़ी काम के शुल्क, रसीदें और बकाया",
+  "login.art.point.whatsapp": "WhatsApp पर सूचनाएँ और अनुस्मारक",
+  "login.art.point.reports": "एक क्लिक में रिपोर्ट कार्ड और रिपोर्ट",
   // Public home page (app/page.tsx).
   "home.nav.features": "सुविधाएँ",
   "home.nav.parents": "अभिभावकों के लिए",

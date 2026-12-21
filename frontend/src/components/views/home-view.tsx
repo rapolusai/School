@@ -15,11 +15,13 @@ import {
   UserPlus,
 } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import { BrandMark } from "@/components/brand";
 import { LanguageSelect, ThemeToggle } from "@/components/preferences";
 import { PlanCards } from "@/components/views/billing/billing-ui";
+import { useAuth } from "@/lib/auth";
 import { billingApi } from "@/lib/billing-api";
 import { useI18n, type MessageKey } from "@/lib/i18n";
 import type { PlanView } from "@/lib/types";
@@ -44,11 +46,18 @@ const FAQ = ["1", "2", "3", "4"] as const;
 /**
  * The public home page at "/": what Akshara does, for whom, and what it costs, with "Start free trial" and "Sign in".
  * Prices come from the same public plan list as sign-up, so the two never disagree.
+ * Someone already signed in is sent on to /app, as "/" always did.
  */
 export function HomeView() {
   const { t } = useI18n();
   const k = (key: string) => t(key as MessageKey);
   const [plans, setPlans] = useState<PlanView[] | null>(null);
+  const auth = useAuth();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (auth.status === "authenticated") router.replace("/app");
+  }, [auth.status, router]);
 
   useEffect(() => {
     let live = true;
@@ -193,7 +202,7 @@ export function HomeView() {
             <h2 className="home-h2">{t("home.pricing.title")}</h2>
             <p className="home-sub">{t("home.pricing.body")}</p>
             {plans && plans.length > 0 ? (
-              <div className="home-plans">
+              <div className="home-plans" data-testid="home-plans">
                 <PlanCards
                   plans={plans}
                   action={() => (

@@ -10714,6 +10714,11 @@ export const te: Record<MessageKey, string> = {
   "subjectPlan.noClasses.setup": "తరగతులు జోడించండి",
   "subjectPlan.noClasses.import": "Excel నుండి ఇంపోర్ట్",
   "audit.action.subjects.plan_saved": "తరగతుల వారీ సబ్జెక్టులు సేవ్ అయ్యాయి",
+  "login.art.home": "అక్షర స్కూల్ క్లౌడ్: హోమ్ పేజీకి తిరిగి",
+  "login.art.point.attendance": "సెకన్లలో హాజరు, తల్లిదండ్రులకు అదే రోజు సమాచారం",
+  "login.art.point.fees": "కాగితాల పని లేకుండా ఫీజులు, రసీదులు, బకాయిలు",
+  "login.art.point.whatsapp": "WhatsAppలో నోటీసులు, రిమైండర్లు",
+  "login.art.point.reports": "ఒక్క క్లిక్‌లో రిపోర్ట్ కార్డులు, రిపోర్టులు",
   // Public home page (app/page.tsx).
   "home.nav.features": "ఫీచర్లు",
   "home.nav.parents": "తల్లిదండ్రుల కోసం",

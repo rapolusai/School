@@ -9642,6 +9642,11 @@ export const en = {
   "subjectPlan.noClasses.setup": "Add classes",
   "subjectPlan.noClasses.import": "Import from Excel",
   "audit.action.subjects.plan_saved": "Subjects by class saved",
+  "login.art.home": "Akshara School Cloud: back to the home page",
+  "login.art.point.attendance": "Attendance marked in seconds, parents told the same day",
+  "login.art.point.fees": "Fees, receipts and dues without the paperwork",
+  "login.art.point.whatsapp": "Notices and reminders on WhatsApp",
+  "login.art.point.reports": "Report cards and reports in a click",
   // Public home page (app/page.tsx).
   "home.nav.features": "Features",
   "home.nav.parents": "For parents",
