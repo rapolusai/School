@@ -121,7 +121,8 @@ export function LoginView({
 
   return (
     <AuthLayout title={t("login.art.title")} body={t("login.art.body")}>
-      <div>
+      {/* On phones and tablets the form speaks for itself: the heading stays for screen readers only. */}
+      <div className="max-[860px]:sr-only">
         <p className="eyebrow">{platform ? t("login.platform.eyebrow") : t("login.eyebrow")}</p>
         <h1 className="mt-1.5">{platform ? t("login.platform.title") : t("login.title")}</h1>
         <p className="mt-1.5 text-ink-2">
