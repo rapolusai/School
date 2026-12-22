@@ -4398,6 +4398,13 @@
     border-bottom: 2px solid var(--line);
     text-align: center;
   }
+  .exam-logo-img {
+    align-self: center;
+    width: 56px;
+    height: 56px;
+    object-fit: contain;
+    margin-bottom: 4px;
+  }
   .exam-logo {
     align-self: center;
     display: inline-flex;
