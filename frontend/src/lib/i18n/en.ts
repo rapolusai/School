@@ -270,6 +270,7 @@ export const en = {
   "fees.direct.rejectTitle": "Turn this payment down?",
   "fees.direct.rejectReason": "Why (the parent sees this)",
   "fees.direct.dueHint": "Pay the school directly below, or at the school office.",
+  "fees.direct.atOffice": "Pay at the school office.",
   "readOnly.error": "The subscription has lapsed, so the app is read-only. Nothing can be changed until it is paid.",
   "whatsapp.title": "WhatsApp",
   "whatsapp.sub": "Choose how absence alerts, fee reminders and circulars go on WhatsApp.",

@@ -215,7 +215,13 @@ export function ChildFeesView({ id }: { id: string }) {
             <div>
               <h2 id="child-dues">{t("fees.child.dues")}</h2>
               <p className="mt-1 text-sm text-ink-2">
-                {open.length ? (online ? t("fees.child.pickHint") : t("fees.direct.dueHint")) : t("fees.child.allPaid")}
+                {open.length
+                  ? online
+                    ? t("fees.child.pickHint")
+                    : payOptions.data?.upiId || payOptions.data?.bankAccountNumber
+                      ? t("fees.direct.dueHint")
+                      : t("fees.direct.atOffice")
+                  : t("fees.child.allPaid")}
               </p>
             </div>
           </div>

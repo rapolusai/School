@@ -275,6 +275,7 @@ export const te: Record<MessageKey, string> = {
   "fees.direct.rejectTitle": "ఈ చెల్లింపును తిరస్కరించాలా?",
   "fees.direct.rejectReason": "కారణం (తల్లిదండ్రులకు కనిపిస్తుంది)",
   "fees.direct.dueHint": "క్రింద నేరుగా పాఠశాలకు, లేదా పాఠశాల కార్యాలయంలో చెల్లించండి.",
+  "fees.direct.atOffice": "స్కూల్ ఆఫీసులో చెల్లించండి.",
   "readOnly.error": "చందా ముగిసింది, కాబట్టి యాప్ చదవడానికి మాత్రమే. చెల్లించే వరకు ఏదీ మార్చలేరు.",
   "whatsapp.title": "WhatsApp",
   "whatsapp.sub": "గైర్హాజరు హెచ్చరికలు, ఫీజు గుర్తుచేతలు, సర్క్యులర్లు WhatsAppలో ఎలా వెళ్లాలో ఎంచుకోండి.",

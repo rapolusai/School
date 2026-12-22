@@ -268,6 +268,7 @@ export const hi: Record<MessageKey, string> = {
   "fees.direct.rejectTitle": "यह भुगतान अस्वीकार करें?",
   "fees.direct.rejectReason": "कारण (अभिभावक को दिखेगा)",
   "fees.direct.dueHint": "नीचे सीधे स्कूल को भरें, या स्कूल कार्यालय में।",
+  "fees.direct.atOffice": "स्कूल कार्यालय में भुगतान करें।",
   "readOnly.error": "सदस्यता समाप्त हो गई है, इसलिए ऐप केवल देखने के लिए है। भुगतान होने तक कुछ बदला नहीं जा सकता।",
   "whatsapp.title": "WhatsApp",
   "whatsapp.sub": "चुनें कि अनुपस्थिति सूचना, फ़ीस याद और परिपत्र WhatsApp पर कैसे जाएँ।",
