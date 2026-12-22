@@ -17,7 +17,13 @@ export type TaxSplit = "CGST_SGST" | "IGST" | "NONE";
 
 export type NoticeKind = "TRIAL_ENDING" | "TRIAL_ENDED" | "PAYMENT_OVERDUE";
 
-export type RenewalKind = "OVERDUE" | "DUE_FOR_RENEWAL" | "TRIAL_ENDING" | "CANCELLING" | "DOWNGRADE_SCHEDULED";
+export type RenewalKind =
+  | "OVERDUE"
+  | "DUE_FOR_RENEWAL"
+  | "TRIAL_ENDING"
+  | "CANCELLING"
+  | "DOWNGRADE_SCHEDULED"
+  | "PAYMENT_TO_CONFIRM";
 
 /** One price slab: a school of up to `upToStudents` students pays these prices, before GST. */
 export type SlabView = {

@@ -1,7 +1,7 @@
 import { screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { renderInSchool } from "@/test/billing-fixtures";
-import { creditLevel, WhatsAppCreditsChip, WhatsAppLowBanner } from "./whatsapp-credits";
+import { creditLevel, SimulatedNote, WhatsAppCreditsChip, WhatsAppLowBanner } from "./whatsapp-credits";
 
 const { settings } = vi.hoisted(() => ({ settings: vi.fn() }));
 vi.mock("@/lib/direct-pay-api", async (importOriginal) => {
@@ -46,5 +46,16 @@ describe("WhatsApp credits in the app", () => {
     renderInSchool(["settings.manage"], <WhatsAppCreditsChip />);
     await new Promise((r) => setTimeout(r, 20));
     expect(screen.queryByTestId("whatsapp-chip")).not.toBeInTheDocument();
+  });
+
+  it("says messages are only recorded until WhatsApp really sends, then says nothing", async () => {
+    settings.mockResolvedValue({ ...base, sendingLive: false });
+    const { unmount } = renderInSchool(["settings.manage"], <SimulatedNote />);
+    expect(await screen.findByTestId("simulated-note")).toHaveTextContent("until WhatsApp is connected");
+    unmount();
+    settings.mockResolvedValue({ ...base, sendingLive: true });
+    renderInSchool(["settings.manage"], <SimulatedNote />);
+    await new Promise((r) => setTimeout(r, 20));
+    expect(screen.queryByTestId("simulated-note")).not.toBeInTheDocument();
   });
 });

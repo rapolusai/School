@@ -52,6 +52,8 @@ export type WhatsAppSettings = {
   packPricePaise: number;
   waitingInOutbox: number;
   openPack: WhatsAppPack | null;
+  /** Rapolus WhatsApp really reaches phones; false while messages are only recorded. */
+  sendingLive?: boolean;
 };
 /** A pack of Rapolus WhatsApp messages the school asked to buy, not yet confirmed paid. */
 export type WhatsAppPack = {

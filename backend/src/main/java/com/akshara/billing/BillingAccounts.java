@@ -141,8 +141,14 @@ public class BillingAccounts {
         Map<UUID, Subscription> byTenant = subscriptions.findAll().stream()
                 .collect(Collectors.toMap(Subscription::getTenantId, Function.identity()));
         Map<UUID, PlatformCounts.Unpaid> unpaid = counts.unpaid(today);
+        Map<UUID, PlatformCounts.PendingClaims> claims = counts.pendingClaims();
         List<RenewalRow> rows = new ArrayList<>();
         for (TenantSummary school : tenants.summaries()) {
+            PlatformCounts.PendingClaims claimed = claims.get(school.id());
+            if (claimed != null) {
+                rows.add(row(school, "PAYMENT_TO_CONFIRM", BillingDay.of(claimed.oldest()), today, null,
+                        (int) claimed.count(), null, null));
+            }
             PlatformCounts.Unpaid owed = unpaid.getOrDefault(school.id(), PlatformCounts.Unpaid.NONE);
             if (owed.overdueCount() > 0) {
                 rows.add(row(school, "OVERDUE", owed.oldestOverdueDue(), today, owed.overduePaise(),

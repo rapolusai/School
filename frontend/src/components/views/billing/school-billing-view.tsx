@@ -28,6 +28,7 @@ import {
 } from "./billing-ui";
 import { InvoiceDocument } from "./invoice-document";
 import { canPayOnline, invoiceHref, PayOnlineButton, usePayInvoice } from "./pay-online";
+import { ClaimList, PayRapolus } from "./pay-rapolus";
 import { PlanChangeButton, SubscriptionChanges } from "./plan-change";
 
 /** The trial or overdue notice as an alert, for the Billing page and the shell banner. */
@@ -198,6 +199,7 @@ export function SchoolBillingView({ upgrade = null }: { upgrade?: PlanModule | n
   const { toast } = useToast();
   const canEdit = hasPermission(me, PERMISSIONS.settingsManage);
   const billing = useApiData("billing:mine", billingApi.mine);
+  const direct = useApiData("billing:payments", billingApi.payments);
   const canPay = canPayOnline(me) && billing.data?.onlinePayments !== false;
   const payment = usePayInvoice((number) => {
     billing.reload();
@@ -274,6 +276,14 @@ export function SchoolBillingView({ upgrade = null }: { upgrade?: PlanModule | n
               </p>
             ) : null}
           </section>
+          {direct.data && direct.data.claims.length > 0 ? (
+            <section className="card" aria-labelledby="billing-claims-title">
+              <div className="card-head">
+                <h2 id="billing-claims-title">{t("billing.direct.sentTitle")}</h2>
+              </div>
+              <ClaimList claims={direct.data.claims} />
+            </section>
+          ) : null}
           <section aria-labelledby="billing-plans" className="flex flex-col gap-3">
             <h2 id="billing-plans">{t("billing.plans.title")}</h2>
             <PlanCards
@@ -347,6 +357,7 @@ export function SchoolInvoiceView({ id, paid = false }: { id: string; paid?: boo
   const { me } = useAuth();
   const { toast } = useToast();
   const invoice = useApiData(`billing:invoice:${id}`, () => billingApi.invoice(id));
+  const direct = useApiData("billing:payments", billingApi.payments);
   const payment = usePayInvoice((number) => {
     invoice.reload();
     toast(t("billing.pay.done", { number }));
@@ -387,6 +398,15 @@ export function SchoolInvoiceView({ id, paid = false }: { id: string; paid?: boo
         <p className="alert alert-good no-print" role="status" data-testid="invoice-paid-banner">
           {t("billing.pay.paidBanner")}
         </p>
+      ) : null}
+      {isPayable(data) && direct.data ? (
+        <PayRapolus
+          invoice={data}
+          payTo={direct.data.payTo}
+          claims={direct.data.claims}
+          canClaim={canPayOnline(me)}
+          onSent={direct.reload}
+        />
       ) : null}
       <section className="card">
         <InvoiceDocument invoice={data} />

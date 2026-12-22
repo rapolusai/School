@@ -68,7 +68,8 @@ class WhatsAppModesIT extends IntegrationTest {
         api.get("/api/whatsapp", admin.accessToken())
                 .andExpect(jsonPath("$.mode").value("RAPOLUS"))
                 .andExpect(jsonPath("$.credits").value(100))
-                .andExpect(jsonPath("$.packMessages").value(1000));
+                .andExpect(jsonPath("$.packMessages").value(1000))
+                .andExpect(jsonPath("$.sendingLive").value(false));
         bothAbsent();
         dispatch();
         api.get("/api/messages?channel=WHATSAPP&status=SIMULATED", admin.accessToken())

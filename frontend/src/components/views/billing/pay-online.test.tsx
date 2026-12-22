@@ -78,7 +78,7 @@ beforeEach(() => {
 });
 
 describe("paying an invoice online", () => {
-  it("offers no online payment while Rapolus takes none, and says to pay by bank transfer", async () => {
+  it("offers no online payment while Rapolus takes none, and says to pay by UPI or bank transfer", async () => {
     mine.mockResolvedValue(
       schoolBilling({
         status: "ACTIVE",
@@ -91,7 +91,7 @@ describe("paying an invoice online", () => {
       }),
     );
     renderInSchool(SCHOOL_ADMIN_BILLING, <SchoolBillingView />);
-    expect(await screen.findByTestId("billing-pay-offline")).toHaveTextContent("Pay by bank transfer");
+    expect(await screen.findByTestId("billing-pay-offline")).toHaveTextContent("UPI or bank transfer");
     expect(screen.queryByRole("button", { name: /Pay online/ })).not.toBeInTheDocument();
   });
 

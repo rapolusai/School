@@ -1,5 +1,6 @@
 package com.akshara.billing;
 
+import java.util.List;
 import java.util.UUID;
 
 import jakarta.validation.Valid;
@@ -49,9 +50,11 @@ public class SchoolBillingController {
     private final OnlineInvoicePayments online;
     private final PlanLimits limits;
     private final PlanChanges planChanges;
+    private final SubscriptionPayments payments;
 
     SchoolBillingController(BillingAccounts accounts, BillingService billing, OnlineInvoicePayments online,
-            PlanLimits limits, PlanChanges planChanges) {
+            PlanLimits limits, PlanChanges planChanges, SubscriptionPayments payments) {
+        this.payments = payments;
         this.accounts = accounts;
         this.billing = billing;
         this.online = online;
@@ -125,6 +128,27 @@ public class SchoolBillingController {
     @PreAuthorize(MANAGE)
     public SchoolBilling resume() {
         return planChanges.resume();
+    }
+
+    // ------------------------------------------------------------------ paying Rapolus by UPI or bank transfer
+
+    /** Where to pay Rapolus (null when not set up) and the payments the school has sent. */
+    @GetMapping("/payments")
+    @PreAuthorize(READ)
+    public DirectPayments directPayments() {
+        return new DirectPayments(payments.payTo(), payments.claims());
+    }
+
+    /** "I have paid": the UTR / UPI reference of money the school sent to Rapolus for the invoice. */
+    @PostMapping("/invoices/{id}/claims")
+    @PreAuthorize(MANAGE)
+    @ResponseStatus(HttpStatus.CREATED)
+    public SubscriptionPayments.ClaimView claim(@PathVariable UUID id,
+            @Valid @RequestBody SubscriptionPayments.ClaimForm request) {
+        return payments.claim(id, request);
+    }
+
+    public record DirectPayments(SubscriptionPayments.PayTo payTo, List<SubscriptionPayments.ClaimView> claims) {
     }
 
     // ------------------------------------------------------------------ paying an invoice online

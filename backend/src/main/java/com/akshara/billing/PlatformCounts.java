@@ -59,6 +59,19 @@ class PlatformCounts {
         return totals;
     }
 
+    /** Schools with "I have paid" claims waiting for the Super Admin: how many, and the oldest (V45). */
+    record PendingClaims(long count, java.time.Instant oldest) {
+    }
+
+    Map<UUID, PendingClaims> pendingClaims() {
+        Map<UUID, PendingClaims> out = new java.util.HashMap<>();
+        jdbc.query("select tenant_id, pending, oldest from billing.pending_payment_claims()", rs -> {
+            out.put(rs.getObject("tenant_id", UUID.class), new PendingClaims(rs.getLong("pending"),
+                    rs.getTimestamp("oldest").toInstant()));
+        });
+        return out;
+    }
+
     /** Answers when the database takes a simple query. */
     void ping() {
         jdbc.queryForObject("select 1", Integer.class);

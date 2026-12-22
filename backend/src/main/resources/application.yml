@@ -84,12 +84,20 @@ akshara:
     showcase: ${DEMO_SHOWCASE:false}
   notifications:
     email:
-      # "simulated" (default: recorded in the message log, never sent) or "ses" (Amazon SES; AWS only). SMS and
-      # WhatsApp stay simulated until their providers are chosen.
+      # "simulated" (default: recorded in the message log, never sent) or "ses" (Amazon SES; AWS only). SMS stays
+      # simulated (WhatsApp only, by the owner's choice).
       sender: ${EMAIL_SENDER:simulated}
       from: ${EMAIL_FROM:}
       configuration-set: ${EMAIL_SES_CONFIGURATION_SET:}
       region: ${AWS_REGION:}
+    whatsapp:
+      # "simulated" (default: recorded, never sent) or "meta" (Meta's WhatsApp Cloud API, from the Rapolus WhatsApp
+      # Business number). With "meta", WHATSAPP_TOKEN (a permanent access token) and WHATSAPP_PHONE_NUMBER_ID are
+      # required; every template must be approved by Meta first (docs/whatsapp/meta-templates.md).
+      sender: ${WHATSAPP_SENDER:simulated}
+      token: ${WHATSAPP_TOKEN:}
+      phone-number-id: ${WHATSAPP_PHONE_NUMBER_ID:}
+      api-version: ${WHATSAPP_API_VERSION:v21.0}
     # Development only: the message log shows simulated sign-in codes (never real deliveries). Never in AWS.
     show-simulated-secrets: ${SHOW_SIMULATED_SECRETS:false}
     dispatch:
@@ -171,6 +179,16 @@ akshara:
       # The school's admins are emailed this many days before a renewal (once per period).
       reminder-days: ${BILLING_RENEWAL_REMINDER_DAYS:7}
       trial-grace-days: ${BILLING_TRIAL_GRACE_DAYS:7}
+    # Rapolus's own UPI ID and bank account, shown on every invoice so a school can pay by UPI or bank transfer and
+    # then send the UTR ("I have paid"); the Super Admin confirms it against the bank statement. Empty: invoices say
+    # to contact Rapolus to pay. Set in the server's .env (BILLING_PAY_*).
+    pay-to:
+      upi-id: ${BILLING_PAY_UPI_ID:}
+      upi-name: ${BILLING_PAY_UPI_NAME:}
+      bank-account-name: ${BILLING_PAY_BANK_ACCOUNT_NAME:}
+      bank-name: ${BILLING_PAY_BANK_NAME:}
+      bank-account-number: ${BILLING_PAY_BANK_ACCOUNT_NUMBER:}
+      bank-ifsc: ${BILLING_PAY_BANK_IFSC:}
     payments:
       # Schools paying their subscription invoices online. The money is Rapolus's, so this is Rapolus's own gateway
       # account, separate from the schools' fee gateway above: "sandbox" (default: no network calls, no real money)

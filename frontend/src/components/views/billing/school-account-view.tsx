@@ -23,6 +23,7 @@ import {
 import { useApiData } from "@/lib/use-api-data";
 import { useForm, type Problems } from "@/lib/use-form";
 import { cycleLabel, DetailsDialog, DetailsList, periodLabel, planLabel } from "./billing-ui";
+import { ClaimList } from "./pay-rapolus";
 import { InvoiceTable, NoticeAlert } from "./school-billing-view";
 import { PlatformWhatsAppCard } from "@/components/views/messages/whatsapp-card";
 
@@ -387,6 +388,7 @@ export function SchoolAccountView({ id }: { id: string }) {
   const { toast } = useToast();
   const account = useApiData(`platform:account:${id}`, () => platformBillingApi.account(id));
   const plans = useApiData("platform:plans", platformBillingApi.plans);
+  const claims = useApiData(`platform:claims:${id}`, () => platformBillingApi.claims(id));
   const [pending, setPending] = useState<Pending>(null);
   const data = account.data;
 
@@ -612,6 +614,25 @@ export function SchoolAccountView({ id }: { id: string }) {
           }
         />
       </section>
+
+      {claims.data && claims.data.length > 0 ? (
+        <section className="card" aria-labelledby="account-claims" data-testid="account-claims">
+          <div className="card-head">
+            <div className="min-w-0">
+              <h2 id="account-claims">{t("billing.direct.receivedTitle")}</h2>
+              <p className="mt-1 text-[13px] text-ink-3">{t("billing.direct.receivedSub")}</p>
+            </div>
+          </div>
+          <ClaimList
+            claims={claims.data}
+            tenantId={school.id}
+            onDecided={() => {
+              claims.reload();
+              account.reload();
+            }}
+          />
+        </section>
+      ) : null}
 
       <section className="card flex flex-col gap-3" aria-labelledby="account-status">
         <h2 id="account-status">{t("billing.account.status")}</h2>

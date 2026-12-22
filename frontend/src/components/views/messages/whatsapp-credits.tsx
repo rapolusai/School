@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, CircleAlert, MessageCircle } from "lucide-react";
+import { ArrowRight, CircleAlert, Info, MessageCircle } from "lucide-react";
 import Link from "next/link";
 import { useAuth } from "@/lib/auth";
 import { whatsAppApi, type WhatsAppSettings } from "@/lib/direct-pay-api";
@@ -80,6 +80,19 @@ export function WhatsAppLowBanner({ pathname }: { pathname: string }) {
         {t("whatsapp.banner.link")}
         <ArrowRight size={16} aria-hidden="true" />
       </Link>
+    </div>
+  );
+}
+
+/** On Messages: says messages are only recorded, until Rapolus WhatsApp really reaches phones. */
+export function SimulatedNote() {
+  const { t } = useI18n();
+  const data = useWhatsApp();
+  if (data?.sendingLive) return null;
+  return (
+    <div className="alert alert-info" data-testid="simulated-note">
+      <Info size={18} aria-hidden="true" className="mt-0.5 flex-none" />
+      <span>{t("messages.simulatedNote")}</span>
     </div>
   );
 }

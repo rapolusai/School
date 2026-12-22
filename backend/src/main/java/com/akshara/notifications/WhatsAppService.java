@@ -47,8 +47,9 @@ public class WhatsAppService {
         return credits <= 0 ? 2 : credits < LOW_BALANCE ? 1 : 0;
     }
 
+    /** {@code sendingLive}: Rapolus WhatsApp really reaches phones (the Meta sender is on), not only recorded. */
     public record SettingsView(WhatsAppMode mode, int credits, int packMessages, long packPricePaise,
-            long waitingInOutbox, PackView openPack) {
+            long waitingInOutbox, PackView openPack, boolean sendingLive) {
     }
 
     /** A pack the school asked to buy and Rapolus has not yet confirmed. */
@@ -80,9 +81,13 @@ public class WhatsAppService {
     private final AuditService audit;
     private final WhatsAppPackOrderRepository packs;
     private final ApplicationEventPublisher events;
+    private final boolean sendingLive;
 
     WhatsAppService(WhatsAppSettingsRepository settings, MessageRepository messages, AuditService audit,
-            WhatsAppPackOrderRepository packs, ApplicationEventPublisher events) {
+            WhatsAppPackOrderRepository packs, ApplicationEventPublisher events,
+            @org.springframework.beans.factory.annotation.Value("${akshara.notifications.whatsapp.sender:simulated}")
+            String sender) {
+        this.sendingLive = "meta".equalsIgnoreCase(sender == null ? "" : sender.trim());
         this.settings = settings;
         this.messages = messages;
         this.audit = audit;
@@ -122,7 +127,7 @@ public class WhatsAppService {
         return new SettingsView(s == null ? WhatsAppMode.RAPOLUS : s.getMode(),
                 s == null ? WhatsAppSettings.FREE_MESSAGES : s.getCredits(), PACK_MESSAGES, PACK_PRICE_PAISE,
                 messages.countOwnWhatsApp(OWN_REASON),
-                packs.findFirstByStatus(WhatsAppPackOrder.REQUESTED).map(PackView::of).orElse(null));
+                packs.findFirstByStatus(WhatsAppPackOrder.REQUESTED).map(PackView::of).orElse(null), sendingLive);
     }
 
     /** The school asks to buy a pack; it shows to the Super Admin until paid or cancelled. One open at a time. */

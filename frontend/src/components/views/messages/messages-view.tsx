@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronLeft, ChevronRight, Info, Search } from "lucide-react";
+import { ChevronLeft, ChevronRight, Search } from "lucide-react";
 import { useRef, useState } from "react";
 import { Dialog } from "@/components/ui/dialog";
 import { Pill, type PillTone } from "@/components/ui/pill";
@@ -18,6 +18,7 @@ import {
 } from "@/lib/types";
 import { useApiData } from "@/lib/use-api-data";
 import { WhatsAppCard } from "./whatsapp-card";
+import { SimulatedNote } from "./whatsapp-credits";
 
 export const MESSAGES_PAGE_SIZE = 25;
 
@@ -94,10 +95,7 @@ export function MessagesView() {
       />
       <WhatsAppCard />
 
-      <div className="alert alert-info">
-        <Info size={18} aria-hidden="true" className="mt-0.5 flex-none" />
-        <span>{t("messages.simulatedNote")}</span>
-      </div>
+      <SimulatedNote />
 
       <section className="card">
         <div className="toolbar">
