@@ -15,6 +15,8 @@ import { localeFor, useI18n } from "@/lib/i18n";
 import type { InstalmentDue, StudentFees } from "@/lib/types";
 import { useApiData } from "@/lib/use-api-data";
 import { ReceiptList } from "./collect-view";
+import { PayTheSchool } from "./direct-pay";
+import { directPayApi } from "@/lib/direct-pay-api";
 import { DuesTable } from "./dues-table";
 import { Amount, openInstalments, payableOf } from "./fee-ui";
 import { PrintButton, ReceiptDocument } from "./receipt-document";
@@ -82,6 +84,9 @@ export function ChildFeesView({ id }: { id: string }) {
   // Only for the school's name in Razorpay's window; the screen works without a provider (tests).
   const auth = useContext(AuthContext);
   const fees = useApiData(`me:child-fees:${id}`, () => feesApi.childFees(id));
+  const payOptions = useApiData(`me:child-pay-options:${id}`, () => directPayApi.payOptions(id));
+  // Online card payment only where the school takes it; otherwise parents pay the school's own UPI or bank account.
+  const online = payOptions.data?.online !== false;
   const [picked, setPicked] = useState<ReadonlySet<string> | null>(null);
   const [paying, setPaying] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -210,7 +215,7 @@ export function ChildFeesView({ id }: { id: string }) {
             <div>
               <h2 id="child-dues">{t("fees.child.dues")}</h2>
               <p className="mt-1 text-sm text-ink-2">
-                {open.length ? t("fees.child.pickHint") : t("fees.child.allPaid")}
+                {open.length ? (online ? t("fees.child.pickHint") : t("fees.direct.dueHint")) : t("fees.child.allPaid")}
               </p>
             </div>
           </div>
@@ -218,12 +223,12 @@ export function ChildFeesView({ id }: { id: string }) {
             caption={t("fees.child.dues")}
             instalments={data.instalments}
             selection={
-              open.length
+              open.length && online
                 ? { selected, onToggle: toggle, canSelect: (i) => i.balancePaise > 0 || i.lateFeePaise > 0 }
                 : undefined
             }
           />
-          {open.length ? (
+          {open.length && online ? (
             <div className="pay-bar">
               <FormAlert message={error} />
               <div className="flex flex-wrap items-center justify-between gap-3">
@@ -245,6 +250,15 @@ export function ChildFeesView({ id }: { id: string }) {
           ) : null}
         </section>
       )}
+
+      {payOptions.data && data.totals.balancePaise > 0 ? (
+        <PayTheSchool
+          studentId={id}
+          studentName={s.fullName}
+          balancePaise={data.totals.balancePaise}
+          options={payOptions.data}
+        />
+      ) : null}
 
       <section className="card" aria-labelledby="child-receipts">
         <div className="card-head">

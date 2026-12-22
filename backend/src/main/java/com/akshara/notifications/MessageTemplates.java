@@ -114,6 +114,7 @@ public final class MessageTemplates {
 
     /** To a school's admins: the school's suspension was lifted. */
     public static final String BILLING_REACTIVATED = "billing.reactivated";
+    public static final String BILLING_READ_ONLY = "billing.read_only";
 
     /** To a school's admins: the subscription (or trial) was cancelled and ends on a date. */
     public static final String BILLING_CANCEL_SCHEDULED = "billing.cancel_scheduled";
@@ -317,6 +318,14 @@ public final class MessageTemplates {
                     HINDI, "{school} को Rapolus पर निलंबित कर दिया गया है, इसलिए कोई साइन इन नहीं कर सकता। कारण: {reason} "
                             + "दोबारा शुरू कराने के लिए Rapolus से संपर्क करें।",
                     TELUGU, "{school} Rapolus లో నిలిపివేయబడింది, కాబట్టి ఎవరూ సైన్ ఇన్ చేయలేరు. కారణం: {reason} తిరిగి ప్రారంభించడానికి Rapolus ను సంప్రదించండి.")),
+            Map.entry(BILLING_READ_ONLY, Map.of(
+                    ENGLISH, "{school} is now read-only on Rapolus: everyone can still sign in and see all records, "
+                            + "but nothing can be changed until the subscription is paid. {reason} Pay from Billing "
+                            + "in the app to continue.",
+                    HINDI, "{school} अब Rapolus पर केवल-देखने (read-only) में है: सभी साइन इन करके सारे रिकॉर्ड देख सकते हैं, "
+                            + "पर सदस्यता का भुगतान होने तक कुछ बदला नहीं जा सकता। {reason} जारी रखने के लिए ऐप में Billing से भुगतान करें।",
+                    TELUGU, "{school} ఇప్పుడు Rapolus లో చదవడానికి మాత్రమే (read-only): అందరూ సైన్ ఇన్ చేసి అన్ని రికార్డులు చూడవచ్చు, "
+                            + "కానీ చందా చెల్లించే వరకు ఏదీ మార్చలేరు. {reason} కొనసాగించడానికి యాప్‌లో Billing నుండి చెల్లించండి.")),
             Map.entry(BILLING_REACTIVATED, Map.of(
                     ENGLISH, "{school} is active on Rapolus again. Everyone can sign in as before.",
                     HINDI, "{school} Rapolus पर फिर से सक्रिय है। सभी पहले की तरह साइन इन कर सकते हैं।",

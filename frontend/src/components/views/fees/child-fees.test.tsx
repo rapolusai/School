@@ -37,6 +37,28 @@ vi.mock("@/lib/fees-api", async (importOriginal) => {
   };
 });
 
+const { payOptions, childClaims, claim } = vi.hoisted(() => ({
+  payOptions: vi.fn(),
+  childClaims: vi.fn(),
+  claim: vi.fn(),
+}));
+
+vi.mock("@/lib/direct-pay-api", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/lib/direct-pay-api")>();
+  return { ...actual, directPayApi: { ...actual.directPayApi, payOptions, childClaims, claim } };
+});
+
+const NO_DIRECT = {
+  online: true,
+  upiId: null,
+  upiName: null,
+  bankAccountName: null,
+  bankName: null,
+  bankAccountNumber: null,
+  bankIfsc: null,
+  note: null,
+};
+
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ replace, push }),
   usePathname: () => "/app/children/st1/fees",
@@ -60,6 +82,8 @@ const CHECKOUT = {
 beforeEach(() => {
   childFees.mockResolvedValue(ARJUN_FEES);
   sandboxCheckout.mockResolvedValue(CHECKOUT);
+  payOptions.mockResolvedValue(NO_DIRECT);
+  childClaims.mockResolvedValue([]);
 });
 
 describe("a parent's view of fees", () => {
@@ -218,5 +242,49 @@ describe("SandboxCheckoutView", () => {
     renderAs(["dashboard.view", "students.read"], <SandboxCheckoutView gatewayOrderId="order_SBX1" />, ["TEACHER"]);
     expect(screen.getByTestId("access-denied")).toBeInTheDocument();
     expect(sandboxCheckout).not.toHaveBeenCalled();
+  });
+});
+
+describe("paying the school's own account", () => {
+  beforeEach(() => {
+    payOptions.mockResolvedValue({
+      ...NO_DIRECT,
+      online: false,
+      upiId: "sssv@okhdfcbank",
+      upiName: "Sri Sai Vidya",
+      bankAccountName: "Sri Sai Vidya School",
+      bankName: "HDFC Bank, Kukatpally",
+      bankAccountNumber: "50100123456789",
+      bankIfsc: "HDFC0001234",
+    });
+  });
+
+  it("shows the school's UPI and bank details instead of online payment, and sends the reference", async () => {
+    const user = userEvent.setup();
+    claim.mockResolvedValue({});
+    renderAs(PARENT, <ChildFeesView id="st1" />, ["PARENT"]);
+    const box = await screen.findByTestId("pay-the-school");
+    expect(screen.queryByRole("button", { name: /online/ })).not.toBeInTheDocument();
+    expect(within(box).getByText("sssv@okhdfcbank")).toBeInTheDocument();
+    expect(within(box).getByText("HDFC0001234")).toBeInTheDocument();
+    const upi = within(box).getByTestId("upi-link").getAttribute("href") ?? "";
+    expect(upi).toMatch(/^upi:\/\/pay\?pa=sssv%40okhdfcbank/);
+    expect(upi).toContain("cu=INR");
+
+    await user.type(within(box).getByLabelText(/UPI reference \(UTR\)/), "412345678901");
+    await user.click(within(box).getByRole("button", { name: "Tell the school" }));
+    await waitFor(() =>
+      expect(claim).toHaveBeenCalledWith("st1", expect.objectContaining({ mode: "UPI", reference: "412345678901" })),
+    );
+  });
+
+  it("asks for the reference before sending", async () => {
+    const user = userEvent.setup();
+    claim.mockClear();
+    renderAs(PARENT, <ChildFeesView id="st1" />, ["PARENT"]);
+    const box = await screen.findByTestId("pay-the-school");
+    await user.click(within(box).getByRole("button", { name: "Tell the school" }));
+    expect(await within(box).findByText(/Enter the UPI reference/)).toBeInTheDocument();
+    expect(claim).not.toHaveBeenCalled();
   });
 });

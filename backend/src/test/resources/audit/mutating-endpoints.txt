@@ -532,3 +532,12 @@ PUT /api/transport/routes/{id}/stops | audited
 PUT /api/transport/settings | audited
 PUT /api/transport/trips/{id}/students/{studentId} | audited
 PUT /api/transport/vehicles/{id} | audited
+DELETE /api/school/profile/logo | audited
+POST /api/school/profile/logo | audited
+PUT /api/fees/payment-settings | audited
+POST /api/me/children/{studentId}/fees/claims | audited
+POST /api/fees/claims/{id}/confirm | audited
+POST /api/fees/claims/{id}/reject | audited
+PUT /api/whatsapp | audited
+POST /api/whatsapp/outbox/{id}/sent | audited
+POST /api/platform/schools/{id}/whatsapp/credits | audited

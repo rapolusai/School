@@ -9,7 +9,7 @@ import { localeFor, translateOr, useI18n, type Translate } from "@/lib/i18n";
 import type { TenantStatus } from "@/lib/types";
 import { useApiData } from "@/lib/use-api-data";
 
-const STATUSES: TenantStatus[] = ["TRIAL", "ACTIVE", "PAST_DUE", "SUSPENDED"];
+const STATUSES: TenantStatus[] = ["TRIAL", "ACTIVE", "PAST_DUE", "READ_ONLY", "SUSPENDED"];
 
 /** 93784 seconds → "1 d 2 h 3 min"; under a minute → "less than a minute". */
 export function uptimeLabel(t: Translate, seconds: number): string {

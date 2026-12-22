@@ -95,7 +95,10 @@ akshara:
       enabled: ${NOTIFICATIONS_DISPATCH_ENABLED:true}
       interval: ${NOTIFICATIONS_DISPATCH_INTERVAL:PT15S}
   payments:
-    # Online fee payments: "sandbox" (no network calls, no real money) or "razorpay". The sandbox secret signs
+    # Online fee payments: "sandbox" (no network calls, no real money), "razorpay", or "off". With "off" there is no
+    # online card payment of fees at all: parents pay the school's own UPI ID or bank account (fee settings) and the
+    # accountant confirms each payment, so school fees never pass through a Rapolus account. Production should use "off".
+    # The sandbox secret signs
     # sandbox payments and webhooks (a random one is made at startup when empty). Razorpay's keys come from Secrets
     # Manager as environment variables; the API refuses to start with gateway "razorpay" and any of them missing.
     gateway: ${PAYMENTS_GATEWAY:sandbox}

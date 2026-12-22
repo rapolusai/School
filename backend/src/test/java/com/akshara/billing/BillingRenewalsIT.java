@@ -93,7 +93,7 @@ class BillingRenewalsIT extends IntegrationTest {
     }
 
     @Test
-    void anUnpaidInvoiceMakesTheSchoolPastDueThenSuspendedAfterTheGracePeriod() throws Exception {
+    void anUnpaidInvoiceMakesTheSchoolPastDueThenReadOnlyAfterTheGracePeriod() throws Exception {
         String invoiceId = billing.start(root, school.tenantId(), "GROWTH", "YEARLY", 50, null);
         // Due in 15 days: nothing happens until then.
         assertThat(run(15).changed()).isFalse();
@@ -101,40 +101,40 @@ class BillingRenewalsIT extends IntegrationTest {
         BillingRenewals.Outcome late = run(16);
         assertThat(late.statusAfter()).isEqualTo(TenantStatus.PAST_DUE);
         assertThat(run(16).changed()).isFalse();
-        // 15 grace days after the due date: still past due on the last day, suspended the day after.
+        // 15 grace days after the due date: still past due on the last day, read-only the day after (not locked out).
         assertThat(run(30).statusAfter()).isEqualTo(TenantStatus.PAST_DUE);
-        BillingRenewals.Outcome suspended = run(31);
-        assertThat(suspended.statusAfter()).isEqualTo(TenantStatus.SUSPENDED);
+        BillingRenewals.Outcome lapsed = run(31);
+        assertThat(lapsed.statusAfter()).isEqualTo(TenantStatus.READ_ONLY);
         assertThat(run(31).changed()).isFalse();
-        assertThat(events.stream(SchoolSuspended.class)).hasSize(1);
-        api.get(base, root.accessToken())
-                .andExpect(jsonPath("$.school.status").value("SUSPENDED"))
-                .andExpect(jsonPath("$.suspension.reason").value(org.hamcrest.Matchers.containsString("automatically")));
+        assertThat(events.stream(SchoolSuspended.class)).isEmpty();
+        api.get(base, root.accessToken()).andExpect(jsonPath("$.school.status").value("READ_ONLY"));
 
-        // The Super Admin reactivates (on day 31): back to past due, and a whole new grace period.
-        api.post(base + "/reactivate", root.accessToken(), "{}")
-                .andExpect(status().isOk()).andExpect(jsonPath("$.school.status").value("PAST_DUE"));
-        execute("update billing.subscription set grace_restarted_on = ? where tenant_id = ?", today.plusDays(31));
-        assertThat(run(32).statusAfter()).isEqualTo(TenantStatus.PAST_DUE);
-        assertThat(run(46).statusAfter()).isEqualTo(TenantStatus.PAST_DUE);
-        assertThat(run(47).statusAfter()).isEqualTo(TenantStatus.SUSPENDED);
-        api.post(base + "/reactivate", root.accessToken(), "{}").andExpect(status().isOk());
+        // Everyone still signs in and reads; changes are refused, except paying.
+        Session admin = api.login(school);
+        api.get("/api/school/profile", admin.accessToken()).andExpect(status().isOk());
+        api.put("/api/school/profile", admin.accessToken(), """
+                {"address":"12 MG Road","phone":null,"contactEmail":null,"udiseCode":null}""")
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.type").value(ReadOnlyGate.TYPE));
+        api.get("/api/billing/notice", admin.accessToken()).andExpect(jsonPath("$.kind").value("PAYMENT_OVERDUE"));
 
-        // Paying the invoice makes the school active again at once.
+        // Paying the invoice makes the school active again at once, and changes work again.
         billing.pay(root, school.tenantId(), invoiceId);
         api.get(base, root.accessToken()).andExpect(jsonPath("$.school.status").value("ACTIVE"));
         assertThat(run(60).statusAfter()).isEqualTo(TenantStatus.ACTIVE);
+        api.put("/api/school/profile", admin.accessToken(), """
+                {"address":"12 MG Road","phone":null,"contactEmail":null,"udiseCode":null}""")
+                .andExpect(status().isOk());
 
-        Session admin = api.login(school);
         api.get("/api/audit-events?limit=50", admin.accessToken())
                 .andExpect(jsonPath("$[?(@.action == 'school.status_changed')].details.reason")
                         .value(hasItem("invoice_overdue")))
                 .andExpect(jsonPath("$[?(@.action == 'school.status_changed')].details.reason").value(hasItem("settled")))
-                .andExpect(jsonPath("$[?(@.action == 'school.suspended')].details.automatic").value(hasItem(true)));
+                .andExpect(jsonPath("$[?(@.action == 'school.read_only')].details.automatic").value(hasItem(true)));
     }
 
     @Test
-    void aLapsedTrialBecomesPastDueThenSuspendedUnlessTheSchoolStartsPaying() throws Exception {
+    void aLapsedTrialBecomesPastDueThenReadOnlyUnlessTheSchoolStartsPaying() throws Exception {
         // Signed up today: a 14-day trial.
         assertThat(run(13).changed()).isFalse();
         assertThat(run(15).statusAfter()).isEqualTo(TenantStatus.PAST_DUE);
@@ -142,8 +142,12 @@ class BillingRenewalsIT extends IntegrationTest {
         api.get("/api/billing/notice", admin.accessToken()).andExpect(jsonPath("$.kind").value("PAYMENT_OVERDUE"));
         // Seven grace days after the trial's last day.
         assertThat(run(21).statusAfter()).isEqualTo(TenantStatus.PAST_DUE);
-        assertThat(run(22).statusAfter()).isEqualTo(TenantStatus.SUSPENDED);
-        assertThat(events.stream(SchoolSuspended.class)).hasSize(1);
+        assertThat(run(22).statusAfter()).isEqualTo(TenantStatus.READ_ONLY);
+        assertThat(events.stream(SchoolSuspended.class)).isEmpty();
+        // Still signs in; starting a paid plan makes it active.
+        api.login(school);
+        billing.start(root, school.tenantId(), "STARTER", "YEARLY", 20, null);
+        api.get(base, root.accessToken()).andExpect(jsonPath("$.school.status").value("ACTIVE"));
     }
 
     @Test

@@ -24,6 +24,7 @@ import { useApiData } from "@/lib/use-api-data";
 import { useForm, type Problems } from "@/lib/use-form";
 import { cycleLabel, DetailsDialog, DetailsList, periodLabel, planLabel } from "./billing-ui";
 import { InvoiceTable, NoticeAlert } from "./school-billing-view";
+import { PlatformWhatsAppCard } from "@/components/views/messages/whatsapp-card";
 
 const MAX_STUDENTS = 100_000;
 
@@ -626,7 +627,7 @@ export function SchoolAccountView({ id }: { id: string }) {
               {t("billing.status.markActive")}
             </button>
           ) : null}
-          {suspended ? (
+          {suspended || school.status === "READ_ONLY" ? (
             <button type="button" className="btn btn-primary btn-sm" onClick={() => setPending("reactivate")}>
               <Play size={16} aria-hidden="true" />
               {t("billing.reactivate.button")}
@@ -639,6 +640,8 @@ export function SchoolAccountView({ id }: { id: string }) {
           )}
         </div>
       </section>
+
+      <PlatformWhatsAppCard tenantId={school.id} />
 
       {pending === "details" ? (
         <DetailsDialog

@@ -143,7 +143,7 @@ class SubscriptionCancellationIT extends IntegrationTest {
     }
 
     @Test
-    void aSchoolOnTrialCancelsAndIsSuspendedWhenTheTrialEndsWithoutBeingPastDue() throws Exception {
+    void aSchoolOnTrialCancelsAndIsReadOnlyWhenTheTrialEndsWithoutBeingPastDue() throws Exception {
         api.post("/api/billing/cancel", admin.accessToken(), """
                 {"reason":"Chose another product"}""")
                 .andExpect(status().isOk())
@@ -162,10 +162,11 @@ class SubscriptionCancellationIT extends IntegrationTest {
         assertThat(emails("billing.trial_ending")).isZero();
         BillingRenewals.Outcome ended = run(15);
         assertThat(ended.statusBefore()).isEqualTo(TenantStatus.TRIAL);
-        assertThat(ended.statusAfter()).isEqualTo(TenantStatus.SUSPENDED);
+        assertThat(ended.statusAfter()).isEqualTo(TenantStatus.READ_ONLY);
         api.get(account, root.accessToken())
-                .andExpect(jsonPath("$.school.status").value("SUSPENDED"))
-                .andExpect(jsonPath("$.suspension.reason").value(org.hamcrest.Matchers.startsWith(
+                .andExpect(jsonPath("$.school.status").value("READ_ONLY"));
+        api.get("/api/audit-events?action=school.read_only", api.login(school).accessToken())
+                .andExpect(jsonPath("$[0].details.reason").value(org.hamcrest.Matchers.startsWith(
                         "The school cancelled its free trial")));
         api.post(account + "/reactivate", root.accessToken(), "{}").andExpect(status().isOk());
         Session back = api.login(school);

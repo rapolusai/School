@@ -17,6 +17,7 @@ import {
   type MessageStatus,
 } from "@/lib/types";
 import { useApiData } from "@/lib/use-api-data";
+import { WhatsAppCard } from "./whatsapp-card";
 
 export const MESSAGES_PAGE_SIZE = 25;
 
@@ -91,6 +92,7 @@ export function MessagesView() {
         eyebrow={data ? plural(t, "messages.eyebrow", data.total) : t("common.loading")}
         title={t("messages.title")}
       />
+      <WhatsAppCard />
 
       <div className="alert alert-info">
         <Info size={18} aria-hidden="true" className="mt-0.5 flex-none" />

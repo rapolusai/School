@@ -43,12 +43,14 @@ public class MessageDispatcher {
     private final TransactionTemplate tx;
     private final JsonMapper json;
     private final WhatsAppConsent whatsApp;
+    private final WhatsAppService whatsAppSchool;
 
     public MessageDispatcher(MessageRepository messages, NotificationSettingsRepository settings,
             List<MessageSender> senders, NotificationProperties properties, PlatformTransactionManager transactions,
-            JsonMapper json, WhatsAppConsent whatsApp) {
+            JsonMapper json, WhatsAppConsent whatsApp, WhatsAppService whatsAppSchool) {
         this.messages = messages;
         this.whatsApp = whatsApp;
+        this.whatsAppSchool = whatsAppSchool;
         this.settings = settings;
         this.senders = List.copyOf(senders);
         this.config = properties.dispatch();
@@ -104,9 +106,23 @@ public class MessageDispatcher {
             message.holdUntil(holdUntil);
             return false;
         }
+        WhatsAppMode mode = message.getChannel() == Channel.WHATSAPP ? whatsAppSchool.mode() : null;
+        if (mode == WhatsAppMode.OFF) {
+            message.skip(WhatsAppService.OFF_REASON);
+            return true;
+        }
         if (message.getChannel() == Channel.WHATSAPP && whatsApp.optedOut(message.getRecipient())) {
             message.skip(WHATSAPP_WITHDRAWN);
             continueAs(message, Channel.SMS, now);
+            return true;
+        }
+        if (mode == WhatsAppMode.OWN) {
+            // Waits in the outbox for staff to send from the school's own WhatsApp.
+            message.skip(WhatsAppService.OWN_REASON);
+            return true;
+        }
+        if (mode == WhatsAppMode.RAPOLUS && message.getAttempts() == 0 && !whatsAppSchool.takeCredit()) {
+            message.skip(WhatsAppService.NO_CREDITS_REASON);
             return true;
         }
         MessageSender sender = senders.stream().filter(s -> s.supports(message.getChannel())).findFirst()

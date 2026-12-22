@@ -6,7 +6,7 @@ export type Board = (typeof BOARDS)[number];
 export const PLANS = ["STARTER", "GROWTH", "ENTERPRISE"] as const;
 export type Plan = (typeof PLANS)[number];
 
-export type TenantStatus = "TRIAL" | "ACTIVE" | "PAST_DUE" | "SUSPENDED";
+export type TenantStatus = "TRIAL" | "ACTIVE" | "PAST_DUE" | "READ_ONLY" | "SUSPENDED";
 
 export type Tenant = {
   id: string;

@@ -77,6 +77,12 @@ class BillingNotices {
         send(MessageTemplates.BILLING_REACTIVATED, "reactivated:" + System.currentTimeMillis(), Map.of());
     }
 
+    /** The subscription lapsed and the school became read-only. */
+    void readOnly(String reason) {
+        send(MessageTemplates.BILLING_READ_ONLY, "read-only:" + System.currentTimeMillis(),
+                Map.of("reason", reason.endsWith(".") ? reason : reason + "."));
+    }
+
     /** The school became past due on {@code day} (the renewal job, or the Super Admin). */
     void pastDue(LocalDate day) {
         send(MessageTemplates.BILLING_PAST_DUE, "past-due:" + day + ":" + System.currentTimeMillis(), Map.of());

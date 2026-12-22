@@ -154,6 +154,7 @@ export function errorMessage(error: ApiError, t: Translate): string {
   if (error.status === NETWORK_ERROR_STATUS) return t("common.error.network");
   const plan = planLimitMessage(error, t);
   if (plan) return plan;
+  if (error.status === 403 && error.type === "urn:akshara:problem:school-read-only") return t("readOnly.error");
   if (error.status === 403) return t("common.error.forbidden");
   if (error.status === 429) return t("login.error.tooMany");
   // "Some fields need attention." where the page shows no field: say what the field's problem is.
