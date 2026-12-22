@@ -148,8 +148,40 @@ type Settings = {
   quietHoursEnabled: boolean;                    // default true
   quietHoursStart: string;                       // "HH:mm", default "21:00" (India time)
   quietHoursEnd: string;                         // "HH:mm", default "07:00"; must differ from the start
+  whatsAppMode?: "OFF" | "OWN_PHONE" | "AUTOMATIC"; // optional on PUT (left out: unchanged); see below
+  whatsAppModeChosen: boolean;                   // GET only: false while the platform default applies
 };
 ```
+
+### WhatsApp sending mode (added 2026-12-22, V38)
+
+Every phone message (WhatsApp or SMS, from any module) follows the school's `whatsAppMode`. Email is not affected.
+Until a school chooses, `akshara.notifications.whatsapp-default-mode` applies (`OWN_PHONE`; the test profile uses
+`AUTOMATIC`). The Super Admin school list (`GET /api/platform/tenants`) shows each school's mode as `whatsAppMode`.
+
+- `AUTOMATIC`: as before, the dispatcher hands messages to the provider (simulated until one is connected).
+- `OWN_PHONE`: the dispatcher sends nothing; each message becomes `READY` (any time of day: quiet hours do not apply)
+  and waits on the "Send from your phone" page. No SMS fallback. A parent without WhatsApp consent is skipped.
+- `OFF`: phone messages become `SKIPPED` ("Not sent: WhatsApp is off for this school"), except a gate-pass OTP, which
+  still goes to `READY` so a parent can collect their child.
+- Changing the mode moves the `READY` messages: to `AUTOMATIC` they are queued again and sent; to `OFF` they are
+  skipped (OTPs stay). Correcting attendance skips a `READY` absence alert as it would a queued one.
+
+### Send from your phone — `/api/messages/phone-outbox` (`messages.send`)
+
+`messages.send` is in School Admin, Principal, Accountant and Front office (V38 adds it to existing schools).
+
+| Method | Path | Success |
+| --- | --- | --- |
+| GET | `?templateKey=&page=0&size=25` | `200 { items: OutboxRow[], page, size, total, byTemplate: {key: count}, mode }`, oldest first |
+| GET | `/summary` | `200 { mode, waiting }` (the menu badge) |
+| POST | `/{id}/sent` | `200 { id, status: "SENT", sentAt, sentByName }`; `409` when already sent or skipped |
+| POST | `/{id}/skip` | `200 { id, status: "SKIPPED" }`; `409` when already sent or skipped |
+| POST | `/skip-all` `{ templateKey?, before? }` | `200 { skipped }`; audited as `messages.phone_outbox_skipped` |
+
+`OutboxRow` carries the full `phone`, the rendered `body` and `waLink`
+(`https://wa.me/<number>?text=<url-encoded body>`, Indian 10-digit numbers get `91`). The message log shows
+`sentByName` for messages sent from a phone.
 
 ## Message log — `/api/messages` (`messages.read`)
 

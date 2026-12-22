@@ -8,6 +8,7 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,9 +21,12 @@ import com.akshara.shared.ApiException;
 public class TenantDirectory {
 
     private final TenantRepository tenants;
+    private final String defaultWhatsAppMode;
 
-    public TenantDirectory(TenantRepository tenants) {
+    public TenantDirectory(TenantRepository tenants,
+            @Value("${akshara.notifications.whatsapp-default-mode:OWN_PHONE}") String defaultWhatsAppMode) {
         this.tenants = tenants;
+        this.defaultWhatsAppMode = defaultWhatsAppMode;
     }
 
     public Optional<TenantView> findByCode(String code) {
@@ -38,13 +42,16 @@ public class TenantDirectory {
 
     public List<TenantSummary> summaries() {
         Map<UUID, Long> counts = userCounts();
+        Map<UUID, String> modes = whatsAppModes();
         return tenants.findAllByOrderByCreatedAtDesc().stream()
-                .map(t -> TenantSummary.of(t, counts.getOrDefault(t.getId(), 0L)))
+                .map(t -> TenantSummary.of(t, counts.getOrDefault(t.getId(), 0L),
+                        modes.getOrDefault(t.getId(), defaultWhatsAppMode)))
                 .toList();
     }
 
     public Optional<TenantSummary> summary(UUID id) {
-        return tenants.findById(id).map(t -> TenantSummary.of(t, userCounts().getOrDefault(id, 0L)));
+        return tenants.findById(id).map(t -> TenantSummary.of(t, userCounts().getOrDefault(id, 0L),
+                whatsAppModes().getOrDefault(id, defaultWhatsAppMode)));
     }
 
     /** Adds a school. Fails with 409 when the code is taken. */
@@ -103,6 +110,11 @@ public class TenantDirectory {
     private Map<UUID, Long> userCounts() {
         return tenants.userCounts().stream()
                 .collect(Collectors.toMap(row -> (UUID) row[0], row -> ((Number) row[1]).longValue()));
+    }
+
+    private Map<UUID, String> whatsAppModes() {
+        return tenants.whatsAppModes().stream()
+                .collect(Collectors.toMap(row -> (UUID) row[0], row -> (String) row[1]));
     }
 
     private static ApiException codeTaken() {

@@ -78,6 +78,9 @@ export function SchoolsView() {
                       {t("schools.col.users")}
                     </th>
                     <th scope="col" className="hidden lg:table-cell">
+                      {t("schools.col.whatsapp")}
+                    </th>
+                    <th scope="col" className="hidden lg:table-cell">
                       {t("schools.col.created")}
                     </th>
                     <th scope="col" className="hidden xl:table-cell">
@@ -121,6 +124,11 @@ export function SchoolsView() {
                       <td className="r num hidden md:table-cell">
                         {tenant.userCount.toLocaleString("en-IN")}
                       </td>
+                      <td className="hidden whitespace-nowrap lg:table-cell">
+                        {tenant.whatsAppMode
+                          ? translateOr(t, `whatsapp.mode.${tenant.whatsAppMode}`, tenant.whatsAppMode)
+                          : "—"}
+                      </td>
                       <td className="hidden whitespace-nowrap text-ink-2 lg:table-cell">
                         {formatDate(tenant.createdAt, locale)}
                       </td>
@@ -131,7 +139,7 @@ export function SchoolsView() {
                   ))}
                   {rows.length === 0 ? (
                     <tr>
-                      <td colSpan={7} className="empty">
+                      <td colSpan={8} className="empty">
                         {query.trim() ? t("schools.noMatch", { query: query.trim() }) : t("schools.empty")}
                       </td>
                     </tr>

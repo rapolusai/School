@@ -17,4 +17,8 @@ public interface TenantRepository extends JpaRepository<Tenant, UUID> {
 
     @Query(value = "select tenant_id, user_count from platform.tenant_user_counts()", nativeQuery = true)
     List<Object[]> userCounts();
+
+    /** Each school's chosen WhatsApp sending mode; schools that never chose are left out (V38). */
+    @Query(value = "select tenant_id, whatsapp_mode from notifications.tenant_whatsapp_modes()", nativeQuery = true)
+    List<Object[]> whatsAppModes();
 }

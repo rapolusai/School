@@ -314,6 +314,9 @@ POST /api/me/privacy/requests | audited
 POST /api/me/privacy/requests/{id}/replies | audited
 POST /api/me/ptm/bookings | audited
 POST /api/me/tests/{testId}/attempts | audited
+POST /api/messages/phone-outbox/skip-all | audited
+POST /api/messages/phone-outbox/{id}/sent | exempt: kept on the message itself (who sent it from their phone and when), shown in the message log
+POST /api/messages/phone-outbox/{id}/skip | exempt: kept on the message itself (skipped, and by whom), shown in the message log
 POST /api/notices | audited
 POST /api/notices/board/read-all | exempt: a read receipt, kept on the notices themselves
 POST /api/notices/board/{id}/read | exempt: a read receipt, kept on the notice itself

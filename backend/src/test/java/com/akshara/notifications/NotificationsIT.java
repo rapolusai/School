@@ -388,7 +388,7 @@ class NotificationsIT extends IntegrationTest {
         NotificationProperties properties = new NotificationProperties(new NotificationProperties.Dispatch(true,
                 Duration.ofSeconds(15), 50, 20, maxAttempts, Duration.ofMinutes(1), Duration.ofHours(1)));
         return new MessageDispatcher(messages, settingsRepository, List.of(sender), properties, transactions, json,
-                whatsApp);
+                whatsApp, new WhatsAppSending(WhatsAppMode.AUTOMATIC));
     }
 
     private ResultActions mark(LocalDate date, String ashaMark,

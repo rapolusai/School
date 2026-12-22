@@ -133,6 +133,12 @@ public final class MessageTemplates {
      */
     private static final Set<String> SECRET = Set.of(PASSWORD_RESET);
 
+    /**
+     * Phone messages a parent cannot do without (a gate-pass OTP): when the school's WhatsApp sending is off they still
+     * wait on the "Send from your phone" page instead of being skipped.
+     */
+    private static final Set<String> PHONE_CODES = Set.of(GATE_PASS_OTP);
+
     /** Templates the person is waiting for right now, sent even during the school's quiet hours. */
     private static final Set<String> IMMEDIATE = Set.of(PASSWORD_RESET);
 
@@ -370,6 +376,11 @@ public final class MessageTemplates {
     /** True for a template whose text only its recipient may see (see {@link #SECRET}). */
     public static boolean isSecret(String templateKey) {
         return SECRET.contains(templateKey);
+    }
+
+    /** True for a phone message that is never skipped when WhatsApp is off (see {@link #PHONE_CODES}). */
+    public static boolean isPhoneCode(String templateKey) {
+        return PHONE_CODES.contains(templateKey);
     }
 
     /** True for a template that is sent even during quiet hours (see {@link #IMMEDIATE}). */

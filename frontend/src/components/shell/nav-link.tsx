@@ -3,6 +3,7 @@
 import { Lock } from "lucide-react";
 import Link from "next/link";
 import type { NavItem } from "@/lib/permissions";
+import { PhoneOutboxBadge } from "./phone-outbox-badge";
 
 export function isActivePath(pathname: string, href: string): boolean {
   return pathname === href || pathname.startsWith(`${href}/`);
@@ -45,6 +46,7 @@ export function SideNavLink({
           </span>
         ) : null}
       </span>
+      {item.badge === "phoneOutbox" && !item.locked ? <PhoneOutboxBadge /> : null}
     </Link>
   );
 }

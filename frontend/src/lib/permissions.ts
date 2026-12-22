@@ -29,6 +29,7 @@ import {
   Megaphone,
   LockKeyhole,
   MessageSquareText,
+  Send,
   MessagesSquare,
   Navigation,
   Newspaper,
@@ -71,6 +72,7 @@ export const PERMISSIONS = {
   attendanceMark: "attendance.mark",
   attendanceManage: "attendance.manage",
   messagesRead: "messages.read",
+  messagesSend: "messages.send",
   feesRead: "fees.read",
   feesCollect: "fees.collect",
   feesManage: "fees.manage",
@@ -150,6 +152,8 @@ export type NavItem = {
   module?: PlanModule;
   /** Set by the shell on an item the plan locks: it leads to Billing with an "Upgrade" hint. */
   locked?: boolean;
+  /** A live count shown beside the label (the messages waiting on "Send from your phone"). */
+  badge?: "phoneOutbox";
 };
 
 /** Each module's report permission: holding any of them opens the reports hub (docs/api/phase-1-reports.md). */
@@ -475,6 +479,17 @@ export const NAV_ITEMS: readonly NavItem[] = [
     icon: MessageSquareText,
     permission: PERMISSIONS.messagesRead,
     group: "administration",
+  },
+  {
+    // WhatsApp messages waiting for staff to send from their own phone (Own phone mode).
+    key: "phoneOutbox",
+    href: "/app/send",
+    labelKey: "nav.phoneOutbox",
+    shortLabelKey: "nav.phoneOutbox.short",
+    icon: Send,
+    permission: PERMISSIONS.messagesSend,
+    group: "communication",
+    badge: "phoneOutbox",
   },
   {
     key: "board",

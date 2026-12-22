@@ -49,6 +49,11 @@ class NotificationSettings extends AssignedIdEntity {
     @Column(nullable = false)
     private LocalTime quietHoursEnd;
 
+    /** Null until the school chooses: then the platform default applies (see {@link WhatsAppSending}). */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "whatsapp_mode")
+    private WhatsAppMode whatsAppMode;
+
     @Column(nullable = false)
     private Instant createdAt;
 
@@ -80,11 +85,14 @@ class NotificationSettings extends AssignedIdEntity {
         this.quietHoursEnabled = v.quietHoursEnabled();
         this.quietHoursStart = v.quietHoursStart();
         this.quietHoursEnd = v.quietHoursEnd();
+        if (v.whatsAppMode() != null) {
+            this.whatsAppMode = v.whatsAppMode();
+        }
     }
 
     MessageSettings values() {
         return new MessageSettings(absenceAlertsEnabled, absenceAlertChannel, alertLanguage, quietHoursEnabled,
-                quietHoursStart, quietHoursEnd);
+                quietHoursStart, quietHoursEnd, whatsAppMode);
     }
 
     @Override

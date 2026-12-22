@@ -16,6 +16,8 @@ akshara:
     per-ip: 1000000
     in-all: 1000000
   notifications:
+    # The existing tests expect messages to be handed to a sender; the Own phone and Off tests choose their mode.
+    whatsapp-default-mode: AUTOMATIC
     dispatch:
       # Tests run the dispatcher themselves, for their own school only.
       enabled: false

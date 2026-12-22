@@ -28,13 +28,13 @@ public class MessageLogService {
 
     public record MessageRow(UUID id, Instant createdAt, Channel channel, String recipient, String recipientName,
             String templateKey, MessageStatus status, int attempts, Instant sentAt, Instant nextAttemptAt,
-            String lastError, String relatedType, UUID relatedId, String relatedLabel) {
+            String lastError, String relatedType, UUID relatedId, String relatedLabel, String sentByName) {
 
         static MessageRow of(Message m) {
             return new MessageRow(m.getId(), m.getCreatedAt(), m.getChannel(), RecipientMask.mask(m.getRecipient()),
                     m.getRecipientName(), m.getTemplateKey(), m.getStatus(), m.getAttempts(), m.getSentAt(),
                     m.getStatus() == MessageStatus.QUEUED ? m.getNextAttemptAt() : null, m.getLastError(),
-                    m.getRelatedType(), m.getRelatedId(), m.getRelatedLabel());
+                    m.getRelatedType(), m.getRelatedId(), m.getRelatedLabel(), m.getSentByName());
         }
     }
 
@@ -44,7 +44,7 @@ public class MessageLogService {
     public record MessageDetail(UUID id, Instant createdAt, Channel channel, String recipient, String recipientName,
             String templateKey, String language, String body, MessageStatus status, int attempts, Instant sentAt,
             Instant nextAttemptAt, String lastError, Channel fallbackChannel, String relatedType, UUID relatedId,
-            String relatedLabel) {
+            String relatedLabel, String sentByName) {
     }
 
     /** Filters for the log. Null means "any"; dates are school days in India, both ends included. */
@@ -126,7 +126,7 @@ public class MessageLogService {
                 m.getRecipientName(), m.getTemplateKey(), m.getLanguage(), hide ? Message.HIDDEN : m.getBody(),
                 m.getStatus(), m.getAttempts(),
                 m.getSentAt(), m.getStatus() == MessageStatus.QUEUED ? m.getNextAttemptAt() : null, m.getLastError(),
-                m.getFallbackChannel(), m.getRelatedType(), m.getRelatedId(), m.getRelatedLabel());
+                m.getFallbackChannel(), m.getRelatedType(), m.getRelatedId(), m.getRelatedLabel(), m.getSentByName());
     }
 
     /**

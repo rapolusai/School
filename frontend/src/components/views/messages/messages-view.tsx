@@ -22,6 +22,7 @@ export const MESSAGES_PAGE_SIZE = 25;
 
 const STATUS_TONES: Record<MessageStatus, PillTone> = {
   QUEUED: "warn",
+  READY: "accent",
   SENT: "good",
   SIMULATED: "info",
   FAILED: "bad",
@@ -233,6 +234,10 @@ function statusNote(row: MessageRow, t: ReturnType<typeof useI18n>["t"], locale:
   if ((row.status === "FAILED" || row.status === "SKIPPED" || row.status === "QUEUED") && row.lastError) {
     return row.lastError;
   }
+  if (row.status === "READY") return t("messages.readyNote");
+  if (row.sentAt && row.sentByName) {
+    return `${formatDateTime(row.sentAt, locale)} · ${t("messages.sentBy", { name: row.sentByName })}`;
+  }
   if (row.sentAt) return formatDateTime(row.sentAt, locale);
   return null;
 }
@@ -365,7 +370,10 @@ function MessageDialog({ id, onClose }: { id: string | null; onClose: () => void
             {data.sentAt ? (
               <>
                 <dt>{t("messages.sentAt")}</dt>
-                <dd>{formatDateTime(data.sentAt, locale)}</dd>
+                <dd>
+                  {formatDateTime(data.sentAt, locale)}
+                  {data.sentByName ? ` · ${t("messages.sentBy", { name: data.sentByName })}` : ""}
+                </dd>
               </>
             ) : null}
             <dt>{t("messages.attempts")}</dt>

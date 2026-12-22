@@ -904,6 +904,18 @@
     font-size: 11px;
     font-weight: 600;
   }
+  /* Messages waiting on "Send from your phone". */
+  .nav-badge {
+    min-width: 20px;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: #16a34a;
+    color: #fff;
+    font-size: 11.5px;
+    font-weight: 700;
+    line-height: 18px;
+    text-align: center;
+  }
   .side-foot {
     margin-top: auto;
     padding-top: 12px;
@@ -1093,6 +1105,15 @@
     .nav-link {
       justify-content: center;
       padding: 11px;
+    }
+    .nav-link .nav-badge {
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      min-width: 18px;
+      padding: 0 4px;
+      font-size: 10.5px;
+      line-height: 16px;
     }
     .nav-link .lbl {
       position: absolute;
@@ -1986,6 +2007,65 @@
     white-space: pre-wrap;
     overflow-wrap: anywhere;
     line-height: 1.5;
+  }
+  /* "Send from your phone": one card per waiting WhatsApp message. */
+  .outbox-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .outbox-item {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 14px;
+    background: var(--surface);
+  }
+  .btn-wa {
+    border-color: #16a34a;
+    color: #15803d;
+  }
+  .btn-wa-primary {
+    background: #16a34a;
+    color: #fff;
+  }
+  .btn-wa-primary:hover {
+    background: #15803d;
+    color: #fff;
+  }
+  /* WhatsApp sending mode: three choice cards. */
+  .mode-cards {
+    display: grid;
+    gap: 10px;
+  }
+  @media (min-width: 760px) {
+    .mode-cards {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  .mode-card {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 12px;
+    cursor: pointer;
+    background: var(--surface);
+  }
+  .mode-card:has(input:checked) {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+  .mode-card:has(input:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+  .mode-card input {
+    margin-top: 3px;
+    accent-color: var(--accent);
   }
 }
 
