@@ -121,7 +121,7 @@ async function openFromMenu(page: Page, label: string) {
   await page.getByRole("dialog", { name: "All sections" }).getByRole("link", { name: label, exact: true }).click();
 }
 
-test("the admin creates a route with two stops and puts a student on it; the attendant starts the morning trip on a phone and marks him boarded; his mother sees it and the message is simulated", async ({
+test("the admin creates a route with two stops and puts a student on it; the attendant starts the morning trip on a phone and marks him boarded; his mother sees it and the message waits to be sent from the school's phone", async ({
   page,
   browser,
   request,
@@ -260,14 +260,15 @@ test("the admin creates a route with two stops and puts a student on it; the att
   await attendantPhone.close();
   await parentPhone.close();
 
-  // 6. The admin finds the boarding message in the message log once the dispatcher has run (every 15 seconds).
+  // 6. The admin finds the boarding message in the message log once the dispatcher has run (every 15 seconds),
+  // waiting to be sent from the school's own phone (a new school's WhatsApp mode).
   await page.goto("/app/dashboard");
   await mainNav(page).getByRole("link", { name: "Messages" }).click();
   await expect(page).toHaveURL(/\/app\/messages$/);
   const row = page.getByTestId("messages-table").getByRole("row").filter({ hasText: "Arjun Sharma (Class 5 A)" });
   await expect(async () => {
     await page.reload();
-    await expect(row).toContainText("Simulated", { timeout: 3_000 });
+    await expect(row).toContainText("To send from phone", { timeout: 3_000 });
   }).toPass({ timeout: 60_000, intervals: [2_000] });
   await expect(row).toContainText("Child boarded the bus");
   await expect(row).toContainText("Neha Sharma");

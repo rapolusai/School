@@ -82,7 +82,7 @@ async function setUpSchool(request: APIRequestContext, schoolCode: string, auth:
   return { teacher, sectionId };
 }
 
-test("a class teacher marks Class 5 A with one absence and the admin sees the simulated alert", async ({
+test("a class teacher marks Class 5 A with one absence and the admin sends the alert from their own phone", async ({
   page,
   request,
 }) => {
@@ -127,7 +127,8 @@ test("a class teacher marks Class 5 A with one absence and the admin sees the si
     403,
   );
 
-  // The admin finds the alert in the message log once the dispatcher has run (every 15 seconds).
+  // A new school sends WhatsApp from its own phone (Own phone mode): once the dispatcher has run (every 15 seconds)
+  // the alert waits in the message log for a member of staff to send it.
   await signOut(page);
   await page.setViewportSize({ width: 1440, height: 900 });
   await loginViaUi(page, adminCredentials(school));
@@ -138,7 +139,7 @@ test("a class teacher marks Class 5 A with one absence and the admin sees the si
   const row = page.getByTestId("messages-table").getByRole("row").filter({ hasText: "Bala Iyer (Class 5 A)" });
   await expect(async () => {
     await page.reload();
-    await expect(row).toContainText("Simulated", { timeout: 3_000 });
+    await expect(row).toContainText("To send from phone", { timeout: 3_000 });
   }).toPass({ timeout: 60_000, intervals: [2_000] });
   await expect(row).toContainText("Uma Iyer");
   await expect(row).toContainText("98765•••02");
@@ -151,4 +152,23 @@ test("a class teacher marks Class 5 A with one absence and the admin sees the si
   await expect(detail.getByTestId("message-detail")).toContainText(
     `Dear Uma Iyer, Bala Iyer (Class 5 A) was marked absent at ${school.schoolName} on`,
   );
+  await detail.getByRole("button", { name: "Close" }).click();
+
+  // On "Send from your phone" the admin opens it in WhatsApp (number and text filled in), then marks it sent.
+  await mainNav(page).getByRole("link", { name: /^Send from your phone/ }).click();
+  await expect(page).toHaveURL(/\/app\/send$/);
+  await expect(page.getByTestId("phone-outbox-badge")).toContainText("1");
+  const item = page.getByTestId("outbox-item").filter({ hasText: "Uma Iyer" });
+  await expect(item).toContainText("9876500002");
+  const send = item.getByRole("link", { name: "Send on WhatsApp: Uma Iyer" });
+  await expect(send).toHaveAttribute("href", /^https:\/\/wa\.me\/919876500002\?text=Dear%20Uma%20Iyer%2C%20Bala%20Iyer/);
+  await expect(send).toHaveAttribute("target", "_blank");
+  await item.getByRole("button", { name: "Done: Uma Iyer" }).click();
+  await expect(page.getByText("Marked as sent.")).toBeVisible();
+  await expect(page.getByTestId("outbox-empty")).toBeVisible();
+  await expect(page.getByTestId("phone-outbox-badge")).toHaveCount(0);
+
+  await mainNav(page).getByRole("link", { name: "Messages" }).click();
+  await expect(row).toContainText("Sent");
+  await expect(row).toContainText("from their phone");
 });
