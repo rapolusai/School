@@ -64,8 +64,20 @@ export function AccountsOverview() {
           ) : null}
           {position.data ? (
             <>
-              <Stat label={t("accounts.bank.cashInHand")} value={formatPaise(position.data.cashPaise + position.data.pettyCashPaise)} testId="overview-cash" />
-              <Stat label={t("accounts.bank.inBank")} value={formatPaise(position.data.bankPaise)} testId="overview-bank" />
+              <Stat
+                label={t("accounts.bank.cashInHand")}
+                value={formatPaise(position.data.cashPaise + position.data.pettyCashPaise)}
+                tone={position.data.cashPaise + position.data.pettyCashPaise < 0 ? "bad" : undefined}
+                sub={position.data.cashPaise + position.data.pettyCashPaise < 0 ? t("accounts.bank.cashBelowZero") : undefined}
+                testId="overview-cash"
+              />
+              <Stat
+                label={t("accounts.bank.inBank")}
+                value={formatPaise(position.data.bankPaise + position.data.feesNotInBankPaise)}
+                sub={position.data.feesNotInBankPaise > 0 ? t("accounts.bank.feesNotInBankSub") : undefined}
+                attention={position.data.feesNotInBankPaise > 0}
+                testId="overview-bank"
+              />
             </>
           ) : null}
           {queue.data ? (

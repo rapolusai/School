@@ -5940,3 +5940,11 @@
     }
   }
 }
+
+/* Printed pages are always white, whatever the theme on screen (the dark theme left black page edges). */
+@media print {
+  html,
+  body {
+    background: #fff !important;
+  }
+}

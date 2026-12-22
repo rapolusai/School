@@ -1,6 +1,7 @@
 "use client";
 
 import { Check, Pencil, Send, Trash2, X } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -274,7 +275,7 @@ export function ExpenseView({ id }: { id: string }) {
                 <h2 id="expense-history">{t("accounts.expense.history")}</h2>
               </div>
               {e.approvals.length === 0 ? (
-                <p className="empty">{t("accounts.expense.noHistory")}</p>
+                <p className="empty">{t(e.status === "DRAFT" ? "accounts.expense.noHistory" : "accounts.expense.waitingHistory")}</p>
               ) : (
                 <ol className="flex flex-col gap-2 text-[13.5px]" data-testid="expense-approvals">
                   {e.approvals.map((a) => (
@@ -405,6 +406,14 @@ export function PaidDialog({
             error={form.errors.bankAccountId}
             required
           />
+        ) : null}
+        {form.values.mode !== "CASH" && banks.data && !banks.data.some((b) => b.active) ? (
+          <p className="text-sm text-ink-2" data-testid="paid-no-bank">
+            {t("accounts.expense.noBankYet")}{" "}
+            <Link href="/app/accounts/bank" className="link font-semibold">
+              {t("accounts.bank.add")}
+            </Link>
+          </p>
         ) : null}
         <TextField
           label={form.values.mode === "CHEQUE" ? t("accounts.expense.chequeNumber") : t("accounts.col.reference")}

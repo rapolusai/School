@@ -267,6 +267,63 @@ public class SubstitutionService {
         return day(date);
     }
 
+    /** The reason on absences made from approved leave, so cancelling the leave can find and remove them. */
+    static final String LEAVE_REASON = "Approved leave";
+
+    /**
+     * Marks a teacher away on each school day of their approved leave, so their periods show for substitutes without
+     * the admin entering it again. Days outside the current academic year, days already marked and people who are not
+     * active teachers are skipped. Returns how many days were marked.
+     */
+    int recordLeave(UUID teacherId, List<LocalDate> days, String typeName) {
+        TenantContext.require();
+        if (activeTeacherIds().contains(teacherId) && !days.isEmpty()) {
+            support.lock();
+            YearInfo year = support.currentYear();
+            int marked = 0;
+            String reason = typeName == null ? LEAVE_REASON : LEAVE_REASON + " · " + typeName;
+            for (LocalDate date : days) {
+                if (date.isBefore(year.startsOn()) || date.isAfter(year.endsOn())
+                        || absences.findByAbsenceDateAndTeacherId(date, teacherId).isPresent()) {
+                    continue;
+                }
+                substitutions.deleteAll(substitutions.findBySubDateAndSubstituteTeacherId(date, teacherId));
+                absences.save(new TeacherAbsence(date, teacherId, reason.length() > 200 ? LEAVE_REASON : reason,
+                        actor()));
+                marked++;
+            }
+            absences.flush();
+            substitutions.flush();
+            return marked;
+        }
+        return 0;
+    }
+
+    /** Undoes {@link #recordLeave} when the leave is cancelled: removes those absences and their substitutions. */
+    int removeLeave(UUID teacherId, LocalDate from, LocalDate to) {
+        TenantContext.require();
+        int removed = 0;
+        for (LocalDate date = from; !date.isAfter(to); date = date.plusDays(1)) {
+            var absence = absences.findByAbsenceDateAndTeacherId(date, teacherId)
+                    .filter(a -> a.getReason() != null && a.getReason().startsWith(LEAVE_REASON));
+            if (absence.isEmpty()) {
+                continue;
+            }
+            UUID absenceId = absence.get().getId();
+            substitutions.deleteAll(substitutions.findBySubDate(date).stream()
+                    .filter(sub -> sub.getAbsenceId().equals(absenceId)).toList());
+            absences.delete(absence.get());
+            removed++;
+        }
+        substitutions.flush();
+        absences.flush();
+        return removed;
+    }
+
+    private java.util.Set<UUID> activeTeacherIds() {
+        return support.activeTeachers().stream().map(t -> t.id()).collect(Collectors.toSet());
+    }
+
     /** Removes a teacher's absence and the substitutions arranged for it. */
     public SubstitutionDay removeAbsence(UUID absenceId) {
         TenantContext.require();

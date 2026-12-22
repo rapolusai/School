@@ -11,6 +11,11 @@ export type CircularStatus = (typeof CIRCULAR_STATUSES)[number];
 /** Extra channels; the in-app notice board is always used. */
 export const CIRCULAR_CHANNELS = ["SMS", "WHATSAPP", "EMAIL"] as const;
 export type CircularChannel = (typeof CIRCULAR_CHANNELS)[number];
+/**
+ * The channels offered for new messages: WhatsApp and email (product decision: no SMS). SMS stays a known value so
+ * older circulars and reminders that used it still show it.
+ */
+export const OFFERED_CIRCULAR_CHANNELS: readonly CircularChannel[] = ["WHATSAPP", "EMAIL"];
 
 export type CircularSource = "STAFF" | "CALENDAR";
 export type ReviewOutcome = "APPROVED" | "REJECTED";

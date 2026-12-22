@@ -101,9 +101,9 @@ describe("ComposeView", () => {
         inApp: 90,
         phones: 118,
         parentsWithoutPhone: 2,
-        channels: [{ channel: "SMS", messages: 118, units: 236, costPaise: 4720 }],
+        channels: [{ channel: "WHATSAPP", messages: 118, units: 118, costPaise: 4720 }],
         costPaise: 4720,
-        smsParts: 2,
+        smsParts: 1,
       }),
     );
     const user = userEvent.setup();
@@ -114,18 +114,19 @@ describe("ComposeView", () => {
     expect(within(picker).getByRole("checkbox", { name: "Teacher" })).toBeInTheDocument();
     expect(within(picker).getByRole("checkbox", { name: "Class 5 B" })).toBeInTheDocument();
     await user.click(within(picker).getByRole("checkbox", { name: /Whole school/ }));
-    await user.click(screen.getByRole("checkbox", { name: "SMS" }));
+    // SMS is no longer offered (WhatsApp only); WhatsApp and email are.
+    expect(screen.queryByRole("checkbox", { name: "SMS" })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("checkbox", { name: "WhatsApp" }));
     await waitFor(() =>
       expect(estimateApi).toHaveBeenLastCalledWith(
         expect.objectContaining({
           audience: { wholeSchool: true, classIds: [], sectionIds: [], roles: [] },
-          channels: ["SMS"],
+          channels: ["WHATSAPP"],
         }),
       ),
     );
     expect(await screen.findByTestId("estimate-total")).toHaveTextContent("₹47.20");
     expect(screen.getByText("2 parents have no mobile number on file.")).toBeInTheDocument();
-    expect(screen.getByText("2 parts each")).toBeInTheDocument();
 
     await user.type(screen.getByLabelText("Title"), "Sports day");
     await user.type(screen.getByLabelText("Message"), "Sports day is on Saturday.");

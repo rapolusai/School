@@ -120,7 +120,14 @@ public class DashboardService {
             HomeworkCard homework, TimetableCard timetable, MyDayCard myDay, ExamsCard exams, LessonsCard lessons,
             FrontOfficeInsights.Card frontOffice,
             FinanceCard accounts, HealthInsights.Card health,
-            InventoryCard inventory) {
+            InventoryCard inventory, SetupCard setup) {
+    }
+
+    /**
+     * For admins (settings.manage) of a school still setting up: whether it has subjects, leave types and expense
+     * heads yet, so the getting-started list can point to the one-click buttons that add the usual ones.
+     */
+    public record SetupCard(boolean subjects, boolean leaveTypes, boolean expenseHeads) {
     }
 
     private final AcademicsDirectory academics;
@@ -142,6 +149,9 @@ public class DashboardService {
     private final AccountsInsights accounts;
     private final HealthInsights health;
     private final InventoryInsights inventory;
+    private final com.akshara.academics.AcademicsService academicsService;
+    private final com.akshara.staff.LeaveService leaveService;
+    private final com.akshara.accounts.ChartService chart;
 
     DashboardService(AcademicsDirectory academics, StudentInsights students, AttendanceInsights attendance,
             FeeReportService feeReports, FeeInsights fees, AdmissionsService admissionsService,
@@ -150,7 +160,11 @@ public class DashboardService {
             SubstitutionService substitutions, ExamInsights exams, LessonsInsights lessons,
             FrontOfficeInsights frontOffice,
             AccountsInsights accounts, HealthInsights health,
-            InventoryInsights inventory) {
+            InventoryInsights inventory, com.akshara.academics.AcademicsService academicsService,
+            com.akshara.staff.LeaveService leaveService, com.akshara.accounts.ChartService chart) {
+        this.academicsService = academicsService;
+        this.leaveService = leaveService;
+        this.chart = chart;
         this.academics = academics;
         this.students = students;
         this.attendance = attendance;
@@ -198,7 +212,13 @@ public class DashboardService {
                 can.contains(Permissions.ACCOUNTS_READ) ? accounts.financeCard() : null,
                 // The health card decides itself what the person may see (health.read, safety.manage).
                 health.card(can, today),
-                can.contains(Permissions.INVENTORY_MANAGE) ? inventory.card() : null);
+                can.contains(Permissions.INVENTORY_MANAGE) ? inventory.card() : null,
+                can.contains(Permissions.SETTINGS_MANAGE) ? setup() : null);
+    }
+
+    private SetupCard setup() {
+        return new SetupCard(!academicsService.subjects().isEmpty(), !leaveService.types(false).isEmpty(),
+                chart.heads().stream().anyMatch(h -> h.kind() == com.akshara.accounts.HeadKind.EXPENSE && h.active()));
     }
 
     private StudentsCard students(Optional<YearInfo> year, LocalDate today) {

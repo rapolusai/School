@@ -520,6 +520,10 @@ public class LeaveService {
         return new Checked(type, year, working, total - working.size(), LeaveMath.days(working.size(), halfDay));
     }
 
+    /** Dates in messages people read: "24 Dec 2026". */
+    private static final java.time.format.DateTimeFormatter SHOWN_DATE =
+            java.time.format.DateTimeFormatter.ofPattern("d MMM uuuu", java.util.Locale.ENGLISH);
+
     private void refuseOverlap(UUID userId, LocalDate from, LocalDate to, UUID exceptId) {
         List<LeaveRequest> overlapping = requests.findOverlapping(userId, from, to,
                 List.of(LeaveStatus.PENDING, LeaveStatus.APPROVED)).stream()
@@ -528,8 +532,9 @@ public class LeaveService {
         if (!overlapping.isEmpty()) {
             LeaveRequest r = overlapping.getFirst();
             throw ApiException.conflict("These dates overlap a leave request that is already "
-                    + r.getStatus().name().toLowerCase() + " (" + r.getFromDate()
-                    + (r.getToDate().equals(r.getFromDate()) ? "" : " to " + r.getToDate()) + ").", "fromDate");
+                    + r.getStatus().name().toLowerCase() + " (" + SHOWN_DATE.format(r.getFromDate())
+                    + (r.getToDate().equals(r.getFromDate()) ? "" : " to " + SHOWN_DATE.format(r.getToDate()))
+                    + ").", "fromDate");
         }
     }
 

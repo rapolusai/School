@@ -52,6 +52,16 @@ export function LoginView({
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
 
+  // Next keeps a page's state while it is hidden, so without this the next person to open the sign-in page on a
+  // shared computer would find the last person's email and password still filled in. Cleared when the form goes away.
+  useEffect(
+    () => () => {
+      setEmail("");
+      setPassword("");
+    },
+    [],
+  );
+
   // Already signed in (e.g. session restored from the refresh cookie): go straight in.
   useEffect(() => {
     if (auth.status === "authenticated" && !submitting) {

@@ -705,17 +705,23 @@ function StaffDashboardBody({ me, summary }: { me: Me; summary: DashboardSummary
   );
 }
 
-type SetupStep = { key: "year" | "classes" | "people" | "fees" | "logins"; href: string; done: boolean | null };
+type SetupStep = {
+  key: "year" | "classes" | "subjects" | "people" | "fees" | "logins" | "leaveTypes" | "expenseHeads";
+  href: string;
+  done: boolean | null;
+};
 
 /**
  * The first steps for a new school, worked out from the dashboard summary: academic year, classes and sections,
- * students and staff, fee structures and staff logins. Null once every step it can check is done, so an established
+ * subjects, students and staff, fee structures, staff logins, leave types and expense heads (the last three each have
+ * a one-click "add the usual ones" button on the page the step links to). Null once every step it can check is done, so an established
  * school never sees it. A step the admin cannot see the data for (null) is shown as a link without a tick.
  */
 export function setupSteps(summary: DashboardSummary): SetupStep[] | null {
   const steps: SetupStep[] = [
     { key: "year", href: "/app/setup", done: summary.academicYearName !== null },
     { key: "classes", href: "/app/setup", done: summary.attendance ? summary.attendance.sectionCount > 0 : null },
+    { key: "subjects", href: "/app/setup/subjects", done: summary.setup ? summary.setup.subjects : null },
     { key: "people", href: "/app/setup", done: summary.students ? summary.students.onRoll > 0 : null },
     {
       key: "fees",
@@ -725,6 +731,8 @@ export function setupSteps(summary: DashboardSummary): SetupStep[] | null {
         : null,
     },
     { key: "logins", href: "/app/users", done: summary.staff ? summary.staff.activeStaff > 1 : null },
+    { key: "leaveTypes", href: "/app/leave?tab=types", done: summary.setup ? summary.setup.leaveTypes : null },
+    { key: "expenseHeads", href: "/app/accounts/setup", done: summary.setup ? summary.setup.expenseHeads : null },
   ];
   return steps.every((s) => s.done !== false) ? null : steps;
 }

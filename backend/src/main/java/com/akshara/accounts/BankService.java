@@ -243,12 +243,35 @@ public class BankService {
         List<AccountBalance> bankBalances = banks.findAllOrdered().stream().filter(BankAccount::isActive)
                 .map(b -> new AccountBalance(b.getId(), b.getName(), balance(b.getId(), today))).toList();
         long bank = bankBalances.stream().mapToLong(AccountBalance::balancePaise).sum();
-        return new CashPosition(today, cash, pettyBalance, bankBalances, bank, cash + pettyBalance + bank);
+        // Fee money received by UPI, card, cheque or transfer goes to the first active bank account; with none yet,
+        // it is shown on its own so the totals still include it.
+        long feesNotInBank = feesBankId().isPresent() ? 0 : nonCashFees(FinancialYear.of(today).start(), today);
+        return new CashPosition(today, cash, pettyBalance, bankBalances, bank, feesNotInBank,
+                cash + pettyBalance + bank + feesNotInBank);
+    }
+
+    /**
+     * The bank account fee money paid other than in cash (UPI, card, cheque, transfer, online) is banked into: the
+     * school's first active bank account. Empty while the school has none.
+     */
+    java.util.Optional<UUID> feesBankId() {
+        return banks.findAllOrdered().stream().filter(BankAccount::isActive).map(BankAccount::getId).findFirst();
+    }
+
+    /** Fee money received other than in cash between the two days, inclusive. */
+    private long nonCashFees(LocalDate from, LocalDate to) {
+        if (to.isBefore(from)) {
+            return 0;
+        }
+        return feeDays.findBetween(from, to).stream().mapToLong(d -> d.getAmountPaise() - d.getCashPaise()).sum();
     }
 
     /** Cash in hand plus every active bank account at the end of the day (petty cash excluded). */
     long cashAndBank(LocalDate asOf) {
         long total = balance(null, asOf);
+        if (feesBankId().isEmpty()) {
+            total += nonCashFees(FinancialYear.of(asOf).start(), asOf);
+        }
         for (BankAccount b : banks.findAllOrdered()) {
             if (b.isActive()) {
                 total += balance(b.getId(), asOf);
@@ -296,6 +319,15 @@ public class BankService {
                     + e.getDescription();
             rows.add(new BookRow(e.getPaidOn(), "EXPENSE", e.getId(), e.getNumber() + " · " + who,
                     e.getPaymentReference(), 0, e.getPaidPaise(), 0, e.getClearedOn() != null));
+        }
+        if (bankAccountId != null && feesBankId().filter(bankAccountId::equals).isPresent()) {
+            for (FeeIncomeDay d : feeDays.findBetween(from, to)) {
+                long nonCash = d.getAmountPaise() - d.getCashPaise();
+                if (nonCash > 0) {
+                    rows.add(new BookRow(d.getDay(), "FEES", d.getId(), "Fee collections by UPI, card, cheque and "
+                            + "transfer", null, nonCash, 0, 0, true));
+                }
+            }
         }
         if (bankAccountId == null) {
             for (FeeIncomeDay d : feeDays.findBetween(from, to)) {

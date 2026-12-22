@@ -26,7 +26,8 @@ export function scaleText(bands: GradeBand[]): string {
 }
 
 function columnName(t: Translate, column: CardColumn): string {
-  return column.weight === null ? column.name : t("exams.card.columnWeight", { name: column.name, weight: formatScore(column.weight) });
+  // No weight, or 0 when the school has not set weightage: just the name, not "(0%)".
+  return column.weight === null || column.weight === 0 ? column.name : t("exams.card.columnWeight", { name: column.name, weight: formatScore(column.weight) });
 }
 
 /** Every card of a set, one A4 page each. */
