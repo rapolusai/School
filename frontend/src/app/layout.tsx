@@ -8,11 +8,11 @@ const FONTS_HREF =
   "https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Figtree:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Sans+Telugu:wght@400;500;600;700&display=swap";
 
 export const metadata: Metadata = {
-  title: { default: "Rapolus School", template: "%s · Rapolus School" },
+  title: { default: "Rapolus School Cloud", template: "%s · Rapolus" },
   description: "School management for Indian schools: users, roles and audit trail.",
-  applicationName: "Rapolus School",
+  applicationName: "Rapolus",
   // Added to the home screen (app/manifest.ts): open full screen with the app's own title.
-  appleWebApp: { capable: true, title: "Rapolus School", statusBarStyle: "default" },
+  appleWebApp: { capable: true, title: "Rapolus", statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = {

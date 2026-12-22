@@ -2,8 +2,8 @@ import type { MessageKey } from "./en";
 
 /** Telugu dictionary (polite school-office Telugu, AP/Telangana). Typed against en.ts so a missing key fails `tsc`. */
 export const te: Record<MessageKey, string> = {
-  "app.name": "రాపోలస్ స్కూల్",
-  "app.fullName": "రాపోలస్ స్కూల్",
+  "app.name": "రాపోలస్",
+  "app.fullName": "రాపోలస్ స్కూల్ క్లౌడ్",
 
   "common.loading": "లోడ్ అవుతోంది…",
   "common.retry": "మళ్ళీ ప్రయత్నించండి",
@@ -10720,7 +10720,7 @@ export const te: Record<MessageKey, string> = {
   "subjectPlan.noClasses.setup": "తరగతులు జోడించండి",
   "subjectPlan.noClasses.import": "Excel నుండి ఇంపోర్ట్",
   "audit.action.subjects.plan_saved": "తరగతుల వారీ సబ్జెక్టులు సేవ్ అయ్యాయి",
-  "login.art.home": "రాపోలస్ స్కూల్: హోమ్ పేజీకి తిరిగి",
+  "login.art.home": "రాపోలస్ స్కూల్ క్లౌడ్: హోమ్ పేజీకి తిరిగి",
   "login.art.point.attendance": "సెకన్లలో హాజరు, తల్లిదండ్రులకు అదే రోజు సమాచారం",
   "login.art.point.fees": "కాగితాల పని లేకుండా ఫీజులు, రసీదులు, బకాయిలు",
   "login.art.point.whatsapp": "WhatsAppలో నోటీసులు, రిమైండర్లు",
@@ -10791,5 +10791,5 @@ export const te: Record<MessageKey, string> = {
   "home.faq.a4": "మీ పాఠశాల పరిమాణానికి ఏటా చెల్లించండి, మీరు ఏర్పాటు చేసినవన్నీ అలాగే ఉంటాయి. అన్ని ఫీచర్లు అందుబాటులో ఉంటాయి.",
   "home.cta.title": "మీ పాఠశాలతో ప్రయత్నించడానికి సిద్ధమా?",
   "home.cta.body": "ఒక మధ్యాహ్నంలో సిద్ధం. 14 రోజులు ఉచితం.",
-  "home.footer.rights": "© {year} రాపోలస్ స్కూల్",
+  "home.footer.rights": "© {year} రాపోలస్ స్కూల్ క్లౌడ్",
 };

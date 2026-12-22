@@ -271,7 +271,7 @@ test("a parent switches to their daughter, sees homework and fees and applies fo
   // The installable app: manifest, worker (never cached by the browser) and offline page.
   const manifest = await request.get("/manifest.webmanifest");
   expect(manifest.status()).toBe(200);
-  expect(await manifest.json()).toMatchObject({ name: "Rapolus School", display: "standalone", start_url: "/app/dashboard" });
+  expect(await manifest.json()).toMatchObject({ name: "Rapolus School Cloud", display: "standalone", start_url: "/app/dashboard" });
   const worker = await request.get("/sw.js");
   expect(worker.status()).toBe(200);
   expect(worker.headers()["cache-control"]).toContain("no-store");

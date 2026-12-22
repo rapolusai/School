@@ -2,8 +2,8 @@ import type { MessageKey } from "./en";
 
 /** Hindi dictionary. Typed against en.ts so a missing key fails `tsc`. */
 export const hi: Record<MessageKey, string> = {
-  "app.name": "रापोलस स्कूल",
-  "app.fullName": "रापोलस स्कूल",
+  "app.name": "रापोलस",
+  "app.fullName": "रापोलस स्कूल क्लाउड",
 
   "common.loading": "लोड हो रहा है…",
   "common.retry": "फिर से कोशिश करें",
@@ -9649,7 +9649,7 @@ export const hi: Record<MessageKey, string> = {
   "subjectPlan.noClasses.setup": "कक्षाएँ जोड़ें",
   "subjectPlan.noClasses.import": "Excel से इम्पोर्ट करें",
   "audit.action.subjects.plan_saved": "कक्षावार विषय सेव हुए",
-  "login.art.home": "रापोलस स्कूल: होम पेज पर वापस",
+  "login.art.home": "रापोलस स्कूल क्लाउड: होम पेज पर वापस",
   "login.art.point.attendance": "सेकंडों में उपस्थिति, अभिभावकों को उसी दिन सूचना",
   "login.art.point.fees": "बिना काग़ज़ी काम के शुल्क, रसीदें और बकाया",
   "login.art.point.whatsapp": "WhatsApp पर सूचनाएँ और अनुस्मारक",
@@ -9720,5 +9720,5 @@ export const hi: Record<MessageKey, string> = {
   "home.faq.a4": "अपने स्कूल के आकार के अनुसार सालाना भुगतान करें और जो कुछ बनाया वह सब रहेगा। सभी सुविधाएँ खुली रहती हैं।",
   "home.cta.title": "अपने स्कूल के साथ आज़माने को तैयार?",
   "home.cta.body": "एक दोपहर में तैयार। 14 दिन मुफ़्त।",
-  "home.footer.rights": "© {year} रापोलस स्कूल",
+  "home.footer.rights": "© {year} रापोलस स्कूल क्लाउड",
 };

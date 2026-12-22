@@ -16,7 +16,7 @@ test.describe("public home page", () => {
     await expect(page.getByLabel("School code")).toBeVisible();
 
     // The sign-in panel links back to the home page.
-    await page.getByRole("link", { name: "Rapolus School: back to the home page" }).click();
+    await page.getByRole("link", { name: "Rapolus School Cloud: back to the home page" }).click();
     await expect(page).toHaveURL(/\/$/);
   });
 });
