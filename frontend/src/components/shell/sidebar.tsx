@@ -42,7 +42,7 @@ export function Sidebar({
   return (
     <aside className="side" data-testid="sidebar">
       {/* Once a school has registered, its own name leads; the platform name shows only for the Super Admin. */}
-      <Brand name={tenant ? tenant.name : t("app.name")} />
+      <Brand name={tenant ? tenant.name : t("app.name")} logoFileId={tenant?.logoFileId} />
       <div className="tenant">
         <div className="min-w-0">
           <b>{tenant ? scopeSub : scopeName}</b>

@@ -18,6 +18,8 @@ export type Tenant = {
   city: string | null;
   /** ISO-8601 instant */
   trialEndsAt: string | null;
+  /** The school's own logo (GET /api/files/{id}); null shows the Rapolus mark. */
+  logoFileId?: string | null;
 };
 
 export type Me = {

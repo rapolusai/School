@@ -1,3 +1,5 @@
+import { SchoolMark } from "./school-mark";
+
 /** The Rapolus "R" brand mark (from rapolu.in), recoloured to the app's green and gold. Decorative: the name next to it carries the meaning. */
 export function BrandMark({ size = 34 }: { size?: number }) {
   return (
@@ -8,10 +10,11 @@ export function BrandMark({ size = 34 }: { size?: number }) {
   );
 }
 
-export function Brand({ name, className }: { name: string; className?: string }) {
+/** The mark and a name. Pass the school's logo file to show its logo in place of the Rapolus mark. */
+export function Brand({ name, logoFileId, className }: { name: string; logoFileId?: string | null; className?: string }) {
   return (
     <div className={`brand ${className ?? ""}`}>
-      <BrandMark />
+      {logoFileId ? <SchoolMark logoFileId={logoFileId} /> : <BrandMark />}
       <span className="brand-name">{name}</span>
     </div>
   );

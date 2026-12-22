@@ -3,6 +3,7 @@
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { BrandMark } from "@/components/brand";
+import { SchoolMark } from "@/components/school-mark";
 import { LanguageSelect, ThemeToggle } from "@/components/preferences";
 import { BillingBanner } from "@/components/views/billing/billing-banner";
 import { useAuth } from "@/lib/auth";
@@ -92,7 +93,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <div className="main">
         <header className="top">
           <span className="mobile-only">
-            <BrandMark size={30} />
+            <SchoolMark logoFileId={me.tenant?.logoFileId} size={30} />
           </span>
           <p className="top-title" data-testid="tenant-name">
             {me.tenant ? me.tenant.name : t("app.fullName")}

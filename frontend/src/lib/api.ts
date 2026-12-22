@@ -445,6 +445,7 @@ export const api = {
   getSchoolProfile: () => apiFetch<SchoolProfile>("/api/school/profile"),
   updateSchoolProfile: (body: SchoolProfileRequest) =>
     apiFetch<SchoolProfile>("/api/school/profile", { method: "PUT", body }),
+  removeSchoolLogo: () => apiFetch<SchoolProfile>("/api/school/profile/logo", { method: "DELETE" }),
 
   /* Students */
   listStudents: (query: StudentQuery = {}) =>

@@ -251,6 +251,12 @@
     object-fit: contain;
     display: block;
   }
+  /* A school's own logo sits on a light tile so dark artwork stays visible in the dark theme. */
+  .brand-mark.brand-mark-school {
+    background: #fff;
+    padding: 2px;
+    overflow: hidden;
+  }
 
   /* form controls */
   .field {
