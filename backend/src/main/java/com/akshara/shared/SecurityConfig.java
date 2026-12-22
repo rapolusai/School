@@ -57,6 +57,9 @@ public class SecurityConfig {
     /** The plan catalogue, shown on the sign-up page before the school has an account. */
     static final String PUBLIC_PLANS = "/api/public/plans";
 
+    /** The shared demo school's sign-in details (fake data only), for the sign-in page; empty while the demo is off. */
+    static final String PUBLIC_DEMO = "/api/public/demo";
+
     /** Checks a certificate by the token in its QR code (no sign-in; rate-limited by the certificates module). */
     static final String PUBLIC_VERIFY = "/api/public/verify/*";
 
@@ -79,6 +82,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, PUBLIC_VEHICLE_POSITIONS).permitAll()
                         .requestMatchers(HttpMethod.GET, PUBLIC_VERIFY).permitAll()
                         .requestMatchers(HttpMethod.GET, PUBLIC_PLANS).permitAll()
+                        .requestMatchers(HttpMethod.GET, PUBLIC_DEMO).permitAll()
                         .requestMatchers("/actuator/health", "/actuator/health/**", "/actuator/info").permitAll()
                         .requestMatchers("/api/platform/**").hasAuthority(Permissions.PLATFORM_ADMIN)
                         .requestMatchers("/api/**").authenticated()

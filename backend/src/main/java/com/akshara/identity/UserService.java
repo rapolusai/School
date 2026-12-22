@@ -117,6 +117,30 @@ public class UserService {
     }
 
     /**
+     * For the shared demo school: gives every sign-in of the current school whose email ends with {@code emailSuffix}
+     * the new password hash when {@code stillCurrent} says its hash is not for the current demo password. Returns how
+     * many changed. Their open sessions end.
+     */
+    @Transactional
+    public int alignPasswords(String emailSuffix, java.util.function.Predicate<String> stillCurrent, String newHash,
+            AuditService.Actor actor) {
+        TenantContext.require();
+        int changed = 0;
+        for (UserAccount user : users.findAll()) {
+            if (user.getEmail() == null || !user.getEmail().endsWith(emailSuffix)
+                    || !UserAccount.hasPassword(user.getPasswordHash()) || stillCurrent.test(user.getPasswordHash())) {
+                continue;
+            }
+            user.changePasswordHash(newHash);
+            endSessions(user.getId());
+            audit.record(actor, "user.password_set", "user", user.getId(), Map.of("demo", true));
+            changed++;
+        }
+        users.flush();
+        return changed;
+    }
+
+    /**
      * Stops a person of the current school signing in (for example when they leave) and ends their open sessions.
      * The account and everything it did stay on record. Returns false when the account was already disabled.
      */

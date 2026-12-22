@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { AuthLayout } from "@/components/auth-layout";
 import { TextField } from "@/components/ui/field";
 import { FormAlert } from "@/components/ui/states";
+import { DemoLogins } from "@/components/views/demo-logins";
 import { toApiError, type ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { errorMessage, fieldErrorMessages } from "@/lib/error-message";
@@ -14,6 +15,9 @@ import { useI18n, type Translate } from "@/lib/i18n";
 import { landingPath, safeNextPath } from "@/lib/permissions";
 
 type Mode = "school" | "platform";
+
+/** The school code last signed in with on this device, so next time only email and password are needed. */
+export const LAST_SCHOOL_KEY = "rapolus.schoolCode";
 
 /** Problem type the API sends when the right password meets a suspended school (docs/api/phase-1-billing.md). */
 export const SCHOOL_PAUSED_TYPE = "urn:akshara:problem:school-paused";
@@ -62,6 +66,18 @@ export function LoginView({
     [],
   );
 
+  // Prefill the school code used last time on this device (a ?school= link wins).
+  useEffect(() => {
+    if (school) return;
+    try {
+      const last = window.localStorage.getItem(LAST_SCHOOL_KEY);
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- the last code is only readable in the browser
+      if (last) setSchoolCode((current) => current || last);
+    } catch {
+      // Storage blocked: the person types the code.
+    }
+  }, [school]);
+
   // Already signed in (e.g. session restored from the refresh cookie): go straight in.
   useEffect(() => {
     if (auth.status === "authenticated" && !submitting) {
@@ -79,6 +95,13 @@ export function LoginView({
         mode === "platform"
           ? await auth.platformLogin(email, password)
           : await auth.login(schoolCode, email, password);
+      if (mode === "school") {
+        try {
+          window.localStorage.setItem(LAST_SCHOOL_KEY, schoolCode.trim());
+        } catch {
+          // Storage blocked: nothing to remember.
+        }
+      }
       router.replace(next ?? landingPath(me));
     } catch (caught) {
       const apiError = toApiError(caught);
@@ -165,14 +188,19 @@ export function LoginView({
         </button>
       </form>
 
+      {!platform ? (
+        <DemoLogins
+          onPick={(code, demoEmail, demoPassword) => {
+            setSchoolCode(code);
+            setEmail(demoEmail);
+            setPassword(demoPassword);
+            setError(null);
+            setFieldErrors({});
+          }}
+        />
+      ) : null}
+
       <div className="flex flex-col items-center gap-3 text-center">
-        <button
-          type="button"
-          className="linkbtn text-sm"
-          onClick={() => switchMode(platform ? "school" : "platform")}
-        >
-          {platform ? t("login.schoolLink") : t("login.superAdminLink")}
-        </button>
         {!platform ? (
           <p className="text-ink-2">
             {t("login.newSchool")}{" "}
@@ -181,6 +209,13 @@ export function LoginView({
             </Link>
           </p>
         ) : null}
+        <button
+          type="button"
+          className="linkbtn text-xs text-ink-3"
+          onClick={() => switchMode(platform ? "school" : "platform")}
+        >
+          {platform ? t("login.schoolLink") : t("login.superAdminLink")}
+        </button>
       </div>
     </AuthLayout>
   );

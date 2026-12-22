@@ -131,6 +131,8 @@ jobs:
           # Every spec signs up its own school from this one machine.
           AKSHARA_SIGNUP_PERIP: "100000"
           AKSHARA_SIGNUP_INALL: "100000"
+          # As in production: no online card payment of school fees; parents pay the school's own UPI or bank.
+          PAYMENTS_GATEWAY: "off"
         run: |
           mvn -B -q -DskipTests package
           nohup java -jar target/akshara-api-*.jar > ../api.log 2>&1 &
