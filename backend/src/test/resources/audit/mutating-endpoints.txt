@@ -60,6 +60,7 @@ DELETE /api/payroll/runs/{id}/payslips/{payslipId}/tds | audited
 DELETE /api/payroll/settings/pt-slabs/{state} | audited
 DELETE /api/payroll/structures/{id} | audited
 DELETE /api/ptm/bookings/{id} | audited
+DELETE /api/school/profile/logo | audited
 DELETE /api/staff/departments/{id} | audited
 DELETE /api/students/{id}/guardians/{guardianId} | audited
 DELETE /api/timetable/assignments/{id} | audited
@@ -361,6 +362,7 @@ POST /api/public/schools/{code}/enquiries | audited
 POST /api/public/signup | audited
 POST /api/public/transport/vehicles/{vehicleId}/positions | exempt: a bus GPS position ping (many per minute), kept as the trip track
 POST /api/school-import | audited
+POST /api/school/profile/logo | audited
 POST /api/staff | audited
 POST /api/staff-attendance/me/check-in | audited
 POST /api/staff-attendance/me/check-out | audited
