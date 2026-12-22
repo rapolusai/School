@@ -10,7 +10,7 @@ numbers, a printable slip, expected visitors, an audited blocklist, a printable 
 passes with a one-time password sent to the parent and entered by the guard; the pickup persons a parent authorises;
 the call log and enquiry log with a follow-up queue and conversion of an admission enquiry into an application;
 the postal and courier register; four reports with CSV; the family app's "Early pickup" page; dashboard tiles and a
-class teacher's early-pickups card; demo data (`security@demo.akshara.test`).
+class teacher's early-pickups card; demo data (`security@demo.rapolus.test`).
 
 **Not in this slice:** real SMS (the OTP goes through the notifications outbox like every other message), app push
 notifications (the `EarlyPickupApproved` event is ready for them), visitor pre-registration by parents, and
@@ -214,7 +214,7 @@ reports at `/app/reports/frontoffice-visitors|passes|enquiries|follow-ups`. Fami
 
 ## Demo data
 
-`DemoFrontOfficeData` adds the guard **Ramesh Yadav** (`security@demo.akshara.test`, employee code AKS-501, on the
+`DemoFrontOfficeData` adds the guard **Ramesh Yadav** (`security@demo.rapolus.test`, employee code AKS-501, on the
 payroll), three visitors (two inside), one blocklist entry, Arjun Sharma's two pickup persons and an approved
 pass for today collected by Rajesh Sharma, enquiries and calls with two follow-ups due today and one overdue, and
 two courier items.

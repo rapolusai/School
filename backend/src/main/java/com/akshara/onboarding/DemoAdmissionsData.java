@@ -121,7 +121,7 @@ final class DemoAdmissionsData {
                 "Family is in Dubai until next month; interview online.");
         paid(zoya, 50_000, PaymentMethod.BANK_TRANSFER, "NEFT-88213");
         slot(zoya, AssessmentKind.INTERVIEW, 6, LocalTime.of(16, 0), AssessmentMode.ONLINE, null,
-                "https://meet.example.com/akshara-zoya", principalId);
+                "https://meet.example.com/rapolus-zoya", principalId);
 
         // Offers waiting for the family's answer.
         UUID aditi = create("Aditi", "Joshi", Gender.FEMALE, "UKG", ApplicationSource.WALK_IN,

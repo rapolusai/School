@@ -319,6 +319,6 @@ grouped by stop in trip order, location every 30 seconds while open), `/app/fami
 `DemoTransportData`: zones A (0–5 km, ₹12,000), B (5–10 km, ₹16,000) and C (10 km and more, ₹20,000); three vehicles
 (the mini bus's fitness certificate expires in 12 days; TS09 UB 4410 has a GPS device id); a driver and an attendant
 for each of three routes around Hyderabad (staff `AKS-401`–`AKS-406` with the Bus attendant role, signing in with the
-demo password; `attendant@demo.akshara.test` runs Route 1); Arjun Sharma and 15 other students on the buses from
+demo password; `attendant@demo.rapolus.test` runs Route 1); Arjun Sharma and 15 other students on the buses from
 today; and Route 1's morning trip today, with a position at Arjun's stop, Arjun boarded, one classmate absent, and the
 trip ended.

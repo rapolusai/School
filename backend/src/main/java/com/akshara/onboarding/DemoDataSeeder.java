@@ -41,7 +41,7 @@ public class DemoDataSeeder implements ApplicationRunner {
     private static final Logger log = LoggerFactory.getLogger(DemoDataSeeder.class);
 
     static final String DEMO_CODE = "demo";
-    static final String DEMO_DOMAIN = "@demo.akshara.test";
+    static final String DEMO_DOMAIN = "@demo.rapolus.test";
 
     record DemoPerson(String name, String email, String role) {
     }

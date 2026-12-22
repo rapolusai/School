@@ -76,7 +76,7 @@ import com.akshara.students.StudentService.StudentRow;
 import com.akshara.students.StudentStatus;
 
 /**
- * The demo school's health and safety: a nurse (Sister Mary Thomas, {@code nurse@demo.akshara.test}), medical
+ * The demo school's health and safety: a nurse (Sister Mary Thomas, {@code nurse@demo.rapolus.test}), medical
  * records for about ten students (Diya Sharma with a severe peanut allergy), a small medicine stock, yesterday's
  * infirmary visits (one sent home), a drill last month and an older one whose next drill is due, two open safety
  * findings, an incident, two first-aid kits, a POCSO committee of three with minutes, and a verification row for

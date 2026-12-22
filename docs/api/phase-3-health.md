@@ -10,7 +10,7 @@ allergies with severity, chronic conditions, medication, doctor, emergency conta
 insurance with a masked policy number, parent consent); the infirmary log with a small medicine stock; the safety
 registers (drills, audit checklist, incidents, first-aid kits); the POCSO committee with a committee-only complaints
 register; staff police verification and training records; four reports with CSV; the family app's "Health" page and
-a home card; dashboard tiles; demo data (`nurse@demo.akshara.test`). Migration `V23__health.sql`, module
+a home card; dashboard tiles; demo data (`nurse@demo.rapolus.test`). Migration `V23__health.sql`, module
 `com.akshara.health`.
 
 **Not in this slice:** doctor's prescriptions and appointment booking, a vaccination schedule by age, insurance
@@ -260,7 +260,7 @@ table has `tenant_id`, the `tenant_isolation` policy and composite foreign keys;
 
 ## Demo data
 
-`DemoHealthData` adds the nurse **Mary Thomas** (`nurse@demo.akshara.test`, employee code AKS-601, on the payroll),
+`DemoHealthData` adds the nurse **Mary Thomas** (`nurse@demo.rapolus.test`, employee code AKS-601, on the payroll),
 medical records for ten students (Diya Sharma's severe peanut allergy entered by her mother, with consent), a small
 medicine stock with ORS running low, three visits yesterday (one sent home), a drill last month and an older one
 whose next is due in 12 days, three open and closed audit findings, an incident, three first-aid kits (the science

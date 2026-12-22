@@ -31,7 +31,7 @@ const YEAR = { id: "y1", name: "2026-27", startsOn: "2026-04-01", endsOn: "2027-
 const RAVI: StaffDetail = {
   userId: "u1",
   name: "Ravi Kumar",
-  email: "teacher@demo.akshara.test",
+  email: "teacher@demo.rapolus.test",
   roles: ["TEACHER"],
   status: "ACTIVE",
   accountActive: true,
@@ -114,7 +114,7 @@ describe("StaffDetailView", () => {
     expect(await screen.findByTestId("staff-no-sign-in")).toHaveTextContent("No sign-in yet");
     await user.click(screen.getByRole("button", { name: "Set password" }));
     const dialog = await screen.findByRole("dialog");
-    expect(dialog).toHaveTextContent("teacher@demo.akshara.test");
+    expect(dialog).toHaveTextContent("teacher@demo.rapolus.test");
     await user.type(within(dialog).getByLabelText(/New password/), "short");
     await user.click(within(dialog).getByRole("button", { name: "Set password" }));
     expect(within(dialog).getByText("Use at least 10 characters.")).toBeInTheDocument();

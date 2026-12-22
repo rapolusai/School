@@ -13,7 +13,7 @@ for the student page; the week's mess menu and daily mess head counts; outing an
 parent from the family app or raised by the warden, approved or refused by the warden (the parent is told through
 the notifications outbox), marked out and back in with late returns flagged; the night roll call on a phone with an
 alert and a simulated parent message for each absentee, a register and a monthly summary; complaints per room; four
-reports with CSV; the family app's "Hostel" card and pass page; demo data (`warden@demo.akshara.test`).
+reports with CSV; the family app's "Hostel" card and pass page; demo data (`warden@demo.rapolus.test`).
 
 **Not in this slice:** a hostel fee head in the fees module (see *Events*), real SMS, visitor passes for hostel
 guests, laundry or inventory, and biometric roll call.
@@ -205,6 +205,6 @@ grant); the rest may be removed only while empty.
 ## Demo data
 
 `DemoHostelData` (called from `DemoDataSeeder`) adds a boys' and a girls' hostel with blocks, rooms and beds, the
-warden `warden@demo.akshara.test` (Vikram Pillai, role Warden) for both, twelve boarders including Arjun Sharma whom
+warden `warden@demo.rapolus.test` (Vikram Pillai, role Warden) for both, twelve boarders including Arjun Sharma whom
 the demo parent sees in the family app, this week's menu, yesterday's mess counts, last night's roll call with one
 absentee (and its alert and parent message), one pending outing pass and one open plumbing complaint.

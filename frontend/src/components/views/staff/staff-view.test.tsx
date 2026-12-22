@@ -33,7 +33,7 @@ function row(overrides: Partial<StaffRow>): StaffRow {
   return {
     userId: "u1",
     name: "Ravi Kumar",
-    email: "teacher@demo.akshara.test",
+    email: "teacher@demo.rapolus.test",
     roles: ["TEACHER"],
     employeeCode: "AKS-101",
     designation: "Primary teacher",
@@ -61,7 +61,7 @@ beforeEach(() => {
         row({
           userId: "u3",
           name: "Meena Iyer",
-          email: "principal@demo.akshara.test",
+          email: "principal@demo.rapolus.test",
           roles: ["PRINCIPAL"],
           employeeCode: null,
           designation: null,

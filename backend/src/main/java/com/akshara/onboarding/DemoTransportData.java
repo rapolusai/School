@@ -61,7 +61,7 @@ import com.akshara.transport.VehicleType;
 /**
  * The demo school's buses: three fee zones, three vehicles (the mini bus's fitness certificate expires in
  * {@value #FITNESS_DAYS_LEFT} days), a driver and an attendant for each of three routes (members of staff with the Bus
- * attendant role, signing in with the demo password; {@code attendant@demo.akshara.test} runs Arjun Sharma's route),
+ * attendant role, signing in with the demo password; {@code attendant@demo.rapolus.test} runs Arjun Sharma's route),
  * stops around Hyderabad, Arjun and {@value #OTHER_RIDERS} other students on the buses from today (their bus fee goes
  * into their dues), and today's morning trip of Route 1 with Arjun marked boarded.
  */
