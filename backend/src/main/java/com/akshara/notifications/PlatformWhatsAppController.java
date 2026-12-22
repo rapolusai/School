@@ -1,5 +1,6 @@
 package com.akshara.notifications;
 
+import java.util.List;
 import java.util.UUID;
 
 import jakarta.validation.Valid;
@@ -20,7 +21,7 @@ import com.akshara.shared.TenantContext;
 
 /** The Super Admin sees a school's WhatsApp choice and adds Rapolus WhatsApp messages it bought. */
 @RestController
-@RequestMapping("/api/platform/schools/{id}/whatsapp")
+@RequestMapping("/api/platform")
 @PreAuthorize("hasAuthority('platform.admin')")
 public class PlatformWhatsAppController {
 
@@ -32,13 +33,19 @@ public class PlatformWhatsAppController {
         this.tenants = tenants;
     }
 
-    @GetMapping
+    /** Every school's WhatsApp choice and Rapolus message balance, for the schools list. */
+    @GetMapping("/whatsapp/balances")
+    public List<WhatsAppService.Balance> balances() {
+        return whatsApp.balances(tenants.summaries().stream().map(t -> t.id()).toList());
+    }
+
+    @GetMapping("/schools/{id}/whatsapp")
     public WhatsAppService.SettingsView settings(@PathVariable UUID id) {
         school(id);
         return TenantContext.runAs(id, whatsApp::view);
     }
 
-    @PostMapping("/credits")
+    @PostMapping("/schools/{id}/whatsapp/credits")
     public WhatsAppService.SettingsView addCredits(@PathVariable UUID id,
             @Valid @RequestBody WhatsAppService.CreditsForm request) {
         school(id);

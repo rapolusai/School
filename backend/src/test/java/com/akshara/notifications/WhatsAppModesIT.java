@@ -144,4 +144,42 @@ class WhatsAppModesIT extends IntegrationTest {
         api.get("/api/messages?channel=SMS", admin.accessToken()).andExpect(jsonPath("$.total").value(0));
         api.get("/api/whatsapp/outbox", admin.accessToken()).andExpect(jsonPath("$.length()").value(0));
     }
+
+    @Test
+    void anAdminAsksForAPackAndTheSuperAdminSeesItInTheSchoolsList() throws Exception {
+        BillingFixtures billing = new BillingFixtures(api);
+        Session root = billing.root();
+        api.get("/api/platform/whatsapp/balances", admin.accessToken()).andExpect(status().isForbidden());
+        // A school that never changed anything shows the defaults.
+        api.get("/api/platform/whatsapp/balances", root.accessToken())
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[?(@.tenantId == '%s')].credits".formatted(school.tenantId())).value(100))
+                .andExpect(jsonPath("$[?(@.tenantId == '%s')].mode".formatted(school.tenantId())).value("RAPOLUS"));
+
+        api.post("/api/whatsapp/pack-request", admin.accessToken(), "")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.packRequestedAt").isNotEmpty())
+                .andExpect(jsonPath("$.lowBalance").value(50));
+        api.get("/api/platform/whatsapp/balances", root.accessToken())
+                .andExpect(jsonPath("$[?(@.tenantId == '%s')].packRequestedAt".formatted(school.tenantId()))
+                        .isNotEmpty());
+
+        // Adding the pack clears the request.
+        api.post("/api/platform/schools/" + school.tenantId() + "/whatsapp/credits", root.accessToken(), """
+                {"messages":1000}""").andExpect(status().isOk()).andExpect(jsonPath("$.packRequestedAt").isEmpty());
+        api.get("/api/platform/whatsapp/balances", root.accessToken())
+                .andExpect(jsonPath("$[?(@.tenantId == '%s')].credits".formatted(school.tenantId())).value(1100));
+    }
+
+    @Test
+    void whatsAppMessagesGoInEnglishEvenWhenTheSchoolChoseTelugu() throws Exception {
+        api.put("/api/notifications/settings", admin.accessToken(), """
+                {"absenceAlertsEnabled":true,"absenceAlertChannel":"WHATSAPP_SMS","alertLanguage":"te",
+                 "quietHoursEnabled":false,"quietHoursStart":"21:00","quietHoursEnd":"07:00"}""")
+                .andExpect(status().isOk());
+        bothAbsent();
+        String body = api.get("/api/messages?channel=WHATSAPP", admin.accessToken())
+                .andReturn().getResponse().getContentAsString();
+        assertThat(body).contains("was marked absent").doesNotContain("ప్రియమైన");
+    }
 }

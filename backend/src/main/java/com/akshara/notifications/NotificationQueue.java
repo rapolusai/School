@@ -75,6 +75,11 @@ public class NotificationQueue {
 
     /** The recipient's own language when they chose one, otherwise the language the caller asked for. */
     private String languageFor(Recipient r, String fallback) {
+        // WhatsApp messages go in English only: every template sent from the WhatsApp Business number has to be
+        // approved by Meta, and the owner chose one approved set (English) over three (2026-12-22).
+        if (r.channel() == Channel.WHATSAPP) {
+            return MessageTemplates.ENGLISH;
+        }
         RecipientLanguages resolver = recipientLanguages.getIfAvailable();
         if (resolver == null || r.address() == null) {
             return fallback;

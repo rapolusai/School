@@ -39,6 +39,12 @@ public class WhatsAppController {
         return whatsApp.changeMode(request.mode());
     }
 
+    @PostMapping("/pack-request")
+    @PreAuthorize("hasAuthority('settings.manage')")
+    public WhatsAppService.SettingsView requestPack() {
+        return whatsApp.requestPack();
+    }
+
     @GetMapping("/outbox")
     @PreAuthorize(MessageController.READ)
     public List<WhatsAppService.OutboxItem> outbox() {

@@ -7,6 +7,7 @@ import { Pill, statusTone } from "@/components/ui/pill";
 import { ErrorState, LoadingRows, PageHead } from "@/components/ui/states";
 import { useToast } from "@/components/ui/toast";
 import { api } from "@/lib/api";
+import { WHATSAPP_LOW_BALANCE, whatsAppApi, type WhatsAppBalance } from "@/lib/direct-pay-api";
 import { formatDate, initials } from "@/lib/format";
 import { localeFor, plural, translateOr, useI18n } from "@/lib/i18n";
 import type { TenantSummary } from "@/lib/types";
@@ -27,6 +28,8 @@ export function SchoolsView() {
   const [query, setQuery] = useState("");
   const [dialogOpen, setDialogOpen] = useState(false);
   const tenants = useApiData("tenants", api.listTenants);
+  const balances = useApiData("platform:whatsapp:balances", whatsAppApi.balances);
+  const balanceOf = new Map((balances.data ?? []).map((b) => [b.tenantId, b]));
   const list = tenants.data ?? [];
   const rows = filterTenants(list, query);
   const locale = localeFor(lang);
@@ -83,6 +86,9 @@ export function SchoolsView() {
                     <th scope="col" className="hidden xl:table-cell">
                       {t("schools.col.trialEnds")}
                     </th>
+                    <th scope="col" className="r hidden md:table-cell">
+                      {t("schools.col.whatsapp")}
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
@@ -127,6 +133,9 @@ export function SchoolsView() {
                       <td className="hidden whitespace-nowrap text-ink-2 xl:table-cell">
                         {tenant.trialEndsAt ? formatDate(tenant.trialEndsAt, locale) : "—"}
                       </td>
+                      <td className="r hidden whitespace-nowrap md:table-cell" data-testid="school-whatsapp">
+                        <WhatsAppLeft balance={balanceOf.get(tenant.id)} />
+                      </td>
                     </tr>
                   ))}
                   {rows.length === 0 ? (
@@ -155,5 +164,23 @@ export function SchoolsView() {
         }}
       />
     </>
+  );
+}
+
+/** A school's WhatsApp in the schools list: messages left on Rapolus WhatsApp (red when low), or its other choice. */
+function WhatsAppLeft({ balance }: { balance: WhatsAppBalance | undefined }) {
+  const { t } = useI18n();
+  if (!balance) return <span className="text-ink-3">—</span>;
+  if (balance.mode === "OFF") return <span className="text-ink-3">{t("schools.whatsapp.off")}</span>;
+  if (balance.mode === "OWN") return <span className="text-ink-2">{t("schools.whatsapp.own")}</span>;
+  return (
+    <span className="inline-flex flex-col items-end">
+      <span className={`num ${balance.credits < WHATSAPP_LOW_BALANCE ? "font-bold text-bad" : ""}`}>
+        {balance.credits.toLocaleString("en-IN")}
+      </span>
+      {balance.packRequestedAt ? (
+        <Pill tone="warn">{t("schools.whatsapp.requested")}</Pill>
+      ) : null}
+    </span>
   );
 }

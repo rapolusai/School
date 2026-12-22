@@ -1,5 +1,6 @@
 package com.akshara.notifications;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -17,4 +18,8 @@ interface WhatsAppSettingsRepository extends JpaRepository<WhatsAppSettings, UUI
     @Query(value = "update notifications.whatsapp_settings set credits = credits - 1, updated_at = now() "
             + "where credits > 0", nativeQuery = true)
     int useCredit();
+
+    /** Every school's choice and balance, for the Super Admin (schools without a row are left out). */
+    @Query(value = "select tenant_id, mode, credits, pack_requested_at from platform.tenant_whatsapp_balances()", nativeQuery = true)
+    List<Object[]> allBalances();
 }

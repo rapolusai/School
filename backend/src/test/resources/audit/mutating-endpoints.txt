@@ -60,6 +60,7 @@ DELETE /api/payroll/runs/{id}/payslips/{payslipId}/tds | audited
 DELETE /api/payroll/settings/pt-slabs/{state} | audited
 DELETE /api/payroll/structures/{id} | audited
 DELETE /api/ptm/bookings/{id} | audited
+DELETE /api/school/profile/logo | audited
 DELETE /api/staff/departments/{id} | audited
 DELETE /api/students/{id}/guardians/{guardianId} | audited
 DELETE /api/timetable/assignments/{id} | audited
@@ -148,6 +149,8 @@ POST /api/exams/{examId}/classes/{classId}/date-sheet/publish | audited
 POST /api/exams/{examId}/classes/{classId}/date-sheet/withdraw | audited
 POST /api/exams/{examId}/classes/{classId}/results/publish | audited
 POST /api/exams/{examId}/classes/{classId}/results/withdraw | audited
+POST /api/fees/claims/{id}/confirm | audited
+POST /api/fees/claims/{id}/reject | audited
 POST /api/fees/concessions | audited
 POST /api/fees/concessions/{id}/revoke | audited
 POST /api/fees/heads | audited
@@ -297,6 +300,7 @@ POST /api/me/certificates/requests | audited
 POST /api/me/chat/conversations | audited
 POST /api/me/chat/conversations/{id}/messages | audited
 POST /api/me/chat/conversations/{id}/reports | audited
+POST /api/me/children/{studentId}/fees/claims | audited
 POST /api/me/children/{studentId}/fees/orders | audited
 POST /api/me/children/{studentId}/fees/orders/{orderId}/verify | audited
 POST /api/me/children/{studentId}/gate-passes | audited
@@ -344,6 +348,7 @@ POST /api/platform/billing/schools/{id}/resume | audited
 POST /api/platform/billing/schools/{id}/status | audited
 POST /api/platform/billing/schools/{id}/subscription | audited
 POST /api/platform/billing/schools/{id}/suspend | audited
+POST /api/platform/schools/{id}/whatsapp/credits | audited
 POST /api/platform/tenants | audited
 POST /api/privacy/notice | audited
 POST /api/privacy/requests/{id}/assign | audited
@@ -361,6 +366,7 @@ POST /api/public/schools/{code}/enquiries | audited
 POST /api/public/signup | audited
 POST /api/public/transport/vehicles/{vehicleId}/positions | exempt: a bus GPS position ping (many per minute), kept as the trip track
 POST /api/school-import | audited
+POST /api/school/profile/logo | audited
 POST /api/staff | audited
 POST /api/staff-attendance/me/check-in | audited
 POST /api/staff-attendance/me/check-out | audited
@@ -388,6 +394,8 @@ POST /api/transport/trips/{id}/positions | exempt: a bus GPS position ping (many
 POST /api/transport/vehicles | audited
 POST /api/transport/vehicles/{id}/device-token | audited
 POST /api/users | audited
+POST /api/whatsapp/outbox/{id}/sent | audited
+POST /api/whatsapp/pack-request | audited
 PUT /api/academics/classes/{id} | audited
 PUT /api/academics/classes/{id}/subjects | audited
 PUT /api/academics/sections/{id} | audited
@@ -433,6 +441,7 @@ PUT /api/exams/{examId}/classes/{classId}/papers | audited
 PUT /api/exams/{id} | audited
 PUT /api/fees/heads/{id} | audited
 PUT /api/fees/late-fee-rule | audited
+PUT /api/fees/payment-settings | audited
 PUT /api/fees/structures/{id} | audited
 PUT /api/frontoffice/blocklist/{id} | audited
 PUT /api/frontoffice/calls/{id} | audited
@@ -532,12 +541,4 @@ PUT /api/transport/routes/{id}/stops | audited
 PUT /api/transport/settings | audited
 PUT /api/transport/trips/{id}/students/{studentId} | audited
 PUT /api/transport/vehicles/{id} | audited
-DELETE /api/school/profile/logo | audited
-POST /api/school/profile/logo | audited
-PUT /api/fees/payment-settings | audited
-POST /api/me/children/{studentId}/fees/claims | audited
-POST /api/fees/claims/{id}/confirm | audited
-POST /api/fees/claims/{id}/reject | audited
 PUT /api/whatsapp | audited
-POST /api/whatsapp/outbox/{id}/sent | audited
-POST /api/platform/schools/{id}/whatsapp/credits | audited

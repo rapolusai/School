@@ -51,7 +51,17 @@ export type WhatsAppSettings = {
   packMessages: number;
   packPricePaise: number;
   waitingInOutbox: number;
+  /** Below this many messages left, admins are warned to buy a pack. */
+  lowBalance: number;
+  /** When an admin last asked Rapolus for a pack (cleared once a pack is added). */
+  packRequestedAt: string | null;
 };
+
+/** Below this many messages left a school counts as low (the API sends its own value as lowBalance too). */
+export const WHATSAPP_LOW_BALANCE = 50;
+
+/** A school's WhatsApp choice and balance, as the Super Admin's schools list shows it. */
+export type WhatsAppBalance = { tenantId: string; mode: WhatsAppMode; credits: number; packRequestedAt: string | null };
 export type OutboxItem = {
   id: string;
   createdAt: string;
@@ -83,6 +93,8 @@ export const whatsAppApi = {
   settings: () => apiFetch<WhatsAppSettings>("/api/whatsapp"),
   change: (mode: WhatsAppMode) => apiFetch<WhatsAppSettings>("/api/whatsapp", { method: "PUT", body: { mode } }),
   outbox: () => apiFetch<OutboxItem[]>("/api/whatsapp/outbox"),
+  requestPack: () => apiFetch<WhatsAppSettings>("/api/whatsapp/pack-request", { method: "POST" }),
+  balances: () => apiFetch<WhatsAppBalance[]>("/api/platform/whatsapp/balances"),
   sent: (messageId: string) => apiFetch<void>(`/api/whatsapp/outbox/${id(messageId)}/sent`, { method: "POST" }),
   platform: (tenantId: string) => apiFetch<WhatsAppSettings>(`/api/platform/schools/${id(tenantId)}/whatsapp`),
   addCredits: (tenantId: string, messages: number) =>

@@ -39,6 +39,9 @@ class WhatsAppSettings extends AssignedIdEntity {
     @Column(nullable = false)
     private int credits;
 
+    /** When an admin last asked Rapolus for a pack; cleared when one is added. */
+    private Instant packRequestedAt;
+
     @Column(nullable = false)
     private Instant createdAt;
 
@@ -72,6 +75,15 @@ class WhatsAppSettings extends AssignedIdEntity {
 
     void addCredits(int messages) {
         this.credits = Math.addExact(credits, messages);
+        this.packRequestedAt = null;
+    }
+
+    void requestPack() {
+        this.packRequestedAt = Instant.now();
+    }
+
+    Instant getPackRequestedAt() {
+        return packRequestedAt;
     }
 
     @Override

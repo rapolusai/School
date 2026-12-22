@@ -1,7 +1,7 @@
 "use client";
 
-import { Check, MessageCircle, Send } from "lucide-react";
-import { useState } from "react";
+import { Check, MessageCircle, Send, SkipForward, Square } from "lucide-react";
+import { useEffect, useState } from "react";
 import { TextField } from "@/components/ui/field";
 import { ErrorState, FormAlert, LoadingRows } from "@/components/ui/states";
 import { useToast } from "@/components/ui/toast";
@@ -9,10 +9,11 @@ import { toApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { waLink, whatsAppApi, type WhatsAppMode } from "@/lib/direct-pay-api";
 import { errorMessage } from "@/lib/error-message";
-import { formatDateTime, formatPaise } from "@/lib/format";
+import { formatDate, formatDateTime, formatPaise } from "@/lib/format";
 import { localeFor, useI18n } from "@/lib/i18n";
 import { hasPermission, PERMISSIONS } from "@/lib/permissions";
 import { useApiData } from "@/lib/use-api-data";
+import { setWhatsAppBalance } from "./whatsapp-credits";
 
 const MODES: WhatsAppMode[] = ["OFF", "OWN", "RAPOLUS"];
 
@@ -29,6 +30,66 @@ export function WhatsAppCard() {
     whatsAppApi.outbox);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
+  // "Send one by one": the outbox ids still to go in this run, and how many were sent or skipped.
+  const [run, setRun] = useState<{ queue: string[]; done: number; total: number } | null>(null);
+  const tenantId = me?.tenant?.id ?? null;
+
+  // Keep the top-bar balance and the low-balance banner in step with this page.
+  useEffect(() => {
+    if (tenantId && settings.data && canManage) setWhatsAppBalance(tenantId, settings.data);
+  }, [tenantId, settings.data, canManage]);
+
+  const requestPack = async () => {
+    setBusy("pack");
+    setError(null);
+    try {
+      await whatsAppApi.requestPack();
+      toast(t("whatsapp.packRequestSent"));
+      settings.reload();
+    } catch (caught) {
+      setError(errorMessage(toApiError(caught), t));
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const items = outbox.data ?? [];
+  const current = run ? items.find((item) => item.id === run.queue[0]) ?? null : null;
+  const openInWhatsApp = (itemId: string | undefined) => {
+    const item = items.find((i) => i.id === itemId);
+    // Opened from the tap itself, so the browser lets the new tab (or the WhatsApp app on a phone) open.
+    if (item) window.open(waLink(item.phone, item.text), "_blank", "noopener,noreferrer");
+  };
+  const startRun = () => {
+    if (items.length === 0) return;
+    setRun({ queue: items.map((i) => i.id), done: 0, total: items.length });
+    openInWhatsApp(items[0].id);
+  };
+  const advance = async (sent: boolean) => {
+    if (!run) return;
+    const [head, ...rest] = run.queue;
+    if (sent && head) {
+      setBusy(head);
+      setError(null);
+      try {
+        await whatsAppApi.sent(head);
+      } catch (caught) {
+        setError(errorMessage(toApiError(caught), t));
+        setBusy(null);
+        return;
+      }
+      setBusy(null);
+    }
+    const next = { queue: rest, done: run.done + 1, total: run.total };
+    setRun(next);
+    if (rest.length > 0) openInWhatsApp(rest[0]);
+    else {
+      toast(t("whatsapp.allDone"));
+      setRun(null);
+    }
+    outbox.reload();
+    settings.reload();
+  };
 
   const change = async (next: WhatsAppMode) => {
     if (next === mode) return;
@@ -105,11 +166,74 @@ export function WhatsAppCard() {
               })}
             </p>
           ) : null}
+          {mode === "RAPOLUS" && canManage ? (
+            settings.data.packRequestedAt ? (
+              <p className="text-sm text-ink-2" data-testid="whatsapp-pack-requested">
+                {t("whatsapp.packRequested", { date: formatDate(settings.data.packRequestedAt, locale) })}
+              </p>
+            ) : (
+              <div>
+                <button
+                  type="button"
+                  className={`btn btn-sm${settings.data.credits < settings.data.lowBalance ? " btn-primary" : ""}`}
+                  onClick={requestPack}
+                  disabled={busy === "pack"}
+                  data-testid="whatsapp-request-pack"
+                >
+                  {t("whatsapp.requestPack", {
+                    pack: settings.data.packMessages.toLocaleString("en-IN"),
+                    price: formatPaise(settings.data.packPricePaise),
+                  })}
+                </button>
+              </div>
+            )
+          ) : null}
           {outbox.data ? (
             <div data-testid="whatsapp-outbox">
               <h3 className="mb-1 text-[15px] font-semibold">
                 {t("whatsapp.outbox", { count: outbox.data.length })}
               </h3>
+              {outbox.data.length > 0 && !run ? (
+                <div className="mb-2 flex flex-wrap items-center gap-2">
+                  <button type="button" className="btn btn-primary" onClick={startRun} data-testid="whatsapp-one-by-one">
+                    <Send size={16} aria-hidden="true" />
+                    {t("whatsapp.oneByOne")}
+                  </button>
+                  <span className="text-[12.5px] text-ink-2">{t("whatsapp.oneByOneHint")}</span>
+                </div>
+              ) : null}
+              {run && current ? (
+                <div className="mb-2 rounded-xl border border-brand bg-brand/5 p-3" data-testid="whatsapp-run" aria-live="polite">
+                  <p className="text-sm font-semibold">
+                    {t("whatsapp.progress", { done: run.done, total: run.total })} ·{" "}
+                    {current.recipientName ?? current.phone}
+                  </p>
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      className="btn btn-primary"
+                      onClick={() => advance(true)}
+                      disabled={busy === current.id}
+                      data-testid="whatsapp-sent-next"
+                    >
+                      <Check size={16} aria-hidden="true" />
+                      {t("whatsapp.sentNext")}
+                    </button>
+                    <button type="button" className="btn" onClick={() => advance(false)} disabled={busy === current.id}>
+                      <SkipForward size={16} aria-hidden="true" />
+                      {t("whatsapp.skip")}
+                    </button>
+                    <button type="button" className="btn" onClick={() => openInWhatsApp(current.id)}>
+                      <Send size={16} aria-hidden="true" />
+                      {t("whatsapp.open")}
+                    </button>
+                    <button type="button" className="btn" onClick={() => setRun(null)}>
+                      <Square size={16} aria-hidden="true" />
+                      {t("whatsapp.stop")}
+                    </button>
+                  </div>
+                </div>
+              ) : null}
               {outbox.data.length === 0 ? (
                 <p className="text-sm text-ink-3">{t("whatsapp.outboxEmpty")}</p>
               ) : (
@@ -196,6 +320,11 @@ export function PlatformWhatsAppCard({ tenantId }: { tenantId: string }) {
             {t(`whatsapp.mode.${settings.data.mode}`)} ·{" "}
             {t("whatsapp.platform.balance", { count: settings.data.credits.toLocaleString("en-IN") })}
           </p>
+          {settings.data.packRequestedAt ? (
+            <p className="alert alert-warn text-sm" data-testid="platform-pack-requested">
+              {t("whatsapp.packRequested", { date: formatDate(settings.data.packRequestedAt) })}
+            </p>
+          ) : null}
           <form className="flex flex-wrap items-end gap-2" onSubmit={add} noValidate>
             <FormAlert message={error} />
             <TextField
