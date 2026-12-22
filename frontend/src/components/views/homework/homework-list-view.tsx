@@ -1,6 +1,6 @@
 "use client";
 
-import { BellRing, Paperclip, Plus } from "lucide-react";
+import { BellRing, Paperclip, Plus, Printer } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useState } from "react";
@@ -110,6 +110,11 @@ export function HomeworkListView() {
         title={t("homework.title")}
         actions={
           canSet ? (
+            <>
+            <Link href="/app/homework/sheet" className="btn">
+              <Printer size={18} aria-hidden="true" />
+              {t("homework.sheet.open")}
+            </Link>
             <button
               type="button"
               className="btn btn-primary"
@@ -121,6 +126,7 @@ export function HomeworkListView() {
               <Plus size={18} aria-hidden="true" />
               {t("homework.set")}
             </button>
+            </>
           ) : null
         }
       />

@@ -3288,6 +3288,35 @@
   .hw-tracker-row > div:last-child {
     margin-left: auto;
   }
+  .seg-sm label {
+    padding: 4px 9px;
+    font-size: 12.5px;
+    min-height: 30px;
+  }
+  .seg-sm label[data-mark="HANDED_IN"]:has(input:checked) {
+    background: var(--good-soft, var(--surface));
+    color: var(--good, var(--ink));
+  }
+  .seg-sm label[data-mark="NOT_DONE"]:has(input:checked),
+  .seg-sm label[data-mark="NEEDS_REDO"]:has(input:checked) {
+    background: var(--bad-soft, var(--surface));
+    color: var(--bad, var(--ink));
+  }
+  .hw-markbar {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface);
+    box-shadow: var(--shadow);
+  }
   .hw-review {
     display: flex;
     flex-direction: column;

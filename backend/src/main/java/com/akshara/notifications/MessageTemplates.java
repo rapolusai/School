@@ -46,6 +46,9 @@ public final class MessageTemplates {
     /** Sent the evening before homework is due, to the contacts of students who have not submitted it. */
     public static final String HOMEWORK_DUE = "homework.due";
 
+    /** Sent to a student's primary contact when the teacher marks homework "not done" (if the school opts in). */
+    public static final String HOMEWORK_NOT_DONE = "homework.not_done";
+
     /** Sent to a student's primary contact when a library book is overdue (weekly, if the school opts in). */
     public static final String LIBRARY_OVERDUE = "library.overdue";
 
@@ -191,6 +194,12 @@ public final class MessageTemplates {
                     HINDI, "प्रिय {guardian}, {student} ({class}) ने {school} का {subject} गृहकार्य \"{title}\" अभी "
                             + "तक जमा नहीं किया है। अंतिम तिथि {date} है।",
                     TELUGU, "ప్రియమైన {guardian}, {student} ({class}) {school} {subject} హోంవర్క్ \"{title}\" ఇంకా సమర్పించలేదు. గడువు తేదీ {date}.")),
+            Map.entry(HOMEWORK_NOT_DONE, Map.of(
+                    ENGLISH, "Dear {guardian}, {student} ({class}) did not do the {subject} homework \"{title}\" "
+                            + "due on {date} at {school}. Please help them finish it.",
+                    HINDI, "प्रिय {guardian}, {student} ({class}) ने {school} का {subject} गृहकार्य \"{title}\" "
+                            + "नहीं किया, जिसकी अंतिम तिथि {date} थी। कृपया इसे पूरा करने में मदद करें।",
+                    TELUGU, "ప్రియమైన {guardian}, {student} ({class}) {school} {subject} హోంవర్క్ \"{title}\" చేయలేదు. గడువు తేదీ {date}. దయచేసి పూర్తి చేయడానికి సహాయం చేయండి.")),
             Map.entry(LIBRARY_OVERDUE, Map.of(
                     ENGLISH, "Dear {guardian}, {student} has not yet returned the library book \"{title}\" to "
                             + "{school}. It was due on {date}. Please return it soon; a fine applies for late days.",

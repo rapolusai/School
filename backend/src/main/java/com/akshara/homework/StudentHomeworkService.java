@@ -59,10 +59,13 @@ public class StudentHomeworkService {
     private final FileStore files;
     private final HomeworkService staff;
     private final AuditService audit;
+    private final ExtensionRepository extensions;
 
     StudentHomeworkService(HomeworkRepository homework, HomeworkSectionRepository links,
             SubmissionRepository submissions, AcademicsDirectory academics, StudentService students,
-            StudentRoster roster, FileStore files, HomeworkService staff, AuditService audit) {
+            StudentRoster roster, FileStore files, HomeworkService staff, AuditService audit,
+            ExtensionRepository extensions) {
+        this.extensions = extensions;
         this.homework = homework;
         this.links = links;
         this.submissions = submissions;
@@ -125,6 +128,9 @@ public class StudentHomeworkService {
         Map<UUID, List<StoredFileInfo>> attachments = files.list(HomeworkService.MODULE, HomeworkService.HOMEWORK_FILE,
                 ids);
         Map<UUID, String> subjects = staff.subjectNames();
+        Map<UUID, LocalDate> due = ids.isEmpty() ? Map.of()
+                : extensions.findByStudentIdAndHomeworkIdIn(learner.id(), ids).stream()
+                        .collect(Collectors.toMap(Extension::getHomeworkId, Extension::getDueOn));
         Comparator<Homework> order = Comparator
                 .comparing((Homework h) -> h.getDueOn().isBefore(today))
                 .thenComparing(h -> h.getDueOn().isBefore(today) ? today.toEpochDay() - h.getDueOn().toEpochDay()
@@ -136,7 +142,8 @@ public class StudentHomeworkService {
                     h.getAssignedOn(), h.getDueOn(), h.isOnlineSubmission(),
                     attachments.getOrDefault(h.getId(), List.of()).size(),
                     s == null ? PENDING : s.getStatus().name(), s != null && s.isLate(),
-                    s == null && h.getDueOn().isBefore(today), s == null ? null : s.getSubmittedAt(),
+                    s == null && due.getOrDefault(h.getId(), h.getDueOn()).isBefore(today),
+                    s == null ? null : s.getSubmittedAt(),
                     s == null ? null : s.getGrade());
         }).toList();
         return new StudentHomework(learner.id(), learner.name(), learner.section().id(), learner.section().label(),
@@ -190,15 +197,18 @@ public class StudentHomeworkService {
         SubmissionView view = sub == null ? null : new SubmissionView(sub.getId(), sub.getBody(),
                 files.list(HomeworkService.submissionFiles(sub.getId())).stream().map(FileRef::of).toList(),
                 sub.getSubmittedAt(), sub.isLate(), sub.getAttempts(), sub.getStatus(), sub.getGrade(),
-                sub.getRemark(), sub.getReviewedByName(), sub.getReviewedAt());
-        boolean canSubmit = self && hw.isOnlineSubmission()
+                sub.getRemark(), sub.getReviewedByName(), sub.getReviewedAt(), sub.getHandedIn(),
+                sub.getSubmittedByName());
+        // A parent may hand in for a child too: many children have no phone of their own.
+        boolean canSubmit = hw.isOnlineSubmission()
                 && (sub == null || sub.getStatus() != SubmissionStatus.REVIEWED);
+        LocalDate dueOn = staff.dueFor(hw, learner.id());
         return new StudentHomeworkDetail(hw.getId(), learner.id(), learner.name(), hw.getTitle(), hw.getInstructions(),
                 hw.getSubjectId(), staff.subjectNames().get(hw.getSubjectId()), hw.getAssignedOn(), hw.getDueOn(),
                 hw.isOnlineSubmission(),
                 files.list(HomeworkService.homeworkFiles(hw.getId())).stream().map(FileRef::of).toList(),
-                hw.getCreatedByName(), view, canSubmit, sub == null && hw.getDueOn().isBefore(today), MAX_FILES,
-                FileUploads.MAX_BYTES, today);
+                hw.getCreatedByName(), view, canSubmit, sub == null && dueOn.isBefore(today), MAX_FILES,
+                FileUploads.MAX_BYTES, today, dueOn.equals(hw.getDueOn()) ? null : dueOn);
     }
 
     // ------------------------------------------------------------------ submitting
@@ -210,8 +220,19 @@ public class StudentHomeworkService {
     public StudentHomeworkDetail submit(UUID userId, UUID homeworkId, String text, Collection<UUID> keepFileIds,
             List<IncomingFile> newFiles, Actor by, Instant at) {
         TenantContext.require();
+        return submit(student(userId), true, homeworkId, text, keepFileIds, newFiles, by, at);
+    }
+
+    /** A parent hands in a child's homework (a photo of the notebook, usually) from the parent's own sign-in. */
+    public StudentHomeworkDetail submitForChild(UUID userId, UUID studentId, UUID homeworkId, String text,
+            Collection<UUID> keepFileIds, List<IncomingFile> newFiles, Actor by, Instant at) {
+        TenantContext.require();
+        return submit(child(userId, studentId), false, homeworkId, text, keepFileIds, newFiles, by, at);
+    }
+
+    private StudentHomeworkDetail submit(Learner learner, boolean self, UUID homeworkId, String text,
+            Collection<UUID> keepFileIds, List<IncomingFile> newFiles, Actor by, Instant at) {
         LocalDate day = LocalDate.ofInstant(at, HomeworkService.INDIA);
-        Learner learner = student(userId);
         Homework hw = find(learner, homeworkId, day);
         if (!hw.isOnlineSubmission()) {
             String detail = "This homework is handed in at school, not online.";
@@ -235,15 +256,16 @@ public class StudentHomeworkService {
         if (body.isEmpty() && kept.isEmpty() && added.isEmpty()) {
             throw ApiException.badRequest("Write your answer or attach a file.", "text");
         }
-        boolean late = day.isAfter(hw.getDueOn());
+        boolean late = day.isAfter(staff.dueFor(hw, learner.id()));
         boolean first = sub == null;
         if (first) {
             sub = submissions.saveAndFlush(new Submission(homeworkId, learner.id(), body.isEmpty() ? null : body,
                     late, by.id(), at));
         } else {
             sub.resubmit(body.isEmpty() ? null : body, late, by.id(), at);
-            submissions.saveAndFlush(sub);
         }
+        sub.sentBy(self ? Submission.APP : Submission.PARENT, by.name());
+        submissions.saveAndFlush(sub);
         for (StoredFileInfo f : previous) {
             if (!keep.contains(f.id())) {
                 files.delete(HomeworkService.submissionFiles(sub.getId()), f.id());
@@ -258,8 +280,9 @@ public class StudentHomeworkService {
         details.put("attempt", sub.getAttempts());
         details.put("late", late);
         details.put("files", kept.size() + added.size());
+        details.put("by", self ? "student" : "parent");
         audit.record(by, "homework.submitted", "submission", sub.getId(), details);
-        return detail(learner, hw, day, true);
+        return detail(learner, hw, day, self);
     }
 
     /** For file access: the student behind a sign-in, if any. */

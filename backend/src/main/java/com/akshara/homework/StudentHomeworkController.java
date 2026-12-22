@@ -70,6 +70,24 @@ public class StudentHomeworkController {
         return learners.childHomework(CurrentUser.requireId(), studentId, HomeworkService.today());
     }
 
+    /** A parent hands in a child's homework (multipart, like the student's own: "text", "files", "keepFileIds"). */
+    @PostMapping(value = "/api/me/children/{studentId}/homework/{id}/submission",
+            consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PreAuthorize("hasAuthority('child.view')")
+    public StudentHomeworkDetail submitForChild(@PathVariable UUID studentId, @PathVariable UUID id,
+            @RequestParam(required = false) String text,
+            @RequestParam(name = "files", required = false) List<MultipartFile> files,
+            @RequestParam(name = "keepFileIds", required = false) List<UUID> keepFileIds) {
+        List<MultipartFile> parts = files == null ? List.of()
+                : files.stream().filter(f -> f != null && !f.isEmpty()).toList();
+        if (parts.size() > StudentHomeworkService.MAX_FILES) {
+            throw ApiException.badRequest("Attach at most " + StudentHomeworkService.MAX_FILES + " files.", "files");
+        }
+        List<IncomingFile> incoming = parts.stream().map(f -> FileUploads.read(f, "files")).toList();
+        return learners.submitForChild(CurrentUser.requireId(), studentId, id, text, keepFileIds, incoming,
+                HomeworkController.actor(), Instant.now());
+    }
+
     @GetMapping("/api/me/children/{studentId}/homework/{id}")
     @PreAuthorize("hasAuthority('child.view')")
     public StudentHomeworkDetail childDetail(@PathVariable UUID studentId, @PathVariable UUID id) {

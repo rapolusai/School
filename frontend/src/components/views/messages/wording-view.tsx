@@ -28,6 +28,7 @@ const NAMES: Record<string, string> = {
   "health.sent_home": "Sent home from the infirmary",
   "homework.assigned": "New homework",
   "homework.due": "Homework not submitted",
+  "homework.not_done": "Homework marked not done",
   "hostel.pass_decided": "Hostel leave decided",
   "hostel.roll_call_absent": "Missed hostel roll call",
   "lessons.online_test": "New online test (to parent)",

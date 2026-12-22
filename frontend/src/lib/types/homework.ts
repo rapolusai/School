@@ -25,6 +25,8 @@ export type HomeworkCounts = {
   reviewed: number;
   needsRedo: number;
   waiting: number;
+  /** Marked "not done" by the teacher. */
+  notDone: number;
 };
 
 export type HomeworkRow = {
@@ -86,7 +88,33 @@ export type HomeworkRequest = {
 };
 
 export const SUBMISSION_STATUSES = ["SUBMITTED", "REVIEWED", "NEEDS_REDO"] as const;
-export type SubmissionStatus = (typeof SUBMISSION_STATUSES)[number];
+/** NOT_DONE: the teacher recorded in class that the student did not do it. */
+export type SubmissionStatus = (typeof SUBMISSION_STATUSES)[number] | "NOT_DONE";
+
+/** How work reached the teacher: the student's sign-in, a parent's, or the notebook in class. */
+export type HandedIn = "APP" | "PARENT" | "CLASS";
+
+/** What a teacher marks in class. CLEAR removes a mark made in class. */
+export type ClassMark = "HANDED_IN" | "NEEDS_REDO" | "NOT_DONE" | "CLEAR";
+
+export type ClassMarkRequest = { marks: { studentId: string; mark: ClassMark; remark?: string | null }[] };
+
+export type HomeworkSheet = {
+  sectionId: string;
+  sectionLabel: string;
+  from: PlainDate;
+  to: PlainDate;
+  schoolName: string;
+  items: {
+    id: string;
+    subjectName: string;
+    title: string;
+    instructions: string | null;
+    assignedOn: PlainDate;
+    dueOn: PlainDate;
+    onlineSubmission: boolean;
+  }[];
+};
 
 export type TrackerRow = {
   studentId: string;
@@ -107,6 +135,13 @@ export type TrackerRow = {
   remark: string | null;
   reviewedByName: string | null;
   reviewedAt: string | null;
+  handedIn: HandedIn | null;
+  submittedByName: string | null;
+  /** The student's own later due date. */
+  extendedTo: PlainDate | null;
+  extensionReason: string | null;
+  /** Absent or on leave on the due date (from attendance). */
+  absentOnDue: boolean;
 };
 
 export type HomeworkTracker = { homework: HomeworkDetail; counts: HomeworkCounts; rows: TrackerRow[] };
@@ -127,6 +162,8 @@ export type SubmissionView = {
   remark: string | null;
   reviewedByName: string | null;
   reviewedAt: string | null;
+  handedIn: HandedIn;
+  submittedByName: string | null;
 };
 
 export type StudentHomeworkRow = {
@@ -174,4 +211,6 @@ export type StudentHomeworkDetail = {
   maxFiles: number;
   maxFileBytes: number;
   today: PlainDate;
+  /** The student's own later due date, when the teacher gave one. */
+  extendedTo: PlainDate | null;
 };

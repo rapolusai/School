@@ -44,11 +44,11 @@ public final class HomeworkViews {
     }
 
     /**
-     * How a homework is going: students in its sections, how many submitted (late among them), have not submitted,
-     * were reviewed, were asked to redo, and are waiting for review.
+     * How a homework is going: students in its sections, how many submitted (late among them), have nothing recorded
+     * yet, were reviewed, were asked to redo, are waiting for review, and did not do it (recorded by the teacher).
      */
     public record Counts(int students, int submitted, int late, int missing, int reviewed, int needsRedo,
-            int waiting) {
+            int waiting, int notDone) {
     }
 
     public record HomeworkRow(UUID id, String title, UUID subjectId, String subjectName, List<SectionRef> sections,
@@ -65,11 +65,25 @@ public final class HomeworkViews {
             boolean canEdit, boolean canDelete, LocalDate today) {
     }
 
-    /** One student on the tracker. {@code status} is MISSING when nothing has been submitted. */
+    /**
+     * One student on the tracker. {@code status} is MISSING when nothing has been recorded. {@code handedIn}: APP,
+     * PARENT or CLASS. {@code extendedTo}: the student's own later due date. {@code absentOnDue}: absent or on leave on
+     * the due date (from attendance).
+     */
     public record TrackerRow(UUID studentId, String fullName, String admissionNo, Integer rollNo, UUID sectionId,
             String sectionLabel, String status, UUID submissionId, Instant submittedAt, boolean late, int attempts,
             String body, List<FileRef> files, String grade, String remark, String reviewedByName,
-            Instant reviewedAt) {
+            Instant reviewedAt, String handedIn, String submittedByName, LocalDate extendedTo, String extensionReason,
+            boolean absentOnDue) {
+    }
+
+    /** One week's homework of a section, to print for the school diary. */
+    public record SheetRow(UUID id, String subjectName, String title, String instructions, LocalDate assignedOn,
+            LocalDate dueOn, boolean onlineSubmission) {
+    }
+
+    public record Sheet(UUID sectionId, String sectionLabel, LocalDate from, LocalDate to, String schoolName,
+            List<SheetRow> items) {
     }
 
     public record Tracker(HomeworkDetail homework, Counts counts, List<TrackerRow> rows) {
@@ -77,7 +91,7 @@ public final class HomeworkViews {
 
     public record SubmissionView(UUID id, String body, List<FileRef> files, Instant submittedAt, boolean late,
             int attempts, SubmissionStatus status, String grade, String remark, String reviewedByName,
-            Instant reviewedAt) {
+            Instant reviewedAt, String handedIn, String submittedByName) {
     }
 
     /** A homework on a student's (or their parent's) list. {@code status} is PENDING until something is sent. */
@@ -93,7 +107,8 @@ public final class HomeworkViews {
     public record StudentHomeworkDetail(UUID id, UUID studentId, String studentName, String title,
             String instructions, UUID subjectId, String subjectName, LocalDate assignedOn, LocalDate dueOn,
             boolean onlineSubmission, List<FileRef> attachments, String createdByName, SubmissionView submission,
-            boolean canSubmit, boolean overdue, int maxFiles, int maxFileBytes, LocalDate today) {
+            boolean canSubmit, boolean overdue, int maxFiles, int maxFileBytes, LocalDate today,
+            LocalDate extendedTo) {
     }
 
     public record HomeworkSettingsView(boolean remindersEnabled) {

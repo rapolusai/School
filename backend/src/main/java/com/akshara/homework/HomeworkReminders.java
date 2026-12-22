@@ -50,11 +50,13 @@ class HomeworkReminders {
     private final AcademicsDirectory academics;
     private final AcademicsService academicsService;
     private final TenantDirectory tenants;
+    private final ExtensionRepository extensions;
 
     HomeworkReminders(HomeworkSettingsRepository settings, HomeworkRepository homework, HomeworkSectionRepository links,
             SubmissionRepository submissions, NotificationQueue queue, NotificationSettingsService messageSettings,
             StudentRoster roster, AcademicsDirectory academics, AcademicsService academicsService,
-            TenantDirectory tenants) {
+            TenantDirectory tenants, ExtensionRepository extensions) {
+        this.extensions = extensions;
         this.settings = settings;
         this.homework = homework;
         this.links = links;
@@ -75,6 +77,19 @@ class HomeworkReminders {
         return "homework-due:" + homeworkId + ":" + studentId;
     }
 
+    static String notDoneKey(UUID homeworkId, UUID studentId) {
+        return "homework-not-done:" + homeworkId + ":" + studentId;
+    }
+
+    /** Tells the student's parent that the teacher marked the homework not done. Once per homework and student. */
+    int onNotDone(Homework hw, SectionInfo section, RosterStudent student, Instant at) {
+        if (!enabled() || section == null) {
+            return 0;
+        }
+        return send(MessageTemplates.HOMEWORK_NOT_DONE, hw, section, List.of(student),
+                notDoneKey(hw.getId(), student.id()), at);
+    }
+
     boolean enabled() {
         return settings.findFirstBy().map(HomeworkSettings::isRemindersEnabled).orElse(false);
     }
@@ -87,7 +102,7 @@ class HomeworkReminders {
         int queued = 0;
         for (SectionInfo section : sections) {
             List<RosterStudent> students = roster.activeInSection(hw.getAcademicYearId(), section.id());
-            queued += send(MessageTemplates.HOMEWORK_ASSIGNED, hw, section, students, true, at);
+            queued += send(MessageTemplates.HOMEWORK_ASSIGNED, hw, section, students, "", at);
         }
         return queued;
     }
@@ -104,7 +119,9 @@ class HomeworkReminders {
         int queued = 0;
         for (Homework hw : homework.findDueWithoutReminder(dueOn)) {
             Set<UUID> submitted = submissions.findByHomeworkId(hw.getId()).stream().map(Submission::getStudentId)
-                    .collect(Collectors.toSet());
+                    .collect(Collectors.toCollection(java.util.HashSet::new));
+            // Students with their own later due date are reminded on that date's eve, not this one.
+            extensions.findByHomeworkId(hw.getId()).forEach(e -> submitted.add(e.getStudentId()));
             for (HomeworkSection link : links.findByHomeworkId(hw.getId())) {
                 SectionInfo section = academics.section(link.getSectionId()).orElse(null);
                 if (section == null) {
@@ -113,7 +130,7 @@ class HomeworkReminders {
                 List<RosterStudent> waiting = roster.activeInSection(hw.getAcademicYearId(), section.id()).stream()
                         .filter(s -> !submitted.contains(s.id()))
                         .toList();
-                queued += send(MessageTemplates.HOMEWORK_DUE, hw, section, waiting, false, at);
+                queued += send(MessageTemplates.HOMEWORK_DUE, hw, section, waiting, null, at);
             }
             hw.dueReminderSent(at);
         }
@@ -122,7 +139,7 @@ class HomeworkReminders {
     }
 
     private int send(String template, Homework hw, SectionInfo section, List<RosterStudent> students,
-            boolean assigned, Instant at) {
+            String fixedKey, Instant at) {
         if (students.isEmpty()) {
             return 0;
         }
@@ -145,7 +162,8 @@ class HomeworkReminders {
             params.put("subject", subject);
             params.put("title", hw.getTitle());
             params.put("date", hw.getDueOn().toString());
-            String key = assigned ? assignedKey(hw.getId(), student.id()) : dueKey(hw.getId(), student.id());
+            String key = fixedKey == null ? dueKey(hw.getId(), student.id())
+                    : fixedKey.isEmpty() ? assignedKey(hw.getId(), student.id()) : fixedKey;
             Recipient recipient = Recipient.phone(school.absenceAlertChannel(), contact.phone(), contact.name(),
                     Map.of("guardian", contact.name()), key);
             queued += (int) queue.enqueue(template, school.alertLanguage(), params,

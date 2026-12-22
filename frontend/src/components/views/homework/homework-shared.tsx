@@ -13,6 +13,7 @@ export const HOMEWORK_STATUS_LABEL: Record<AnyStatus, MessageKey> = {
   SUBMITTED: "homework.status.SUBMITTED",
   REVIEWED: "homework.status.REVIEWED",
   NEEDS_REDO: "homework.status.NEEDS_REDO",
+  NOT_DONE: "homework.status.NOT_DONE",
 };
 
 const TONES: Record<AnyStatus, PillTone> = {
@@ -21,6 +22,7 @@ const TONES: Record<AnyStatus, PillTone> = {
   SUBMITTED: "info",
   REVIEWED: "good",
   NEEDS_REDO: "bad",
+  NOT_DONE: "bad",
 };
 
 export function StatusPill({ status, late = false }: { status: AnyStatus; late?: boolean }) {
@@ -62,6 +64,7 @@ export function dueTone(dueOn: string, today: string): PillTone {
 export function countsText(t: Translate, counts: HomeworkCounts): string {
   const parts = [t("homework.counts.submitted", { submitted: counts.submitted, students: counts.students })];
   if (counts.late > 0) parts.push(t("homework.counts.late", { count: counts.late }));
+  if (counts.notDone > 0) parts.push(t("homework.counts.notDone", { count: counts.notDone }));
   if (counts.missing > 0) parts.push(t("homework.counts.missing", { count: counts.missing }));
   if (counts.waiting > 0) parts.push(t("homework.counts.waiting", { count: counts.waiting }));
   return parts.join(" · ");

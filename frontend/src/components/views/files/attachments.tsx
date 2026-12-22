@@ -1,11 +1,12 @@
 "use client";
 
-import { Download, FileText, Paperclip, X } from "lucide-react";
+import { Camera, Download, FileText, Paperclip, X } from "lucide-react";
 import { useId, useRef, useState } from "react";
 import { toApiError } from "@/lib/api";
 import { errorMessage } from "@/lib/error-message";
 import { downloadFile, FILE_ACCEPT, fileProblem, formatBytes, MAX_FILE_BYTES, type FileProblem } from "@/lib/files-api";
 import { useI18n, type MessageKey } from "@/lib/i18n";
+import { shrinkImages } from "@/lib/image-shrink";
 import type { FileRef } from "@/lib/types";
 
 const PROBLEM: Record<FileProblem, MessageKey> = {
@@ -78,9 +79,15 @@ export function FilePicker({
   label,
   error,
   name = "files",
+  shrink = false,
+  camera = false,
 }: {
   files: File[];
   onChange: (files: File[]) => void;
+  /** Shrink photos before they are added (phone pictures of a notebook). */
+  shrink?: boolean;
+  /** Also offer a "Take photo" button that opens the phone's camera. */
+  camera?: boolean;
   /** How many more files may be added. */
   max: number;
   maxBytes?: number;
@@ -93,11 +100,28 @@ export function FilePicker({
   const input = useRef<HTMLInputElement>(null);
   const [refused, setRefused] = useState<string[]>([]);
 
+  const cameraInput = useRef<HTMLInputElement>(null);
+  const [preparing, setPreparing] = useState(false);
+
   const add = (picked: FileList | null) => {
     if (!picked) return;
+    const chosen = Array.from(picked);
+    if (input.current) input.current.value = "";
+    if (cameraInput.current) cameraInput.current.value = "";
+    if (!shrink) {
+      check(chosen);
+      return;
+    }
+    setPreparing(true);
+    void shrinkImages(chosen)
+      .then(check)
+      .finally(() => setPreparing(false));
+  };
+
+  const check = (chosen: File[]) => {
     const accepted: File[] = [];
     const problems: string[] = [];
-    for (const file of Array.from(picked)) {
+    for (const file of chosen) {
       const problem = fileProblem(file, maxBytes);
       if (problem) problems.push(t(PROBLEM[problem], { name: file.name }));
       else if (files.length + accepted.length >= max) problems.push(t("files.v.tooMany", { name: file.name, max }));
@@ -105,7 +129,6 @@ export function FilePicker({
     }
     setRefused(problems);
     if (accepted.length) onChange([...files, ...accepted]);
-    if (input.current) input.current.value = "";
   };
 
   return (
@@ -130,8 +153,26 @@ export function FilePicker({
           aria-describedby={`${id}-hint`}
           onChange={(e) => add(e.target.files)}
         />
+        {camera ? (
+          <>
+            <label className={`btn btn-sm${files.length >= max ? " opacity-60" : ""}`} htmlFor={`${id}-camera`}>
+              <Camera size={16} aria-hidden="true" />
+              {t("files.camera")}
+            </label>
+            <input
+              ref={cameraInput}
+              id={`${id}-camera`}
+              type="file"
+              accept="image/*"
+              capture="environment"
+              className="sr-only"
+              disabled={files.length >= max}
+              onChange={(e) => add(e.target.files)}
+            />
+          </>
+        ) : null}
         <span id={`${id}-hint`} className="field-hint" style={{ margin: 0 }}>
-          {t("files.hint", { max })}
+          {preparing ? t("files.preparing") : t("files.hint", { max })}
         </span>
       </div>
       {files.length > 0 ? (

@@ -235,6 +235,23 @@ type StudentHomeworkDetail = { id: string; studentId: string; studentName: strin
   canSubmit: boolean; overdue: boolean; maxFiles: number; maxFileBytes: number; today: string };
 ```
 
+### Homework for students without a phone (V44)
+
+Not every student has a phone or a computer at home. The tracker covers every student however the work arrives.
+
+| Method | Path | Who | What |
+|---|---|---|---|
+| POST | `/api/homework/{id}/marks` | homework.manage | The teacher's marks in class, many students at once: `{ marks: [{ studentId, mark: "HANDED_IN" \| "NEEDS_REDO" \| "NOT_DONE" \| "CLEAR", remark? }] }` (at most 300). HANDED_IN is stored as REVIEWED, handed in `CLASS`; late when marked after the student's due date. NOT_DONE tells the primary parent once (template `homework.not_done`) when homework reminders are on. CLEAR removes a mark made in class (and its photos); work sent from the app is never touched. Returns the tracker. |
+| POST | `/api/homework/{id}/students/{studentId}/photos` | homework.manage | Multipart `files` (up to 5 per student): photos of a notebook taken by the teacher, kept with the student's in-class work. Returns the tracker. |
+| PUT / DELETE | `/api/homework/{id}/students/{studentId}/extension` | homework.manage | A later due date for one student: `{ dueOn, reason? }`, after the homework's due date and within 90 days. Lateness, the "overdue" flag and the evening-before reminder follow the student's own date. |
+| GET | `/api/homework/sheet?sectionId=&from=&to=` | homework.manage | A section's homework set or due in the range (default this Monday to Saturday, at most 31 days), for printing in the diary. |
+| POST | `/api/me/children/{studentId}/homework/{id}/submission` | child.view (own child) | A parent hands in for their child: same form as the student's own (`text`, `files`, `keepFileIds`). Stored as handed in `PARENT`. |
+
+Tracker rows gain `handedIn` (APP, PARENT, CLASS), `submittedByName`, `extendedTo`, `extensionReason` and
+`absentOnDue` (absent or on leave on the due date, from attendance). Counts gain `notDone`; a NOT_DONE mark is not
+counted as submitted. Submission status may be `NOT_DONE`. Student detail gains `extendedTo`; `canSubmit` is now also
+true for a parent.
+
 ## Audit
 
 `bell_schedule.updated`, `teacher_assignment.created|updated|deleted`, `timetable.section_saved`,

@@ -34,6 +34,7 @@ DELETE /api/health/students/{studentId}/record/growth/{measurementId} | audited
 DELETE /api/health/students/{studentId}/record/items/{itemId} | audited
 DELETE /api/homework/{id} | audited
 DELETE /api/homework/{id}/attachments/{fileId} | audited
+DELETE /api/homework/{id}/students/{studentId}/extension | audited
 DELETE /api/hostel/hostels/{id}/beds/{bedId} | audited
 DELETE /api/hostel/hostels/{id}/blocks/{blockId} | audited
 DELETE /api/hostel/hostels/{id}/rooms/{roomId} | audited
@@ -202,6 +203,8 @@ POST /api/health/students/{studentId}/record/growth | audited
 POST /api/health/students/{studentId}/record/items | audited
 POST /api/homework | audited
 POST /api/homework/{id}/attachments | audited
+POST /api/homework/{id}/marks | audited
+POST /api/homework/{id}/students/{studentId}/photos | audited
 POST /api/hostel/alerts/{id}/resolve | audited
 POST /api/hostel/allotments | audited
 POST /api/hostel/allotments/{id}/move | audited
@@ -309,6 +312,7 @@ POST /api/me/children/{studentId}/leave-requests/{id}/cancel | audited
 POST /api/me/children/{studentId}/pickup-persons | audited
 POST /api/me/children/{studentId}/pickup-persons/{id}/photo | audited
 POST /api/me/homework/{id}/submission | audited
+POST /api/me/children/{studentId}/homework/{id}/submission | audited
 POST /api/me/privacy/consent | audited
 POST /api/me/privacy/requests | audited
 POST /api/me/privacy/requests/{id}/replies | audited
@@ -459,6 +463,7 @@ PUT /api/health/students/{studentId}/record/items/{itemId} | audited
 PUT /api/homework/settings | audited
 PUT /api/homework/{id} | audited
 PUT /api/homework/{id}/submissions/{submissionId}/review | audited
+PUT /api/homework/{id}/students/{studentId}/extension | audited
 PUT /api/hostel/hostels/{id} | audited
 PUT /api/hostel/hostels/{id}/blocks/{blockId} | audited
 PUT /api/hostel/hostels/{id}/menu | audited

@@ -224,13 +224,13 @@ class HomeworkIT extends IntegrationTest {
                 .andExpect(jsonPath("$.submission.files.length()").value(1));
         api.get("/api/files/" + fileId, ashaSession.accessToken()).andExpect(status().isOk());
         api.get("/api/files/" + fileId, devSession.accessToken()).andExpect(status().isNotFound());
-        // Parents see their child's work read-only.
+        // Parents see their child's work and may hand it in for them, but not through the student's own address.
         upload("/api/me/homework/" + hw + "/submission", parent).param("text", "Done by mum")
                 .andExpect(status().isNotFound());
         api.get("/api/me/children/" + asha + "/homework", parent.accessToken())
                 .andExpect(jsonPath("$.items[0].status").value("SUBMITTED"));
         api.get("/api/me/children/" + asha + "/homework/" + hw, parent.accessToken())
-                .andExpect(jsonPath("$.canSubmit").value(false))
+                .andExpect(jsonPath("$.canSubmit").value(true))
                 .andExpect(jsonPath("$.submission.attempts").value(2));
         api.get("/api/me/children/" + dev + "/homework", parent.accessToken()).andExpect(status().isNotFound());
         api.get("/api/files/" + fileId, parent.accessToken()).andExpect(status().isOk());
@@ -372,6 +372,132 @@ class HomeworkIT extends IntegrationTest {
                 .andExpect(jsonPath("$.items[*].templateKey", hasItems("homework.assigned", "homework.due")));
         api.get("/api/audit-events?limit=50", admin.accessToken())
                 .andExpect(jsonPath("$[*].action", hasItems("homework_settings.updated")));
+    }
+
+    @Autowired
+    HomeworkClassService inClass;
+
+    @Test
+    void teachersMarkNotebookWorkInClassAndParentsAreToldWhenItIsNotDone() throws Exception {
+        Session raviSession = login("ravi");
+        api.put("/api/homework/settings", admin.accessToken(), "{\"remindersEnabled\":true}")
+                .andExpect(status().isOk());
+        String hw = create(raviSession, List.of(class5A), maths, "Copy table 7", today.plusDays(1), false);
+        long before = queued();
+
+        // Validation and scope: a student of another section, or a teacher of another subject, is not found.
+        api.post("/api/homework/" + hw + "/marks", raviSession.accessToken(), "{\"marks\":[]}")
+                .andExpect(status().isBadRequest());
+        api.post("/api/homework/" + hw + "/marks", raviSession.accessToken(), """
+                {"marks":[{"studentId":"%s","mark":"HANDED_IN"}]}""".formatted(dev))
+                .andExpect(status().isNotFound());
+        api.post("/api/homework/" + hw + "/marks", login("kavitha").accessToken(), """
+                {"marks":[{"studentId":"%s","mark":"HANDED_IN"}]}""".formatted(asha))
+                .andExpect(status().isNotFound());
+
+        // Asha handed in her notebook, Bala did not: one call for the whole class.
+        api.post("/api/homework/" + hw + "/marks", raviSession.accessToken(), """
+                {"marks":[{"studentId":"%s","mark":"HANDED_IN","remark":"Neat"},
+                          {"studentId":"%s","mark":"NOT_DONE"}]}""".formatted(asha, bala))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.counts.submitted").value(1))
+                .andExpect(jsonPath("$.counts.notDone").value(1))
+                .andExpect(jsonPath("$.counts.missing").value(0))
+                .andExpect(jsonPath("$.rows[0].status").value("REVIEWED"))
+                .andExpect(jsonPath("$.rows[0].handedIn").value("CLASS"))
+                .andExpect(jsonPath("$.rows[0].remark").value("Neat"))
+                .andExpect(jsonPath("$.rows[0].submittedByName").value("Ravi Kumar"))
+                .andExpect(jsonPath("$.rows[1].status").value("NOT_DONE"));
+        // Bala's parent is told once, even when the teacher marks it again.
+        assertThat(queued()).isEqualTo(before + 1);
+        api.post("/api/homework/" + hw + "/marks", raviSession.accessToken(), """
+                {"marks":[{"studentId":"%s","mark":"NOT_DONE"}]}""".formatted(bala)).andExpect(status().isOk());
+        assertThat(queued()).isEqualTo(before + 1);
+        api.get("/api/messages?size=20", admin.accessToken())
+                .andExpect(jsonPath("$.items[*].templateKey", hasItems("homework.not_done")));
+
+        // Bala brings it the next day: handed in, late. A teacher's photo of the notebook is kept with it.
+        UUID tenant = school.tenantId();
+        Instant tomorrowNoon = today.plusDays(2).atTime(12, 0).atZone(INDIA).toInstant();
+        Actor teacher = new Actor(UUID.fromString(TestApi.read(api.get("/api/me", raviSession.accessToken()), "$.id")),
+                "Ravi Kumar");
+        TenantContext.runAs(tenant, () -> inClass.mark(HomeworkScope.WHOLE_SCHOOL, UUID.fromString(hw),
+                List.of(new HomeworkClassService.ClassMark(UUID.fromString(bala), HomeworkClassService.Mark.HANDED_IN,
+                        null)), teacher, tomorrowNoon));
+        upload("/api/homework/" + hw + "/students/" + bala + "/photos", raviSession,
+                file("files", "notebook.pdf", PDF))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.rows[1].status").value("REVIEWED"))
+                .andExpect(jsonPath("$.rows[1].late").value(true))
+                .andExpect(jsonPath("$.rows[1].files[0].name").value("notebook.pdf"))
+                .andExpect(jsonPath("$.counts.late").value(1))
+                .andExpect(jsonPath("$.counts.notDone").value(0));
+        // Clearing a mark made in class removes it (and its photos).
+        api.post("/api/homework/" + hw + "/marks", raviSession.accessToken(), """
+                {"marks":[{"studentId":"%s","mark":"CLEAR"}]}""".formatted(bala))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.rows[1].status").value("MISSING"));
+        api.get("/api/audit-events?limit=50", admin.accessToken())
+                .andExpect(jsonPath("$[*].action", hasItems("homework.marked_in_class", "homework.photo_added")));
+    }
+
+    @Test
+    void parentsHandInForAChildAndAbsentStudentsGetTheirOwnDueDate() throws Exception {
+        Session raviSession = login("ravi");
+        Session parent = login("mother");
+        String hw = create(raviSession, List.of(class5A), maths, "Draw shapes", today, true);
+
+        // The mother sends a photo of Asha's notebook from her own sign-in; never for a child not hers.
+        upload("/api/me/children/" + asha + "/homework/" + hw + "/submission", parent,
+                file("files", "page1.pdf", PDF))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.submission.status").value("SUBMITTED"))
+                .andExpect(jsonPath("$.submission.handedIn").value("PARENT"))
+                .andExpect(jsonPath("$.submission.files[0].name").value("page1.pdf"));
+        upload("/api/me/children/" + bala + "/homework/" + hw + "/submission", parent,
+                file("files", "page1.pdf", PDF)).andExpect(status().isNotFound());
+        api.get("/api/homework/" + hw + "/submissions", raviSession.accessToken())
+                .andExpect(jsonPath("$.rows[0].handedIn").value("PARENT"))
+                .andExpect(jsonPath("$.rows[0].submittedByName").exists());
+
+        // Bala is absent today, the due date: the tracker says so, and the teacher gives him three more days.
+        api.put("/api/attendance/registers/" + class5A + "/" + today, admin.accessToken(), """
+                {"entries":[{"studentId":"%s","status":"PRESENT"},{"studentId":"%s","status":"ABSENT"}]}"""
+                .formatted(asha, bala)).andExpect(status().isOk());
+        api.get("/api/homework/" + hw + "/submissions", raviSession.accessToken())
+                .andExpect(jsonPath("$.rows[0].absentOnDue").value(false))
+                .andExpect(jsonPath("$.rows[1].absentOnDue").value(true));
+        String url = "/api/homework/" + hw + "/students/" + bala + "/extension";
+        api.put(url, raviSession.accessToken(), "{\"dueOn\":\"%s\"}".formatted(today))
+                .andExpect(status().isBadRequest());
+        api.put(url, raviSession.accessToken(), "{\"dueOn\":\"%s\",\"reason\":\"Absent\"}"
+                .formatted(today.plusDays(3)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.rows[1].extendedTo").value(today.plusDays(3).toString()))
+                .andExpect(jsonPath("$.rows[1].extensionReason").value("Absent"));
+        // Handed in two days late by the class's date is on time by his own.
+        UUID tenant = school.tenantId();
+        Instant twoDaysOn = today.plusDays(2).atTime(10, 0).atZone(INDIA).toInstant();
+        Actor teacher = new Actor(UUID.fromString(TestApi.read(api.get("/api/me", raviSession.accessToken()), "$.id")),
+                "Ravi Kumar");
+        TenantContext.runAs(tenant, () -> inClass.mark(HomeworkScope.WHOLE_SCHOOL, UUID.fromString(hw),
+                List.of(new HomeworkClassService.ClassMark(UUID.fromString(bala), HomeworkClassService.Mark.HANDED_IN,
+                        null)), teacher, twoDaysOn));
+        api.get("/api/homework/" + hw + "/submissions", raviSession.accessToken())
+                .andExpect(jsonPath("$.rows[1].late").value(false));
+        api.delete(url, raviSession.accessToken()).andExpect(status().isOk())
+                .andExpect(jsonPath("$.rows[1].extendedTo").doesNotExist());
+
+        // The diary sheet for this week lists the homework.
+        api.get("/api/homework/sheet?sectionId=" + class5A + "&from=" + today + "&to=" + today.plusDays(5),
+                raviSession.accessToken())
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.sectionLabel").value("Class 5 A"))
+                .andExpect(jsonPath("$.items[*].title", hasItems("Draw shapes")));
+        api.get("/api/homework/sheet?sectionId=" + class5A + "&from=" + today + "&to=" + today.plusDays(40),
+                raviSession.accessToken()).andExpect(status().isBadRequest());
+        api.get("/api/audit-events?limit=50", admin.accessToken())
+                .andExpect(jsonPath("$[*].action", hasItems("homework.extended", "homework.extension_removed")));
     }
 
     @Test
