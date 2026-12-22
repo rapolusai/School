@@ -48,6 +48,23 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     }
   }, [auth.status, pathname, router]);
 
+  // Inside a school, the browser tab carries the school's name ("Dashboard · Sunrise Public School").
+  const schoolName = auth.status === "authenticated" ? (auth.me.tenant?.name ?? null) : null;
+  useEffect(() => {
+    if (!schoolName) return;
+    const rename = () => {
+      const title = document.title;
+      if (title.endsWith(" · Rapolus")) document.title = `${title.slice(0, -" · Rapolus".length)} · ${schoolName}`;
+      else if (title === "Rapolus School Cloud") document.title = schoolName;
+    };
+    rename();
+    const head = document.querySelector("head");
+    if (!head) return;
+    const observer = new MutationObserver(rename);
+    observer.observe(head, { subtree: true, childList: true, characterData: true });
+    return () => observer.disconnect();
+  }, [schoolName, pathname]);
+
   if (auth.status !== "authenticated") return <Splash />;
 
   const me = auth.me;

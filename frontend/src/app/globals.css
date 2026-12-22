@@ -829,6 +829,17 @@
   .side .brand {
     padding: 4px 8px 16px;
   }
+  /* A school's own name can be long: wrap to two lines at a smaller size instead of overflowing. */
+  .side .brand-name {
+    min-width: 0;
+    font-size: 17px;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
   .tenant {
     display: flex;
     align-items: center;

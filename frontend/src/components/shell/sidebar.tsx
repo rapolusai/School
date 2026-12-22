@@ -41,14 +41,12 @@ export function Sidebar({
 
   return (
     <aside className="side" data-testid="sidebar">
-      <Brand name={t("app.name")} />
+      {/* Once a school has registered, its own name leads; the platform name shows only for the Super Admin. */}
+      <Brand name={tenant ? tenant.name : t("app.name")} />
       <div className="tenant">
-        <span className="crest" aria-hidden="true">
-          {Array.from(scopeName)[0]?.toUpperCase()}
-        </span>
         <div className="min-w-0">
-          <b>{scopeName}</b>
-          <span>{scopeSub}</span>
+          <b>{tenant ? scopeSub : scopeName}</b>
+          <span>{tenant ? t("app.fullName") : scopeSub}</span>
         </div>
       </div>
       <nav className="nav" aria-label={t("shell.mainNav")}>
