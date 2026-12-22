@@ -7,7 +7,6 @@ import { useEffect, useState } from "react";
 import { AuthLayout } from "@/components/auth-layout";
 import { TextField } from "@/components/ui/field";
 import { FormAlert } from "@/components/ui/states";
-import { DemoLogins } from "@/components/views/demo-logins";
 import { toApiError, type ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { errorMessage, fieldErrorMessages } from "@/lib/error-message";
@@ -188,18 +187,6 @@ export function LoginView({
           {!submitting ? <ArrowRight size={18} aria-hidden="true" /> : null}
         </button>
       </form>
-
-      {!platform ? (
-        <DemoLogins
-          onPick={(code, demoEmail, demoPassword) => {
-            setSchoolCode(code);
-            setEmail(demoEmail);
-            setPassword(demoPassword);
-            setError(null);
-            setFieldErrors({});
-          }}
-        />
-      ) : null}
 
       <div className="flex flex-col items-center gap-3 text-center">
         {!platform ? (

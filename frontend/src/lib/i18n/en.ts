@@ -9872,11 +9872,6 @@ export const en = {
   "login.art.point.fees": "Fees, receipts and dues without the paperwork",
   "login.art.point.whatsapp": "Notices and reminders on WhatsApp",
   "login.art.point.reports": "Report cards and reports in a click",
-  "login.demo.title": "Try the demo school",
-  "login.demo.hint": "Sample data only. Tap a role to fill in the sign-in, then press Sign in.",
-  "login.demo.code": "School code",
-  "login.demo.password": "Password",
-  "login.demo.filled": "Filled in for {role}. Press Sign in.",
   // Public home page (app/page.tsx).
   "home.nav.features": "Features",
   "home.nav.parents": "For parents",

@@ -807,65 +807,6 @@
     width: 100%;
     margin-inline: auto;
   }
-  /* "Try the demo school" on the sign-in page. */
-  .demo-logins {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    padding: 14px 16px;
-    border: 1px dashed var(--line);
-    border-radius: 10px;
-    background: var(--surface-2);
-  }
-  .demo-logins h2 {
-    font-size: 15px;
-    margin: 0;
-  }
-  .demo-logins-facts {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px 20px;
-    margin: 0;
-  }
-  .demo-logins-facts div {
-    display: flex;
-    gap: 6px;
-    font-size: 14px;
-  }
-  .demo-logins-facts dt {
-    color: var(--ink-2);
-  }
-  .demo-logins-facts dd {
-    margin: 0;
-    font-weight: 600;
-    font-family: var(--font-mono, ui-monospace, monospace);
-  }
-  .demo-logins-roles {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-  .demo-role {
-    min-height: 36px;
-    padding: 6px 12px;
-    border: 1px solid var(--line);
-    border-radius: 999px;
-    background: var(--surface);
-    color: var(--ink);
-    font: inherit;
-    font-size: 13.5px;
-    cursor: pointer;
-  }
-  .demo-role:hover {
-    border-color: var(--accent);
-  }
-  .demo-role:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 1px;
-  }
   @media (max-width: 860px) {
     .auth {
       grid-template-columns: minmax(0, 1fr);

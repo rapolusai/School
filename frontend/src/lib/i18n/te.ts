@@ -10942,11 +10942,6 @@ export const te: Record<MessageKey, string> = {
   "login.art.point.fees": "కాగితాల పని లేకుండా ఫీజులు, రసీదులు, బకాయిలు",
   "login.art.point.whatsapp": "WhatsAppలో నోటీసులు, రిమైండర్లు",
   "login.art.point.reports": "ఒక్క క్లిక్‌లో రిపోర్ట్ కార్డులు, రిపోర్టులు",
-  "login.demo.title": "డెమో పాఠశాలను ప్రయత్నించండి",
-  "login.demo.hint": "నమూనా డేటా మాత్రమే. సైన్-ఇన్ నింపడానికి ఒక పాత్రను నొక్కండి, తర్వాత సైన్ ఇన్ నొక్కండి.",
-  "login.demo.code": "పాఠశాల కోడ్",
-  "login.demo.password": "పాస్‌వర్డ్",
-  "login.demo.filled": "{role} కోసం నింపబడింది. సైన్ ఇన్ నొక్కండి.",
   // Public home page (app/page.tsx).
   "home.nav.features": "ఫీచర్లు",
   "home.nav.parents": "తల్లిదండ్రుల కోసం",

@@ -9871,11 +9871,6 @@ export const hi: Record<MessageKey, string> = {
   "login.art.point.fees": "बिना काग़ज़ी काम के शुल्क, रसीदें और बकाया",
   "login.art.point.whatsapp": "WhatsApp पर सूचनाएँ और अनुस्मारक",
   "login.art.point.reports": "एक क्लिक में रिपोर्ट कार्ड और रिपोर्ट",
-  "login.demo.title": "डेमो स्कूल आज़माएँ",
-  "login.demo.hint": "केवल नमूना डेटा। साइन-इन भरने के लिए कोई भूमिका चुनें, फिर साइन इन दबाएँ।",
-  "login.demo.code": "स्कूल कोड",
-  "login.demo.password": "पासवर्ड",
-  "login.demo.filled": "{role} के लिए भर दिया गया। साइन इन दबाएँ।",
   // Public home page (app/page.tsx).
   "home.nav.features": "सुविधाएँ",
   "home.nav.parents": "अभिभावकों के लिए",
