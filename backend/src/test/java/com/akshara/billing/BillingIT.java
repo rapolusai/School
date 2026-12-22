@@ -102,7 +102,7 @@ class BillingIT extends IntegrationTest {
                 .andExpect(jsonPath("$.financialYear").value(GstMath.financialYear(today)))
                 .andExpect(jsonPath("$.invoiceDate").value(today.toString()))
                 .andExpect(jsonPath("$.dueDate").value(today.plusDays(15).toString()))
-                .andExpect(jsonPath("$.seller.name").value("Rapolus School Cloud (sample seller)"))
+                .andExpect(jsonPath("$.seller.name").value("Rapolus School (sample seller)"))
                 .andExpect(jsonPath("$.seller.stateCode").value("36"))
                 .andExpect(jsonPath("$.seller.gstin").value(BillingProperties.PLACEHOLDER_GSTIN))
                 .andExpect(jsonPath("$.sample").value(true))

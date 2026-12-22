@@ -66,7 +66,7 @@ function order(overrides: Partial<InvoiceOrder> = {}): InvoiceOrder {
     status: "CREATED",
     failureReason: null,
     checkoutKey: null,
-    payeeName: "Rapolus School Cloud (sample seller)",
+    payeeName: "Rapolus School (sample seller)",
     ...overrides,
   };
 }
@@ -163,7 +163,7 @@ describe("BillingSandboxCheckoutView", () => {
     invoiceNo: "AKS/26-27/000007",
     amountPaise: 59_000_00,
     currency: "INR",
-    payeeName: "Rapolus School Cloud (sample seller)",
+    payeeName: "Rapolus School (sample seller)",
     schoolName: "Sunrise Public School",
     status: "CREATED" as const,
   };

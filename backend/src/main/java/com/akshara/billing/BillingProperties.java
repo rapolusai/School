@@ -107,7 +107,7 @@ public record BillingProperties(
     }
 
     public record Seller(
-            @DefaultValue("Rapolus School Cloud (sample seller)") String name,
+            @DefaultValue("Rapolus School (sample seller)") String name,
             @DefaultValue("Sample address - set BILLING_SELLER_ADDRESS") String address,
             @DefaultValue("36") String stateCode,
             @DefaultValue(PLACEHOLDER_GSTIN) String gstin) {

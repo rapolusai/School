@@ -2861,7 +2861,7 @@ export const te: Record<MessageKey, string> = {
   "billing.invoice.sacShort": "SAC {code}",
   "billing.invoice.description": "వివరణ",
   "billing.invoice.line":
-    "రాపోలస్ స్కూల్ క్లౌడ్, {plan} ప్లాన్, {cycle} సబ్‌స్క్రిప్షన్",
+    "రాపోలస్ స్కూల్, {plan} ప్లాన్, {cycle} సబ్‌స్క్రిప్షన్",
   "billing.invoice.students": "విద్యార్థులు",
   "billing.invoice.rate": "ధర",
   "billing.invoice.amount": "సొమ్ము",
@@ -3112,7 +3112,7 @@ export const te: Record<MessageKey, string> = {
   "billing.end.scheduled": "రద్దు చేయబడింది: సబ్‌స్క్రిప్షన్ {date}న ముగుస్తుంది, పునరుద్ధరించబడదు.",
   "billing.end.resume": "సబ్‌స్క్రిప్షన్ కొనసాగించండి",
   "billing.end.resumed": "సబ్‌స్క్రిప్షన్ మునుపటిలాగే పునరుద్ధరించబడుతుంది.",
-  "billing.invoice.upgradeLine": "రాపోలస్ స్కూల్ క్లౌడ్, {cycle} వ్యవధిలో మిగిలిన భాగానికి {previous} నుంచి {plan} ప్లాన్‌కు అప్‌గ్రేడ్ (దామాషా)",
+  "billing.invoice.upgradeLine": "రాపోలస్ స్కూల్, {cycle} వ్యవధిలో మిగిలిన భాగానికి {previous} నుంచి {plan} ప్లాన్‌కు అప్‌గ్రేడ్ (దామాషా)",
   "billing.invoice.kindUpgrade": "అప్‌గ్రేడ్",
   "billing.account.pendingPlan": "{date}న {plan}కు మారుతోంది (పాఠశాల ఎంచుకుంది)",
   "billing.account.cancelling": "పాఠశాల రద్దు చేసింది: {date}న ముగుస్తుంది",

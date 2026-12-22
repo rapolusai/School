@@ -93,10 +93,10 @@ describe("InvoiceDocument", () => {
     renderInSchool(BILLING_READ_ONLY, <InvoiceDocument invoice={invoice()} />);
     const doc = screen.getByRole("article", { name: "Invoice AKS/26-27/000007" });
     expect(within(doc).getByText("Tax invoice")).toBeInTheDocument();
-    expect(within(doc).getByText("Rapolus School Cloud (sample seller)")).toBeInTheDocument();
+    expect(within(doc).getByText("Rapolus School (sample seller)")).toBeInTheDocument();
     expect(within(doc).getByText("Sunrise Educational Trust")).toBeInTheDocument();
     expect(within(doc).getByText("GSTIN: not registered")).toBeInTheDocument();
-    expect(within(doc).getByText("Rapolus School Cloud, Growth plan, yearly subscription")).toBeInTheDocument();
+    expect(within(doc).getByText("Rapolus School, Growth plan, yearly subscription")).toBeInTheDocument();
     expect(within(doc).getAllByText("998315").length).toBeGreaterThan(0);
     expect(within(doc).getByText("CGST 9%")).toBeInTheDocument();
     expect(within(doc).getByText("SGST 9%")).toBeInTheDocument();
