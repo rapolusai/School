@@ -164,6 +164,8 @@ function MemberDesk({ member, refresh }: { member: LibraryMember; refresh: numbe
           ) : null}
 
           <ScanField
+            // A return elsewhere on the desk starts this field afresh, so an old "cannot lend" message goes away.
+            key={refresh}
             label={t("library.desk.accession")}
             name="issueAccessionNo"
             action={t("library.desk.lendButton")}
