@@ -14,6 +14,8 @@ export const hi: Record<MessageKey, string> = {
   "common.never": "कभी नहीं",
   "common.system": "सिस्टम",
   "common.showing": "{total} में से {shown} दिखाए जा रहे हैं",
+  "field.showPassword": "पासवर्ड दिखाएँ",
+  "field.hidePassword": "पासवर्ड छिपाएँ",
   "common.error.generic": "कुछ गड़बड़ हो गई। फिर से कोशिश करें।",
   "common.error.network": "सर्वर से संपर्क नहीं हो पा रहा है। अपना कनेक्शन जाँचें और फिर से कोशिश करें।",
   "common.error.load": "यह हिस्सा लोड नहीं हो सका।",

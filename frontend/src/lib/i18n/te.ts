@@ -14,6 +14,8 @@ export const te: Record<MessageKey, string> = {
   "common.never": "ఎప్పుడూ లేదు",
   "common.system": "సిస్టమ్",
   "common.showing": "{total}లో {shown} చూపిస్తున్నాం",
+  "field.showPassword": "పాస్‌వర్డ్ చూపించు",
+  "field.hidePassword": "పాస్‌వర్డ్ దాచు",
   "common.error.generic": "ఏదో తప్పు జరిగింది. మళ్ళీ ప్రయత్నించండి.",
   "common.error.network":
     "సర్వర్‌ను చేరుకోలేకపోతున్నాం. మీ కనెక్షన్ చూసి మళ్ళీ ప్రయత్నించండి.",

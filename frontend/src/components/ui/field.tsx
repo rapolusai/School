@@ -1,6 +1,9 @@
 "use client";
 
-import { useId } from "react";
+import { Eye, EyeOff } from "lucide-react";
+import { useId, useState } from "react";
+
+import { useI18n } from "@/lib/i18n";
 
 type BaseProps = {
   label: string;
@@ -24,6 +27,20 @@ export function TextField({ label, hint, error, className, labelAction, ...input
   const id = useId();
   const hintId = `${id}-hint`;
   const errorId = `${id}-error`;
+  const { t } = useI18n();
+  const [shown, setShown] = useState(false);
+  const isPassword = input.type === "password";
+  const toggleLabel = shown ? t("field.hidePassword") : t("field.showPassword");
+  const field = (
+    <input
+      id={id}
+      className="input"
+      aria-invalid={error ? true : undefined}
+      aria-describedby={describedBy(hintId, errorId, hint, error)}
+      {...input}
+      type={isPassword && shown ? "text" : input.type}
+    />
+  );
   return (
     <div className={`field ${className ?? ""}`}>
       <div className="flex items-center justify-between gap-2">
@@ -32,13 +49,24 @@ export function TextField({ label, hint, error, className, labelAction, ...input
         </label>
         {labelAction}
       </div>
-      <input
-        id={id}
-        className="input"
-        aria-invalid={error ? true : undefined}
-        aria-describedby={describedBy(hintId, errorId, hint, error)}
-        {...input}
-      />
+      {isPassword ? (
+        <div className="password-wrap">
+          {field}
+          {/* Lets people check what they typed, e.g. a shared demo password. */}
+          <button
+            type="button"
+            className="password-toggle"
+            aria-label={toggleLabel}
+            aria-pressed={shown}
+            title={toggleLabel}
+            onClick={() => setShown((value) => !value)}
+          >
+            {shown ? <EyeOff size={18} aria-hidden /> : <Eye size={18} aria-hidden />}
+          </button>
+        </div>
+      ) : (
+        field
+      )}
       {hint ? (
         <p id={hintId} className="field-hint">
           {hint}

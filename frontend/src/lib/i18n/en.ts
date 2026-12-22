@@ -16,6 +16,8 @@ export const en = {
   "common.never": "Never",
   "common.system": "System",
   "common.showing": "Showing {shown} of {total}",
+  "field.showPassword": "Show password",
+  "field.hidePassword": "Hide password",
   "common.error.generic": "Something went wrong. Try again.",
   "common.error.network": "Can't reach the server. Check your connection and try again.",
   "common.error.load": "This section couldn't be loaded.",
