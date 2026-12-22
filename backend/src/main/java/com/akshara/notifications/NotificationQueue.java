@@ -65,12 +65,38 @@ public class NotificationQueue {
     private final MessageRepository messages;
     private final JsonMapper json;
     private final ObjectProvider<RecipientLanguages> recipientLanguages;
+    private final ObjectProvider<TemplateWordingService> wording;
+    private final ObjectProvider<WhatsAppService> whatsApp;
 
     public NotificationQueue(MessageRepository messages, JsonMapper json,
-            ObjectProvider<RecipientLanguages> recipientLanguages) {
+            ObjectProvider<RecipientLanguages> recipientLanguages, ObjectProvider<TemplateWordingService> wording,
+            ObjectProvider<WhatsAppService> whatsApp) {
         this.messages = messages;
         this.json = json;
         this.recipientLanguages = recipientLanguages;
+        this.wording = wording;
+        this.whatsApp = whatsApp;
+    }
+
+    /**
+     * The message text: the school's own English wording when it set one and the message goes by email or the
+     * school's own WhatsApp; otherwise the standard text (Rapolus WhatsApp sends only wording Meta approved).
+     */
+    private String body(String templateKey, String lang, Map<String, String> params, Channel channel,
+            Map<String, java.util.Optional<String>> schoolWording) {
+        if (MessageTemplates.ENGLISH.equals(lang) && MessageTemplates.isEditable(templateKey)
+                && (channel == Channel.EMAIL || channel == Channel.WHATSAPP)) {
+            TemplateWordingService words = wording.getIfAvailable();
+            WhatsAppService wa = whatsApp.getIfAvailable();
+            boolean allowed = channel == Channel.EMAIL || (wa != null && wa.mode() == WhatsAppMode.OWN);
+            if (words != null && allowed) {
+                java.util.Optional<String> own = schoolWording.computeIfAbsent(templateKey, words::wording);
+                if (own.isPresent()) {
+                    return MessageTemplates.renderText(templateKey, own.get(), lang, params);
+                }
+            }
+        }
+        return MessageTemplates.render(templateKey, lang, params);
     }
 
     /** The recipient's own language when they chose one, otherwise the language the caller asked for. */
@@ -98,6 +124,7 @@ public class NotificationQueue {
         TenantContext.require();
         String schoolLang = MessageTemplates.language(language);
         List<Queued> result = new ArrayList<>();
+        Map<String, java.util.Optional<String>> schoolWording = new java.util.HashMap<>();
         for (Recipient r : recipients) {
             checkAddress(r.channel(), r.address());
             String lang = languageFor(r, schoolLang);
@@ -105,7 +132,7 @@ public class NotificationQueue {
             if (r.params() != null) {
                 merged.putAll(r.params());
             }
-            String body = MessageTemplates.render(templateKey, lang, merged);
+            String body = body(templateKey, lang, merged, r.channel(), schoolWording);
             String paramsJson = json.writeValueAsString(merged);
             Message existing = r.dedupeKey() == null ? null : messages.findByDedupeKey(r.dedupeKey()).orElse(null);
             if (existing != null) {

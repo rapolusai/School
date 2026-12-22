@@ -39,6 +39,10 @@ class WhatsAppSettings extends AssignedIdEntity {
     @Column(nullable = false)
     private int credits;
 
+    /** The low-balance warning already sent for the current balance: 0 none, 1 low, 2 none left. */
+    @Column(nullable = false)
+    private short warnedLevel;
+
     @Column(nullable = false)
     private Instant createdAt;
 
@@ -70,8 +74,10 @@ class WhatsAppSettings extends AssignedIdEntity {
         this.mode = mode;
     }
 
+    /** Adds messages; a warning sent for a lower balance may go again once the balance falls back. */
     void addCredits(int messages) {
         this.credits = Math.addExact(credits, messages);
+        this.warnedLevel = (short) Math.min(warnedLevel, WhatsAppService.level(credits));
     }
 
     @Override

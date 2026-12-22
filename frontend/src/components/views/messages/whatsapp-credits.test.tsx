@@ -9,7 +9,7 @@ vi.mock("@/lib/direct-pay-api", async (importOriginal) => {
   return { ...actual, whatsAppApi: { ...actual.whatsAppApi, settings } };
 });
 
-const base = { mode: "RAPOLUS", credits: 320, packMessages: 1000, packPricePaise: 49_900, waitingInOutbox: 0 };
+const base = { mode: "RAPOLUS", credits: 320, packMessages: 1000, packPricePaise: 49_900, waitingInOutbox: 0, openPack: null };
 
 describe("WhatsApp credits in the app", () => {
   beforeEach(() => settings.mockReset());

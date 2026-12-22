@@ -128,6 +128,15 @@ public final class MessageTemplates {
     /** To a school's admins: the free trial ends soon. */
     public static final String BILLING_TRIAL_ENDING = "billing.trial_ending";
 
+    /** To a school's admins: few Rapolus WhatsApp messages are left. */
+    public static final String WHATSAPP_LOW = "whatsapp.low";
+
+    /** To a school's admins: no Rapolus WhatsApp messages are left. */
+    public static final String WHATSAPP_EMPTY = "whatsapp.empty";
+
+    /** To a school's admins: Rapolus added a pack of WhatsApp messages the school paid for. */
+    public static final String WHATSAPP_PACK_ADDED = "whatsapp.pack_added";
+
     /**
      * Templates whose text is a secret for its recipient alone (a sign-in code): the message log never shows their
      * text, and it is wiped once a provider has delivered it.
@@ -355,7 +364,26 @@ public final class MessageTemplates {
                             + "billing details on the Billing page and contact Rapolus to start a plan.",
                     HINDI, "{school}: आपका Rapolus निःशुल्क परीक्षण {date} को समाप्त होगा। Rapolus का उपयोग जारी रखने के लिए "
                             + "बिलिंग पेज पर अपने बिलिंग विवरण जोड़ें और प्लान शुरू करने के लिए Rapolus से संपर्क करें।",
-                    TELUGU, "{school}: మీ Rapolus ఉచిత ట్రయల్ {date}న ముగుస్తుంది. Rapolus ను కొనసాగించడానికి బిల్లింగ్ పేజీలో మీ బిల్లింగ్ వివరాలు జోడించి, ప్లాన్ ప్రారంభించడానికి Rapolus ను సంప్రదించండి.")));
+                    TELUGU, "{school}: మీ Rapolus ఉచిత ట్రయల్ {date}న ముగుస్తుంది. Rapolus ను కొనసాగించడానికి బిల్లింగ్ పేజీలో మీ బిల్లింగ్ వివరాలు జోడించి, ప్లాన్ ప్రారంభించడానికి Rapolus ను సంప్రదించండి.")),
+            Map.entry(WHATSAPP_LOW, Map.of(
+                    ENGLISH, "{school}: only {count} Rapolus WhatsApp messages are left. Buy a pack of {pack} for "
+                            + "{amount} from Messages in the app so alerts keep going on WhatsApp.",
+                    HINDI, "{school}: केवल {count} Rapolus WhatsApp संदेश बाकी हैं। सूचनाएँ WhatsApp पर जाती रहें, इसके लिए "
+                            + "ऐप में संदेश पेज से {pack} का पैक {amount} में लें।",
+                    TELUGU, "{school}: కేవలం {count} Rapolus WhatsApp సందేశాలు మిగిలాయి. హెచ్చరికలు WhatsAppలో వెళ్తూ ఉండాలంటే యాప్‌లో సందేశాల పేజీ నుండి {pack} ప్యాక్‌ను {amount}కి కొనండి.")),
+            Map.entry(WHATSAPP_EMPTY, Map.of(
+                    ENGLISH, "{school}: Rapolus WhatsApp messages have run out ({count} left), so alerts and "
+                            + "reminders are no longer going on WhatsApp. Buy a pack of {pack} for {amount} from "
+                            + "Messages in the app.",
+                    HINDI, "{school}: Rapolus WhatsApp संदेश खत्म हो गए हैं ({count} बाकी), इसलिए सूचनाएँ अब WhatsApp पर "
+                            + "नहीं जा रहीं। ऐप में संदेश पेज से {pack} का पैक {amount} में लें।",
+                    TELUGU, "{school}: Rapolus WhatsApp సందేశాలు అయిపోయాయి ({count} మిగిలాయి), కాబట్టి హెచ్చరికలు ఇకపై WhatsAppలో వెళ్లడం లేదు. యాప్‌లో సందేశాల పేజీ నుండి {pack} ప్యాక్‌ను {amount}కి కొనండి.")),
+            Map.entry(WHATSAPP_PACK_ADDED, Map.of(
+                    ENGLISH, "{school}: thank you. Rapolus received your payment ({reference}) and added {count} "
+                            + "WhatsApp messages. The balance is now {balance}.",
+                    HINDI, "{school}: धन्यवाद। Rapolus को आपका भुगतान ({reference}) मिल गया और {count} WhatsApp संदेश "
+                            + "जोड़ दिए गए। अब बाकी: {balance}।",
+                    TELUGU, "{school}: ధన్యవాదాలు. Rapolus కు మీ చెల్లింపు ({reference}) అందింది, {count} WhatsApp సందేశాలు జోడించబడ్డాయి. ఇప్పుడు మిగిలినవి: {balance}.")));
 
     private static final Pattern PLACEHOLDER = Pattern.compile("\\{(\\w+)}");
     private static final DateTimeFormatter ENGLISH_DATE = DateTimeFormatter.ofPattern("dd MMM yyyy", Locale.ENGLISH);
@@ -401,7 +429,38 @@ public final class MessageTemplates {
             throw new IllegalArgumentException("Unknown message template " + templateKey);
         }
         String lang = language(language);
-        String template = texts.getOrDefault(lang, texts.get(ENGLISH));
+        return renderText(templateKey, texts.getOrDefault(lang, texts.get(ENGLISH)), lang, params);
+    }
+
+    /**
+     * Templates a school may reword (in English) for its own WhatsApp and email: what goes to families and staff.
+     * Not sign-in codes, and not Rapolus's own messages to the school about its subscription and WhatsApp balance.
+     */
+    public static boolean isEditable(String templateKey) {
+        return TEMPLATES.containsKey(templateKey) && !SECRET.contains(templateKey)
+                && !templateKey.startsWith("billing.") && !templateKey.startsWith("whatsapp.")
+                && !templateKey.startsWith("identity.");
+    }
+
+    /** Every template a school may reword, by key. */
+    static java.util.List<String> editable() {
+        return TEMPLATES.keySet().stream().filter(MessageTemplates::isEditable).sorted().toList();
+    }
+
+    /** The template's English text. */
+    static String englishText(String templateKey) {
+        return TEMPLATES.get(templateKey).get(ENGLISH);
+    }
+
+    /** The {placeholder} names a text uses. */
+    static java.util.Set<String> placeholders(String text) {
+        java.util.Set<String> names = new java.util.TreeSet<>();
+        PLACEHOLDER.matcher(text).results().forEach(m -> names.add(m.group(1)));
+        return names;
+    }
+
+    /** Fills in {@code template}, a text of the template {@code templateKey} (its own or a school's wording). */
+    static String renderText(String templateKey, String template, String lang, Map<String, String> params) {
         Matcher matcher = PLACEHOLDER.matcher(template);
         StringBuilder out = new StringBuilder();
         while (matcher.find()) {

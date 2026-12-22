@@ -541,3 +541,9 @@ POST /api/fees/claims/{id}/reject | audited
 PUT /api/whatsapp | audited
 POST /api/whatsapp/outbox/{id}/sent | audited
 POST /api/platform/schools/{id}/whatsapp/credits | audited
+POST /api/whatsapp/packs | audited
+POST /api/whatsapp/packs/{packId}/cancel | audited
+POST /api/platform/schools/{id}/whatsapp/packs/{packId}/paid | audited
+POST /api/platform/schools/{id}/whatsapp/packs/{packId}/cancel | audited
+PUT /api/message-templates/{key} | audited
+DELETE /api/message-templates/{key} | audited

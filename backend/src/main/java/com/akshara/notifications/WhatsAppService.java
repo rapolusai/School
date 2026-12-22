@@ -9,6 +9,7 @@ import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Limit;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -38,9 +39,29 @@ public class WhatsAppService {
     /** The pack the school buys from Rapolus (placeholder price until Rapolus confirms it). */
     public static final int PACK_MESSAGES = 1000;
     public static final long PACK_PRICE_PAISE = 499_00;
+    /** Under this many messages left the school's admins are warned (once), and again at none left. */
+    public static final int LOW_BALANCE = 50;
+
+    /** 0 enough, 1 low, 2 none left. */
+    static int level(int credits) {
+        return credits <= 0 ? 2 : credits < LOW_BALANCE ? 1 : 0;
+    }
 
     public record SettingsView(WhatsAppMode mode, int credits, int packMessages, long packPricePaise,
-            long waitingInOutbox) {
+            long waitingInOutbox, PackView openPack) {
+    }
+
+    /** A pack the school asked to buy and Rapolus has not yet confirmed. */
+    public record PackView(UUID id, int messages, long pricePaise, Instant requestedAt, String requestedBy) {
+
+        static PackView of(WhatsAppPackOrder o) {
+            return new PackView(o.getId(), o.getMessages(), o.getPricePaise(), o.getRequestedAt(),
+                    o.getRequestedByName());
+        }
+    }
+
+    public record PaidForm(@jakarta.validation.constraints.NotBlank @jakarta.validation.constraints.Size(max = 100)
+            String reference) {
     }
 
     public record ModeForm(@NotNull WhatsAppMode mode) {
@@ -57,11 +78,16 @@ public class WhatsAppService {
     private final WhatsAppSettingsRepository settings;
     private final MessageRepository messages;
     private final AuditService audit;
+    private final WhatsAppPackOrderRepository packs;
+    private final ApplicationEventPublisher events;
 
-    WhatsAppService(WhatsAppSettingsRepository settings, MessageRepository messages, AuditService audit) {
+    WhatsAppService(WhatsAppSettingsRepository settings, MessageRepository messages, AuditService audit,
+            WhatsAppPackOrderRepository packs, ApplicationEventPublisher events) {
         this.settings = settings;
         this.messages = messages;
         this.audit = audit;
+        this.packs = packs;
+        this.events = events;
     }
 
     /** The school's mode (RAPOLUS when it never chose). Runs in the caller's transaction. */
@@ -74,7 +100,19 @@ public class WhatsAppService {
         if (settings.findFirstBy().isEmpty()) {
             settings.saveAndFlush(WhatsAppSettings.fresh());
         }
-        return settings.useCredit() > 0;
+        boolean taken = settings.useCredit() > 0;
+        warnIfLow();
+        return taken;
+    }
+
+    /** Tells the school's admins (once per level) that the balance is low or gone. */
+    private void warnIfLow() {
+        Integer credits = settings.currentCredits();
+        int level = level(credits == null ? 0 : credits);
+        if (level > 0 && settings.raiseWarning(level) > 0) {
+            events.publishEvent(new WhatsAppBalanceLow(TenantContext.require(), credits == null ? 0 : credits,
+                    level == 2, PACK_MESSAGES, PACK_PRICE_PAISE));
+        }
     }
 
     @Transactional(readOnly = true)
@@ -83,7 +121,55 @@ public class WhatsAppService {
         WhatsAppSettings s = settings.findFirstBy().orElse(null);
         return new SettingsView(s == null ? WhatsAppMode.RAPOLUS : s.getMode(),
                 s == null ? WhatsAppSettings.FREE_MESSAGES : s.getCredits(), PACK_MESSAGES, PACK_PRICE_PAISE,
-                messages.countOwnWhatsApp(OWN_REASON));
+                messages.countOwnWhatsApp(OWN_REASON),
+                packs.findFirstByStatus(WhatsAppPackOrder.REQUESTED).map(PackView::of).orElse(null));
+    }
+
+    /** The school asks to buy a pack; it shows to the Super Admin until paid or cancelled. One open at a time. */
+    @Transactional
+    public SettingsView requestPack(String byName) {
+        TenantContext.require();
+        if (packs.findFirstByStatus(WhatsAppPackOrder.REQUESTED).isPresent()) {
+            throw ApiException.conflict("A pack is already requested. Rapolus adds it once the payment is received.",
+                    "pack");
+        }
+        WhatsAppPackOrder order = packs.saveAndFlush(new WhatsAppPackOrder(PACK_MESSAGES, PACK_PRICE_PAISE, byName));
+        audit.record("whatsapp.pack_requested", "whatsapp_pack_order", order.getId(),
+                Map.of("messages", PACK_MESSAGES, "pricePaise", PACK_PRICE_PAISE));
+        return view();
+    }
+
+    /** The school (or the Super Admin, {@code by}) withdraws an open request. */
+    @Transactional
+    public SettingsView cancelPack(UUID packId, AuditService.Actor by) {
+        TenantContext.require();
+        WhatsAppPackOrder order = openPack(packId);
+        order.cancel(by.name());
+        packs.saveAndFlush(order);
+        audit.record(by, "whatsapp.pack_cancelled", "whatsapp_pack_order", order.getId(), Map.of());
+        return view();
+    }
+
+    /** Rapolus received the payment: the pack's messages are added and the school's admins are told. */
+    @Transactional
+    public SettingsView packPaid(UUID packId, String reference, AuditService.Actor by) {
+        UUID tenantId = TenantContext.require();
+        WhatsAppPackOrder order = openPack(packId);
+        order.paid(reference.trim(), by.name());
+        packs.saveAndFlush(order);
+        WhatsAppSettings s = settings.findFirstBy().orElseGet(WhatsAppSettings::fresh);
+        s.addCredits(order.getMessages());
+        settings.saveAndFlush(s);
+        audit.record(by, "whatsapp.pack_paid", "whatsapp_pack_order", order.getId(),
+                Map.of("messages", order.getMessages(), "reference", reference.trim(), "balance", s.getCredits()));
+        events.publishEvent(new WhatsAppPackAdded(tenantId, order.getId(), order.getMessages(), reference.trim(),
+                s.getCredits()));
+        return view();
+    }
+
+    private WhatsAppPackOrder openPack(UUID packId) {
+        return packs.findById(packId).filter(WhatsAppPackOrder::isOpen)
+                .orElseThrow(() -> ApiException.notFound("Pack request"));
     }
 
     @Transactional

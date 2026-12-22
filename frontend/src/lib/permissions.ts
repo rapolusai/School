@@ -45,6 +45,7 @@ import {
   Users,
   Wallet,
   type LucideIcon,
+  MessageCircle,
 } from "lucide-react";
 import { isFamilyMember } from "./family";
 import type { MessageKey } from "./i18n/en";
@@ -588,6 +589,15 @@ export const NAV_ITEMS: readonly NavItem[] = [
     labelKey: "nav.platformHealth",
     shortLabelKey: "nav.platformHealth.short",
     icon: Activity,
+    permission: PERMISSIONS.platformAdmin,
+    group: "platform",
+  },
+  {
+    key: "platformWhatsApp",
+    href: "/app/platform/whatsapp",
+    labelKey: "nav.platformWhatsApp",
+    shortLabelKey: "nav.platformWhatsApp.short",
+    icon: MessageCircle,
     permission: PERMISSIONS.platformAdmin,
     group: "platform",
   },

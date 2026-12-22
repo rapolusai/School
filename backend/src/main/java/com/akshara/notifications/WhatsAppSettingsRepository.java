@@ -17,4 +17,14 @@ interface WhatsAppSettingsRepository extends JpaRepository<WhatsAppSettings, UUI
     @Query(value = "update notifications.whatsapp_settings set credits = credits - 1, updated_at = now() "
             + "where credits > 0", nativeQuery = true)
     int useCredit();
+
+    /** The balance as stored now (not a cached entity). */
+    @Query(value = "select credits from notifications.whatsapp_settings", nativeQuery = true)
+    Integer currentCredits();
+
+    /** Records that the warning {@code level} went; 0 when it (or a stronger one) already had. */
+    @Modifying
+    @Query(value = "update notifications.whatsapp_settings set warned_level = ?1 where warned_level < ?1",
+            nativeQuery = true)
+    int raiseWarning(int level);
 }

@@ -1,6 +1,7 @@
 "use client";
 
-import { Check, MessageCircle, Send } from "lucide-react";
+import { Check, MessageCircle, PenLine, Send, ShoppingCart, X } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
 import { TextField } from "@/components/ui/field";
 import { ErrorState, FormAlert, LoadingRows } from "@/components/ui/states";
@@ -44,6 +45,31 @@ export function WhatsAppCard() {
       setBusy(null);
     }
   };
+  const buy = async () => {
+    setBusy("pack");
+    setError(null);
+    try {
+      await whatsAppApi.requestPack();
+      toast(t("whatsapp.pack.requested"));
+      settings.reload();
+    } catch (caught) {
+      setError(errorMessage(toApiError(caught), t));
+    } finally {
+      setBusy(null);
+    }
+  };
+  const cancelPack = async (packId: string) => {
+    setBusy("pack");
+    setError(null);
+    try {
+      await whatsAppApi.cancelPack(packId);
+      settings.reload();
+    } catch (caught) {
+      setError(errorMessage(toApiError(caught), t));
+    } finally {
+      setBusy(null);
+    }
+  };
   const markSent = async (messageId: string) => {
     setBusy(messageId);
     setError(null);
@@ -68,6 +94,12 @@ export function WhatsAppCard() {
           </h2>
           <p className="mt-1 text-sm text-ink-2">{t("whatsapp.sub")}</p>
         </div>
+        {canManage ? (
+          <Link href="/app/messages/wording" className="btn btn-sm" data-testid="wording-link">
+            <PenLine size={15} aria-hidden="true" />
+            {t("wording.link")}
+          </Link>
+        ) : null}
       </div>
       <FormAlert message={error} />
       {settings.error && !settings.data ? (
@@ -104,6 +136,46 @@ export function WhatsAppCard() {
                 price: formatPaise(settings.data.packPricePaise),
               })}
             </p>
+          ) : null}
+          {mode === "RAPOLUS" && canManage ? (
+            settings.data.openPack ? (
+              <div className="alert alert-info flex-wrap items-center" data-testid="whatsapp-pack-open">
+                <span className="min-w-0 flex-1 text-sm">
+                  {t("whatsapp.pack.waiting", {
+                    pack: settings.data.openPack.messages.toLocaleString("en-IN"),
+                    price: formatPaise(settings.data.openPack.pricePaise),
+                    date: formatDateTime(settings.data.openPack.requestedAt, locale),
+                    name: settings.data.openPack.requestedBy,
+                  })}
+                </span>
+                <button
+                  type="button"
+                  className="btn btn-sm"
+                  disabled={busy === "pack"}
+                  onClick={() => cancelPack(settings.data!.openPack!.id)}
+                >
+                  <X size={15} aria-hidden="true" />
+                  {t("whatsapp.pack.cancel")}
+                </button>
+              </div>
+            ) : (
+              <div>
+                <button
+                  type="button"
+                  className="btn btn-primary btn-sm"
+                  disabled={busy === "pack"}
+                  onClick={buy}
+                  data-testid="whatsapp-buy"
+                >
+                  <ShoppingCart size={15} aria-hidden="true" />
+                  {t("whatsapp.pack.buy", {
+                    pack: settings.data.packMessages.toLocaleString("en-IN"),
+                    price: formatPaise(settings.data.packPricePaise),
+                  })}
+                </button>
+                <p className="mt-1 text-[12.5px] text-ink-3">{t("whatsapp.pack.how")}</p>
+              </div>
+            )
           ) : null}
           {outbox.data ? (
             <div data-testid="whatsapp-outbox">

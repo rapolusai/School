@@ -39,6 +39,21 @@ public class WhatsAppController {
         return whatsApp.changeMode(request.mode());
     }
 
+    /** Asks Rapolus for a pack of messages; Rapolus adds them once the school has paid. */
+    @PostMapping("/packs")
+    @PreAuthorize("hasAuthority('settings.manage')")
+    public WhatsAppService.SettingsView requestPack() {
+        return whatsApp.requestPack(com.akshara.shared.CurrentUser.name().orElse("School admin"));
+    }
+
+    @PostMapping("/packs/{packId}/cancel")
+    @PreAuthorize("hasAuthority('settings.manage')")
+    public WhatsAppService.SettingsView cancelPack(@PathVariable UUID packId) {
+        return whatsApp.cancelPack(packId, new com.akshara.audit.AuditService.Actor(
+                com.akshara.shared.CurrentUser.requireId(),
+                com.akshara.shared.CurrentUser.name().orElse("School admin")));
+    }
+
     @GetMapping("/outbox")
     @PreAuthorize(MessageController.READ)
     public List<WhatsAppService.OutboxItem> outbox() {

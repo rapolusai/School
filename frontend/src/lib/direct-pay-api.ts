@@ -1,5 +1,5 @@
 import { apiFetch, pathSegment } from "./api";
-import type { Receipt } from "./types";
+import type { Receipt, TenantStatus } from "./types";
 
 /* Fees paid straight to the school's own UPI or bank account, and the school's WhatsApp choice. */
 
@@ -51,6 +51,35 @@ export type WhatsAppSettings = {
   packMessages: number;
   packPricePaise: number;
   waitingInOutbox: number;
+  openPack: WhatsAppPack | null;
+};
+/** A pack of Rapolus WhatsApp messages the school asked to buy, not yet confirmed paid. */
+export type WhatsAppPack = {
+  id: string;
+  messages: number;
+  pricePaise: number;
+  requestedAt: string;
+  requestedBy: string;
+};
+/** One school on the Super Admin's WhatsApp list. */
+export type WhatsAppSchoolRow = {
+  schoolId: string;
+  school: string;
+  code: string;
+  status: TenantStatus;
+  mode: WhatsAppMode;
+  credits: number;
+  usedLast30Days: number;
+  openPack: WhatsAppPack | null;
+};
+/** A message the school can reword; text is the school's own wording, or null for the standard one. */
+export type MessageTemplate = {
+  key: string;
+  defaultText: string;
+  text: string | null;
+  placeholders: string[];
+  updatedBy: string | null;
+  updatedAt: string | null;
 };
 export type OutboxItem = {
   id: string;
@@ -90,6 +119,26 @@ export const whatsAppApi = {
       method: "POST",
       body: { messages },
     }),
+  requestPack: () => apiFetch<WhatsAppSettings>("/api/whatsapp/packs", { method: "POST" }),
+  cancelPack: (packId: string) =>
+    apiFetch<WhatsAppSettings>(`/api/whatsapp/packs/${id(packId)}/cancel`, { method: "POST" }),
+  overview: () => apiFetch<WhatsAppSchoolRow[]>("/api/platform/whatsapp"),
+  packPaid: (tenantId: string, packId: string, reference: string) =>
+    apiFetch<WhatsAppSettings>(`/api/platform/schools/${id(tenantId)}/whatsapp/packs/${id(packId)}/paid`, {
+      method: "POST",
+      body: { reference },
+    }),
+  platformCancelPack: (tenantId: string, packId: string) =>
+    apiFetch<WhatsAppSettings>(`/api/platform/schools/${id(tenantId)}/whatsapp/packs/${id(packId)}/cancel`, {
+      method: "POST",
+    }),
+};
+
+export const templatesApi = {
+  list: () => apiFetch<MessageTemplate[]>("/api/message-templates"),
+  save: (key: string, text: string) =>
+    apiFetch<MessageTemplate>(`/api/message-templates/${id(key)}`, { method: "PUT", body: { text } }),
+  reset: (key: string) => apiFetch<MessageTemplate>(`/api/message-templates/${id(key)}`, { method: "DELETE" }),
 };
 
 /** upi://pay link a phone opens in GPay, PhonePe, Paytm or BHIM with the school's UPI ID and the amount filled in. */
