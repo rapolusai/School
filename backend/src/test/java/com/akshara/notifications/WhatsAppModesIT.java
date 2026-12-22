@@ -178,8 +178,18 @@ class WhatsAppModesIT extends IntegrationTest {
                  "quietHoursEnabled":false,"quietHoursStart":"21:00","quietHoursEnd":"07:00"}""")
                 .andExpect(status().isOk());
         bothAbsent();
-        String body = api.get("/api/messages?channel=WHATSAPP", admin.accessToken())
-                .andReturn().getResponse().getContentAsString();
-        assertThat(body).contains("was marked absent").doesNotContain("ప్రియమైన");
+        try (java.sql.Connection c = ownerConnection(); java.sql.PreparedStatement ps = c.prepareStatement(
+                "select language, body from notifications.message where tenant_id = ? and channel = 'WHATSAPP'")) {
+            ps.setObject(1, school.tenantId());
+            try (java.sql.ResultSet rs = ps.executeQuery()) {
+                int rows = 0;
+                while (rs.next()) {
+                    rows++;
+                    assertThat(rs.getString("language")).isEqualTo("en");
+                    assertThat(rs.getString("body")).contains("was marked absent");
+                }
+                assertThat(rows).isEqualTo(2);
+            }
+        }
     }
 }
