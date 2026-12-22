@@ -140,7 +140,7 @@ akshara:
     # Rapolus as the seller on the schools' GST invoices. The defaults are obvious placeholders (never a real GSTIN);
     # every environment sets the real values from SSM Parameter Store.
     seller:
-      name: ${BILLING_SELLER_NAME:Rapolus School (sample seller)}
+      name: ${BILLING_SELLER_NAME:Rapolus School Cloud (sample seller)}
       address: "${BILLING_SELLER_ADDRESS:Sample address - set BILLING_SELLER_ADDRESS}"
       state-code: ${BILLING_SELLER_STATE_CODE:36}
       gstin: ${BILLING_SELLER_GSTIN:36XXXXX0000X1ZX}

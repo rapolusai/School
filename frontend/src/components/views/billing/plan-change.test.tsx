@@ -258,7 +258,7 @@ describe("an upgrade invoice", () => {
     );
     expect(
       screen.getByText(
-        "Rapolus School, upgrade from the All-in-one to the Growth plan for the rest of the yearly period (prorated)",
+        "Rapolus School Cloud, upgrade from the All-in-one to the Growth plan for the rest of the yearly period (prorated)",
       ),
     ).toBeInTheDocument();
   });

@@ -250,7 +250,7 @@ class ExportPackager {
         text.append("Available until (UTC) / उपलब्ध: ").append(expiresAt.truncatedTo(ChronoUnit.SECONDS))
                 .append("\n\n");
         text.append("This file was made for your access request under the Digital Personal Data Protection Act, 2023.\n");
-        text.append("It holds the personal data the school keeps in Rapolus School, as JSON files:\n\n");
+        text.append("It holds the personal data the school keeps in Rapolus School Cloud, as JSON files:\n\n");
         Map<String, String> about = describe();
         for (ExportFile f : files) {
             text.append("- ").append(f.name()).append(": ").append(about.getOrDefault(f.name(), "")).append('\n');

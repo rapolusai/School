@@ -103,7 +103,7 @@ export function invoice(overrides: Partial<Invoice> = {}): Invoice {
     invoiceDate: "2026-10-09",
     dueDate: "2026-10-24",
     seller: {
-      name: "Rapolus School (sample seller)",
+      name: "Rapolus School Cloud (sample seller)",
       address: "Sample address - set BILLING_SELLER_ADDRESS",
       stateCode: "36",
       gstin: "36XXXXX0000X1ZX",
