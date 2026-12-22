@@ -4,8 +4,8 @@
  * Placeholders use {name} syntax.
  */
 export const en = {
-  "app.name": "Rapolus",
-  "app.fullName": "Rapolus School Cloud",
+  "app.name": "Rapolus School",
+  "app.fullName": "Rapolus School",
 
   "common.loading": "Loading…",
   "common.retry": "Try again",
@@ -9650,7 +9650,7 @@ export const en = {
   "subjectPlan.noClasses.setup": "Add classes",
   "subjectPlan.noClasses.import": "Import from Excel",
   "audit.action.subjects.plan_saved": "Subjects by class saved",
-  "login.art.home": "Rapolus School Cloud: back to the home page",
+  "login.art.home": "Rapolus School: back to the home page",
   "login.art.point.attendance": "Attendance marked in seconds, parents told the same day",
   "login.art.point.fees": "Fees, receipts and dues without the paperwork",
   "login.art.point.whatsapp": "Notices and reminders on WhatsApp",
@@ -9721,7 +9721,7 @@ export const en = {
   "home.faq.a4": "Pay yearly for your school's size and keep everything you set up. Every feature stays open.",
   "home.cta.title": "Ready to try it with your school?",
   "home.cta.body": "Set up in one afternoon. Free for 14 days.",
-  "home.footer.rights": "© {year} Rapolus School Cloud",
+  "home.footer.rights": "© {year} Rapolus School",
 } satisfies Record<string, string>;
 
 export type MessageKey = keyof typeof en;
