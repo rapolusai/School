@@ -146,6 +146,7 @@ public class DemoDataSeeder implements ApplicationRunner {
         if (existing.isPresent()) {
             // The showcase extras can be switched on for a demo school seeded earlier.
             showcase(existing.get().id());
+            alignPasswords(existing.get().id());
             return;
         }
         Actor seeder = new Actor(null, "Demo data");
@@ -207,6 +208,16 @@ public class DemoDataSeeder implements ApplicationRunner {
      * For the demo school shared with people trying the app (akshara.demo.showcase): a second section in every class
      * and a class teacher for each section. Does nothing unless switched on, and nothing twice.
      */
+    /** A changed DEMO_PASSWORD reaches every demo sign-in on the next start. */
+    private void alignPasswords(UUID tenantId) {
+        String hash = passwordEncoder.encode(password);
+        int changed = TenantContext.runAs(tenantId, () -> tx.execute(status -> users.alignPasswords(DEMO_DOMAIN,
+                h -> passwordEncoder.matches(password, h), hash, new Actor(null, "Demo data"))));
+        if (changed > 0) {
+            log.info("Demo school: set the demo password on {} sign-ins", changed);
+        }
+    }
+
     private void showcase(UUID tenantId) {
         if (!showcase) {
             return;

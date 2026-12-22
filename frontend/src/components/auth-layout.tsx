@@ -26,7 +26,7 @@ export function AuthLayout({
           <BrandMark />
           {t("app.fullName")}
         </Link>
-        <div className="relative flex flex-col gap-4">
+        <div className="auth-pitch relative hidden flex-col gap-4 min-[861px]:flex">
           <p className="auth-headline">{title}</p>
           <p>{body}</p>
           <ul className="auth-highlights">
