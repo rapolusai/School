@@ -153,7 +153,7 @@ public class AuthService {
                         paused ? Map.of("reason", "school_suspended") : Map.of());
                 return null;
             }
-            user.recordLogin();
+            users.recordLogin(user.getId(), Instant.now());
             IssuedToken refreshToken = issueRefreshToken(user.getId(), Ids.newId(), tenant.id());
             audit.record(actor, "auth.login", "user", user.getId(), Map.of());
             return session(user, tenant, refreshToken);

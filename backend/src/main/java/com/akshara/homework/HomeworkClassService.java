@@ -87,7 +87,8 @@ public class HomeworkClassService {
                 }
                 continue;
             }
-            boolean late = today.isAfter(homework.dueFor(on.homework(), m.studentId()));
+            LocalDate dueOn = homework.dueFor(on.homework(), m.studentId());
+            boolean late = today.isAfter(dueOn);
             SubmissionStatus status = switch (m.mark()) {
                 case HANDED_IN -> SubmissionStatus.REVIEWED;
                 case NEEDS_REDO -> SubmissionStatus.NEEDS_REDO;
@@ -105,7 +106,7 @@ public class HomeworkClassService {
                 default -> {
                     notDone++;
                     if (!wasNotDone) {
-                        reminders.onNotDone(on.homework(), on.section(), on.student(), at);
+                        reminders.onNotDone(on.homework(), on.section(), on.student(), dueOn, at);
                     }
                 }
             }

@@ -82,12 +82,12 @@ class HomeworkReminders {
     }
 
     /** Tells the student's parent that the teacher marked the homework not done. Once per homework and student. */
-    int onNotDone(Homework hw, SectionInfo section, RosterStudent student, Instant at) {
+    int onNotDone(Homework hw, SectionInfo section, RosterStudent student, LocalDate dueOn, Instant at) {
         if (!enabled() || section == null) {
             return 0;
         }
         return send(MessageTemplates.HOMEWORK_NOT_DONE, hw, section, List.of(student),
-                notDoneKey(hw.getId(), student.id()), at);
+                notDoneKey(hw.getId(), student.id()), dueOn, at);
     }
 
     boolean enabled() {
@@ -140,6 +140,12 @@ class HomeworkReminders {
 
     private int send(String template, Homework hw, SectionInfo section, List<RosterStudent> students,
             String fixedKey, Instant at) {
+        return send(template, hw, section, students, fixedKey, hw.getDueOn(), at);
+    }
+
+    /** {@code dueOn} is the date the message names: the homework's, or a student's own later date. */
+    private int send(String template, Homework hw, SectionInfo section, List<RosterStudent> students,
+            String fixedKey, LocalDate dueOn, Instant at) {
         if (students.isEmpty()) {
             return 0;
         }
@@ -161,7 +167,7 @@ class HomeworkReminders {
             params.put("school", schoolName);
             params.put("subject", subject);
             params.put("title", hw.getTitle());
-            params.put("date", hw.getDueOn().toString());
+            params.put("date", dueOn.toString());
             String key = fixedKey == null ? dueKey(hw.getId(), student.id())
                     : fixedKey.isEmpty() ? assignedKey(hw.getId(), student.id()) : fixedKey;
             Recipient recipient = Recipient.phone(school.absenceAlertChannel(), contact.phone(), contact.name(),

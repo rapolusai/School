@@ -475,6 +475,20 @@ class HomeworkIT extends IntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.rows[1].extendedTo").value(today.plusDays(3).toString()))
                 .andExpect(jsonPath("$.rows[1].extensionReason").value("Absent"));
+        // Marked not done in the meantime: his parent's message names his own date, not the class's.
+        api.put("/api/homework/settings", admin.accessToken(), "{\"remindersEnabled\":true}")
+                .andExpect(status().isOk());
+        api.post("/api/homework/" + hw + "/marks", raviSession.accessToken(), """
+                {"marks":[{"studentId":"%s","mark":"NOT_DONE"}]}""".formatted(bala)).andExpect(status().isOk());
+        try (var owner = ownerConnection(); var query = owner.prepareStatement(
+                "select params->>'date' from notifications.message where template_key = 'homework.not_done' "
+                        + "and related_id = ?")) {
+            query.setObject(1, UUID.fromString(hw));
+            try (var rows = query.executeQuery()) {
+                assertThat(rows.next()).isTrue();
+                assertThat(rows.getString(1)).isEqualTo(today.plusDays(3).toString());
+            }
+        }
         // Handed in two days late by the class's date is on time by his own.
         UUID tenant = school.tenantId();
         Instant twoDaysOn = today.plusDays(2).atTime(10, 0).atZone(INDIA).toInstant();
