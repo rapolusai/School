@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, LockKeyhole, Mail, School } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -120,11 +120,11 @@ export function LoginView({
 
   return (
     <AuthLayout title={t("login.art.title")} body={t("login.art.body")}>
-      {/* On phones and tablets the form speaks for itself: the heading stays for screen readers only. */}
-      <div className="max-[860px]:sr-only">
-        <p className="eyebrow">{platform ? t("login.platform.eyebrow") : t("login.eyebrow")}</p>
-        <h1 className="mt-1.5">{platform ? t("login.platform.title") : t("login.title")}</h1>
-        <p className="mt-1.5 text-ink-2">
+      {/* On phones and tablets only the short greeting shows; the extra lines stay for screen readers. */}
+      <div>
+        <p className="eyebrow max-[860px]:sr-only">{platform ? t("login.platform.eyebrow") : t("login.eyebrow")}</p>
+        <h1 className="mt-1.5 max-[860px]:mt-0 max-[860px]:text-2xl">{platform ? t("login.platform.title") : t("login.title")}</h1>
+        <p className="mt-1.5 text-ink-2 max-[860px]:sr-only">
           {platform ? t("login.platform.subtitle") : t("login.subtitle")}
         </p>
       </div>
@@ -146,6 +146,7 @@ export function LoginView({
             autoCapitalize="none"
             spellCheck={false}
             placeholder={t("login.schoolCode.placeholder")}
+            icon={<School size={18} />}
             required
             value={schoolCode}
             onChange={(e) => setSchoolCode(e.target.value)}
@@ -157,6 +158,7 @@ export function LoginView({
           name="email"
           type="email"
           autoComplete="username"
+          icon={<Mail size={18} />}
           required
           value={email}
           onChange={(e) => setEmail(e.target.value)}
@@ -167,6 +169,7 @@ export function LoginView({
           name="password"
           type="password"
           autoComplete="current-password"
+          icon={<LockKeyhole size={18} />}
           required
           value={password}
           onChange={(e) => setPassword(e.target.value)}

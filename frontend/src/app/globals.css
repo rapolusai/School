@@ -318,6 +318,25 @@
   .password-toggle:focus-visible {
     outline: 2px solid var(--accent);
   }
+  .input-icon-wrap {
+    position: relative;
+  }
+  .input-icon-wrap .input {
+    padding-left: 42px;
+  }
+  .input-icon {
+    position: absolute;
+    top: 50%;
+    left: 14px;
+    transform: translateY(-50%);
+    display: inline-flex;
+    color: var(--ink-3);
+    pointer-events: none;
+    transition: color 0.15s ease;
+  }
+  .input-icon-wrap:focus-within .input-icon {
+    color: var(--accent);
+  }
   .input::placeholder {
     color: var(--ink-3);
     opacity: 1;
@@ -706,6 +725,9 @@
 
   /* ---------- login / signup split layout ---------- */
   .auth {
+    background:
+      radial-gradient(600px 320px at 100% 0%, color-mix(in srgb, #f8c86e 14%, transparent), transparent 70%),
+      radial-gradient(520px 320px at 60% 100%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 70%);
     min-height: 100dvh;
     display: grid;
     grid-template-columns: 1.05fr 1fr;
@@ -797,6 +819,64 @@
     font-size: 13px;
     opacity: 0.9;
   }
+  /* Soft gold and mint light in the green panel. */
+  .auth-glow {
+    position: absolute;
+    border-radius: 999px;
+    filter: blur(60px);
+    pointer-events: none;
+  }
+  .auth-glow-gold {
+    width: 320px;
+    height: 320px;
+    right: -90px;
+    top: -80px;
+    background: rgba(248, 200, 110, 0.35);
+  }
+  .auth-glow-mint {
+    width: 360px;
+    height: 360px;
+    left: -120px;
+    bottom: -140px;
+    background: rgba(120, 220, 180, 0.25);
+  }
+  .auth-card {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: clamp(22px, 4vw, 36px);
+    box-shadow:
+      0 1px 2px rgba(22, 32, 27, 0.06),
+      0 24px 48px -20px rgba(15, 60, 45, 0.35);
+    position: relative;
+  }
+  .auth-card::before {
+    content: "";
+    position: absolute;
+    inset: 0 24px auto;
+    height: 3px;
+    border-radius: 0 0 3px 3px;
+    background: linear-gradient(90deg, var(--accent), #f8c86e);
+  }
+  .auth-card .btn-primary {
+    background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 70%, #f8c86e));
+    border-color: transparent;
+    box-shadow: 0 12px 24px -12px var(--accent);
+    transition:
+      transform 0.15s ease,
+      box-shadow 0.15s ease;
+  }
+  .auth-card .btn-primary:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 16px 28px -12px var(--accent);
+  }
+  .auth-card .input {
+    min-height: 46px;
+    border-radius: 12px;
+  }
   .auth-form {
     padding: 48px clamp(16px, 5vw, 64px);
     display: flex;
@@ -814,8 +894,26 @@
     }
     /* On phones and tablets the sign-in page is just the logo and the form: no sales pitch above it. */
     .auth-art {
-      padding-block: 16px;
+      padding: 32px 20px 72px;
       gap: 0;
+      align-items: center;
+      border-radius: 0 0 28px 28px;
+    }
+    .auth-art .brand {
+      flex-direction: column;
+      gap: 10px;
+      font-size: 20px;
+    }
+    .auth-art .brand-mark {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.1);
+      padding: 6px;
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.15);
+    }
+    .auth-art .margin {
+      display: none;
     }
     .auth-stats {
       display: none;
@@ -824,7 +922,8 @@
       font-size: 30px;
     }
     .auth-form {
-      padding-block: 32px 48px;
+      margin-top: -48px;
+      padding-block: 0 40px;
     }
   }
   @media (max-width: 639px) {
@@ -837,7 +936,7 @@
       display: none;
     }
     .auth-form {
-      padding-block: 24px 40px;
+      padding-block: 0 32px;
     }
   }
 

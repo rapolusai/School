@@ -20,10 +20,12 @@ type TextFieldProps = BaseProps &
   Omit<React.InputHTMLAttributes<HTMLInputElement>, "className" | "id"> & {
     /** Element rendered at the end of the label row (e.g. a "Generate" button). */
     labelAction?: React.ReactNode;
+    /** Decorative icon shown inside the box, at the start. */
+    icon?: React.ReactNode;
   };
 
 /** Labelled text input with optional hint and inline error, wired up with aria attributes. */
-export function TextField({ label, hint, error, className, labelAction, ...input }: TextFieldProps) {
+export function TextField({ label, hint, error, className, labelAction, icon, ...input }: TextFieldProps) {
   const id = useId();
   const hintId = `${id}-hint`;
   const errorId = `${id}-error`;
@@ -49,20 +51,27 @@ export function TextField({ label, hint, error, className, labelAction, ...input
         </label>
         {labelAction}
       </div>
-      {isPassword ? (
-        <div className="password-wrap">
+      {isPassword || icon ? (
+        <div className={`${isPassword ? "password-wrap" : ""} ${icon ? "input-icon-wrap" : ""}`}>
+          {icon ? (
+            <span className="input-icon" aria-hidden="true">
+              {icon}
+            </span>
+          ) : null}
           {field}
-          {/* Lets people check what they typed, e.g. a shared demo password. */}
-          <button
-            type="button"
-            className="password-toggle"
-            aria-label={toggleLabel}
-            aria-pressed={shown}
-            title={toggleLabel}
-            onClick={() => setShown((value) => !value)}
-          >
-            {shown ? <EyeOff size={18} aria-hidden /> : <Eye size={18} aria-hidden />}
-          </button>
+          {isPassword ? (
+            /* Lets people check what they typed, e.g. a shared demo password. */
+            <button
+              type="button"
+              className="password-toggle"
+              aria-label={toggleLabel}
+              aria-pressed={shown}
+              title={toggleLabel}
+              onClick={() => setShown((value) => !value)}
+            >
+              {shown ? <EyeOff size={18} aria-hidden /> : <Eye size={18} aria-hidden />}
+            </button>
+          ) : null}
         </div>
       ) : (
         field
