@@ -144,4 +144,26 @@ class WhatsAppModesIT extends IntegrationTest {
         api.get("/api/messages?channel=SMS", admin.accessToken()).andExpect(jsonPath("$.total").value(0));
         api.get("/api/whatsapp/outbox", admin.accessToken()).andExpect(jsonPath("$.length()").value(0));
     }
+
+    @Test
+    void whatsAppMessagesGoInEnglishEvenWhenTheSchoolChoseTelugu() throws Exception {
+        api.put("/api/notifications/settings", admin.accessToken(), """
+                {"absenceAlertsEnabled":true,"absenceAlertChannel":"WHATSAPP_SMS","alertLanguage":"te",
+                 "quietHoursEnabled":false,"quietHoursStart":"21:00","quietHoursEnd":"07:00"}""")
+                .andExpect(status().isOk());
+        bothAbsent();
+        try (java.sql.Connection c = ownerConnection(); java.sql.PreparedStatement ps = c.prepareStatement(
+                "select language, body from notifications.message where tenant_id = ? and channel = 'WHATSAPP'")) {
+            ps.setObject(1, school.tenantId());
+            try (java.sql.ResultSet rs = ps.executeQuery()) {
+                int rows = 0;
+                while (rs.next()) {
+                    rows++;
+                    assertThat(rs.getString("language")).isEqualTo("en");
+                    assertThat(rs.getString("body")).contains("was marked absent");
+                }
+                assertThat(rows).isEqualTo(2);
+            }
+        }
+    }
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, MessageCircle, PenLine, Send, ShoppingCart, X } from "lucide-react";
+import { Check, MessageCircle, PenLine, Send, ShoppingCart, SkipForward, Square, X } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { TextField } from "@/components/ui/field";
@@ -30,6 +30,44 @@ export function WhatsAppCard() {
     whatsAppApi.outbox);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
+  // "Send one by one": the outbox ids still to go in this run, and how many were sent or skipped.
+  const [run, setRun] = useState<{ queue: string[]; done: number; total: number } | null>(null);
+  const items = outbox.data ?? [];
+  const current = run ? (items.find((item) => item.id === run.queue[0]) ?? null) : null;
+  const openInWhatsApp = (itemId: string | undefined) => {
+    const item = items.find((i) => i.id === itemId);
+    // Opened from the tap itself, so the browser lets the new tab (or the WhatsApp app on a phone) open.
+    if (item) window.open(waLink(item.phone, item.text), "_blank", "noopener,noreferrer");
+  };
+  const startRun = () => {
+    if (items.length === 0) return;
+    setRun({ queue: items.map((i) => i.id), done: 0, total: items.length });
+    openInWhatsApp(items[0].id);
+  };
+  const advance = async (sent: boolean) => {
+    if (!run) return;
+    const [head, ...rest] = run.queue;
+    if (sent && head) {
+      setBusy(head);
+      setError(null);
+      try {
+        await whatsAppApi.sent(head);
+      } catch (caught) {
+        setError(errorMessage(toApiError(caught), t));
+        setBusy(null);
+        return;
+      }
+      setBusy(null);
+    }
+    setRun({ queue: rest, done: run.done + 1, total: run.total });
+    if (rest.length > 0) openInWhatsApp(rest[0]);
+    else {
+      toast(t("whatsapp.allDone"));
+      setRun(null);
+    }
+    outbox.reload();
+    settings.reload();
+  };
 
   const change = async (next: WhatsAppMode) => {
     if (next === mode) return;
@@ -182,6 +220,47 @@ export function WhatsAppCard() {
               <h3 className="mb-1 text-[15px] font-semibold">
                 {t("whatsapp.outbox", { count: outbox.data.length })}
               </h3>
+              {outbox.data.length > 0 && !run ? (
+                <div className="mb-2 flex flex-wrap items-center gap-2">
+                  <button type="button" className="btn btn-primary" onClick={startRun} data-testid="whatsapp-one-by-one">
+                    <Send size={16} aria-hidden="true" />
+                    {t("whatsapp.oneByOne")}
+                  </button>
+                  <span className="text-[12.5px] text-ink-2">{t("whatsapp.oneByOneHint")}</span>
+                </div>
+              ) : null}
+              {run && current ? (
+                <div className="mb-2 rounded-xl border border-brand bg-brand/5 p-3" data-testid="whatsapp-run" aria-live="polite">
+                  <p className="text-sm font-semibold">
+                    {t("whatsapp.progress", { done: run.done, total: run.total })} ·{" "}
+                    {current.recipientName ?? current.phone}
+                  </p>
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      className="btn btn-primary"
+                      onClick={() => advance(true)}
+                      disabled={busy === current.id}
+                      data-testid="whatsapp-sent-next"
+                    >
+                      <Check size={16} aria-hidden="true" />
+                      {t("whatsapp.sentNext")}
+                    </button>
+                    <button type="button" className="btn" onClick={() => advance(false)} disabled={busy === current.id}>
+                      <SkipForward size={16} aria-hidden="true" />
+                      {t("whatsapp.skip")}
+                    </button>
+                    <button type="button" className="btn" onClick={() => openInWhatsApp(current.id)}>
+                      <Send size={16} aria-hidden="true" />
+                      {t("whatsapp.open")}
+                    </button>
+                    <button type="button" className="btn" onClick={() => setRun(null)}>
+                      <Square size={16} aria-hidden="true" />
+                      {t("whatsapp.stop")}
+                    </button>
+                  </div>
+                </div>
+              ) : null}
               {outbox.data.length === 0 ? (
                 <p className="text-sm text-ink-3">{t("whatsapp.outboxEmpty")}</p>
               ) : (

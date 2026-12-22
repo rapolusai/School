@@ -8,6 +8,12 @@
 --   4. notifications.whatsapp_overview(): per school, its WhatsApp choice, balance, messages used since a time and
 --      any pack it asked for, for the Super Admin, who works without a school selected (row-level security).
 
+-- One version of each feature: a pack request is a row of whatsapp_pack_order (below), not V42's
+-- whatsapp_settings.pack_requested_at, and the Super Admin's WhatsApp page reads whatsapp_overview (below), not V42's
+-- platform.tenant_whatsapp_balances(). Neither was used in production.
+drop function platform.tenant_whatsapp_balances();
+alter table notifications.whatsapp_settings drop column pack_requested_at;
+
 alter table notifications.whatsapp_settings add column warned_level smallint not null default 0;
 alter table notifications.whatsapp_settings add constraint ck_whatsapp_settings_warned check (warned_level between 0 and 2);
 
