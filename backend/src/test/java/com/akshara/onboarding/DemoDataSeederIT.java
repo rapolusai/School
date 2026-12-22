@@ -143,7 +143,7 @@ class DemoDataSeederIT extends IntegrationTest {
                 hostelData,
                 inventoryData,
                 govReportData,
-                assistData);
+                assistData, false);
         seeder.run(null);
         // A second start leaves the existing demo school alone.
         seeder.run(null);
@@ -691,5 +691,21 @@ class DemoDataSeederIT extends IntegrationTest {
                 .andExpect(jsonPath("$.accepted").value(3));
         api.get("/api/assist/papers", teacher.accessToken())
                 .andExpect(jsonPath("$.length()").value(1));
+
+        // The showcase extras, switched on later for the same demo school: every class gets a second section with
+        // students, and every section a class teacher. Running it again changes nothing.
+        DemoDataSeeder showcase = new DemoDataSeeder(provisioning, tenants, users, passwordEncoder, DEMO_PASSWORD,
+                academics, students, transactionManager, admissions, attendanceData, demoFees, staffData,
+                communicationData, timetableHomeworkData, demoBilling, demoPrivacy, portalData, libraryData,
+                payrollData, examsData, chatData, lessonsData, transportData, certificatesData, frontOfficeData,
+                accountsData, healthData, hostelData, inventoryData, govReportData, assistData, true);
+        showcase.run(null);
+        showcase.run(null);
+        String classes = api.get("/api/academics/classes", admin.accessToken()).andReturn().getResponse()
+                .getContentAsString();
+        List<Integer> sectionCounts = com.jayway.jsonpath.JsonPath.read(classes, "$[*].sections.length()");
+        assertThat(sectionCounts).hasSize(12).allMatch(n -> n == 2);
+        List<Object> teachers = com.jayway.jsonpath.JsonPath.read(classes, "$[*].sections[*].classTeacher.id");
+        assertThat(teachers).hasSize(24).doesNotHaveDuplicates();
     }
 }

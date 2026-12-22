@@ -85,6 +85,7 @@ public class DemoDataSeeder implements ApplicationRunner {
     private final DemoInventoryData inventoryData;
     private final DemoGovReportData govReportData;
     private final DemoAssistData assistData;
+    private final boolean showcase;
 
     public DemoDataSeeder(SchoolProvisioning provisioning, TenantDirectory tenants, UserService users,
             PasswordEncoder passwordEncoder, @Value("${akshara.demo.password:}") String password,
@@ -99,7 +100,8 @@ public class DemoDataSeeder implements ApplicationRunner {
             DemoHostelData hostelData,
             DemoInventoryData inventoryData,
             DemoGovReportData govReportData,
-            DemoAssistData assistData) {
+            DemoAssistData assistData,
+            @Value("${akshara.demo.showcase:false}") boolean showcase) {
         this.provisioning = provisioning;
         this.tenants = tenants;
         this.users = users;
@@ -131,6 +133,7 @@ public class DemoDataSeeder implements ApplicationRunner {
         this.inventoryData = inventoryData;
         this.govReportData = govReportData;
         this.assistData = assistData;
+        this.showcase = showcase;
     }
 
     @Override
@@ -139,7 +142,10 @@ public class DemoDataSeeder implements ApplicationRunner {
             log.warn("Demo data is enabled but akshara.demo.password is missing or shorter than 10 characters; skipping");
             return;
         }
-        if (tenants.findByCode(DEMO_CODE).isPresent()) {
+        var existing = tenants.findByCode(DEMO_CODE);
+        if (existing.isPresent()) {
+            // The showcase extras can be switched on for a demo school seeded earlier.
+            showcase(existing.get().id());
             return;
         }
         Actor seeder = new Actor(null, "Demo data");
@@ -194,5 +200,20 @@ public class DemoDataSeeder implements ApplicationRunner {
         log.info("Seeded government fields for {} demo students", govReportData.seed(school.tenant().id(), userIds));
         log.info("Seeded demo assistance with {} students on the watch list",
                 assistData.seed(school.tenant().id(), userIds, school.adminUserId()));
+        showcase(school.tenant().id());
+    }
+
+    /**
+     * For the demo school shared with people trying the app (akshara.demo.showcase): a second section in every class
+     * and a class teacher for each section. Does nothing unless switched on, and nothing twice.
+     */
+    private void showcase(UUID tenantId) {
+        if (!showcase) {
+            return;
+        }
+        Integer added = TenantContext.runAs(tenantId, () -> tx.execute(status ->
+                new DemoShowcaseData(academics, students, staffData.staffService(), passwordEncoder.encode(password),
+                        new Actor(null, "Demo data")).fill()));
+        log.info("Showcase demo: added {} sections", added);
     }
 }

@@ -80,6 +80,8 @@ akshara:
   demo:
     enabled: ${DEMO_ENABLED:false}
     password: ${DEMO_PASSWORD:}
+    # Extra data for the demo school shared with people trying the app: two sections per class, class teachers.
+    showcase: ${DEMO_SHOWCASE:false}
   notifications:
     email:
       # "simulated" (default: recorded in the message log, never sent) or "ses" (Amazon SES; AWS only). SMS and

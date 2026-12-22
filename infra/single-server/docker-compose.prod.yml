@@ -95,7 +95,10 @@ services:
       PLATFORM_ADMIN_EMAIL: ${PLATFORM_ADMIN_EMAIL:-}
       PLATFORM_ADMIN_PASSWORD: ${PLATFORM_ADMIN_PASSWORD:-}
       PLATFORM_ADMIN_NAME: ${PLATFORM_ADMIN_NAME:-Platform Admin}
-      DEMO_ENABLED: "false"
+      # Off unless .env turns on the shareable demo school (code "demo", fake data, separate from real schools).
+      DEMO_ENABLED: ${DEMO_ENABLED:-false}
+      DEMO_PASSWORD: ${DEMO_PASSWORD:-}
+      DEMO_SHOWCASE: ${DEMO_SHOWCASE:-false}
       SHOW_SIMULATED_SECRETS: "false"
       AWS_REGION: ${AWS_REGION:-ap-south-1}
       FILES_STORE: ${FILES_STORE:-database}
