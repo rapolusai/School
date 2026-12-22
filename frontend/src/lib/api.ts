@@ -443,6 +443,9 @@ export const api = {
     apiFetch<SubjectPlanResult>("/api/academics/subject-plan", { method: "PUT", body }),
 
   getSchoolProfile: () => apiFetch<SchoolProfile>("/api/school/profile"),
+  /** The school's logo file id, or null; the image itself comes from GET /api/files/{id}. */
+  getSchoolLogo: () => apiFetch<{ fileId: string | null }>("/api/school/profile/logo"),
+  removeSchoolLogo: () => apiFetch<void>("/api/school/profile/logo", { method: "DELETE" }),
   updateSchoolProfile: (body: SchoolProfileRequest) =>
     apiFetch<SchoolProfile>("/api/school/profile", { method: "PUT", body }),
 

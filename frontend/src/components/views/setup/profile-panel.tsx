@@ -4,7 +4,13 @@ import { useState } from "react";
 import { TextAreaField, TextField } from "@/components/ui/field";
 import { ErrorState, FormAlert, LoadingRows } from "@/components/ui/states";
 import { useToast } from "@/components/ui/toast";
-import { api } from "@/lib/api";
+import { ImageUp, Trash2 } from "lucide-react";
+import { BrandMark } from "@/components/brand";
+import { api, toApiError } from "@/lib/api";
+import { useAuth } from "@/lib/auth/auth-provider";
+import { errorMessage } from "@/lib/error-message";
+import { formatBytes, MAX_FILE_BYTES } from "@/lib/files-api";
+import { removeSchoolLogo, uploadSchoolLogo, useSchoolLogo } from "@/lib/school-logo";
 import { translateOr, useI18n } from "@/lib/i18n";
 import type { SchoolProfile, SchoolProfileRequest } from "@/lib/types";
 import { useApiData } from "@/lib/use-api-data";
@@ -104,6 +110,79 @@ function ProfileForm({ profile, onSaved }: { profile: SchoolProfile; onSaved: (p
   );
 }
 
+const LOGO_TYPES = ["image/png", "image/jpeg", "image/webp"];
+
+/** The school's own logo, shown in the menu and top bar after sign-in; without one the Rapolus mark is used. */
+function LogoSection({ canManage }: { canManage: boolean }) {
+  const { t } = useI18n();
+  const { toast } = useToast();
+  const auth = useAuth();
+  const tenantId = auth.status === "authenticated" ? (auth.me.tenant?.id ?? null) : null;
+  const logo = useSchoolLogo(tenantId);
+  const [busy, setBusy] = useState(false);
+
+  const upload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file || !tenantId) return;
+    if (!LOGO_TYPES.includes(file.type)) {
+      toast(t("setup.logo.type"));
+      return;
+    }
+    if (file.size > MAX_FILE_BYTES) {
+      toast(t("setup.logo.tooLarge", { max: formatBytes(MAX_FILE_BYTES) }));
+      return;
+    }
+    setBusy(true);
+    try {
+      await uploadSchoolLogo(tenantId, file);
+      toast(t("setup.logo.saved"));
+    } catch (caught) {
+      toast(errorMessage(toApiError(caught), t));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const remove = async () => {
+    if (!tenantId) return;
+    setBusy(true);
+    try {
+      await removeSchoolLogo(tenantId);
+      toast(t("setup.logo.removed"));
+    } catch (caught) {
+      toast(errorMessage(toApiError(caught), t));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="flex flex-wrap items-center gap-4" data-testid="school-logo">
+      <BrandMark size={56} src={logo} />
+      <div className="flex min-w-0 flex-1 flex-col gap-1">
+        <b>{t("setup.logo.title")}</b>
+        <span className="text-sm text-muted">{t(logo ? "setup.logo.hintSet" : "setup.logo.hint")}</span>
+      </div>
+      {canManage ? (
+        <span className="inline-flex flex-wrap gap-2">
+          <label className={`btn btn-sm${busy ? " opacity-60" : ""}`} data-testid="upload-logo">
+            <ImageUp size={16} aria-hidden="true" />
+            {busy ? t("common.working") : t(logo ? "setup.logo.replace" : "setup.logo.add")}
+            <input type="file" name="logo" accept={LOGO_TYPES.join(",")} className="sr-only" onChange={upload} disabled={busy} />
+          </label>
+          {logo ? (
+            <button type="button" className="btn btn-sm" onClick={remove} disabled={busy} data-testid="remove-logo">
+              <Trash2 size={16} aria-hidden="true" />
+              {t("setup.logo.remove")}
+            </button>
+          ) : null}
+        </span>
+      ) : null}
+    </div>
+  );
+}
+
 export function ProfilePanel({ canManage }: { canManage: boolean }) {
   const { t } = useI18n();
   const profile = useApiData("school:profile", api.getSchoolProfile);
@@ -125,6 +204,7 @@ export function ProfilePanel({ canManage }: { canManage: boolean }) {
         <LoadingRows rows={3} />
       ) : (
         <div className="flex flex-col gap-5">
+          <LogoSection canManage={canManage} />
           <dl className="kv">
             <dt>{t("setup.profile.name")}</dt>
             <dd>{data.name}</dd>

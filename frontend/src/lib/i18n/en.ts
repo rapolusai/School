@@ -9722,6 +9722,18 @@ export const en = {
   "home.cta.title": "Ready to try it with your school?",
   "home.cta.body": "Set up in one afternoon. Free for 14 days.",
   "home.footer.rights": "© {year} Rapolus School Cloud",
+  "setup.logo.title": "School logo",
+  "setup.logo.hint": "No logo yet. The Rapolus logo is shown until you add yours.",
+  "setup.logo.hintSet": "Shown in the menu next to your school name.",
+  "setup.logo.add": "Add logo",
+  "setup.logo.replace": "Change logo",
+  "setup.logo.remove": "Remove",
+  "setup.logo.saved": "Logo saved.",
+  "setup.logo.removed": "Logo removed.",
+  "setup.logo.type": "Upload the logo as a PNG, JPG or WEBP image.",
+  "setup.logo.tooLarge": "The logo is too large. The limit is {max}.",
+  "audit.action.school.logo_updated": "School logo changed",
+  "audit.action.school.logo_removed": "School logo removed",
 } satisfies Record<string, string>;
 
 export type MessageKey = keyof typeof en;

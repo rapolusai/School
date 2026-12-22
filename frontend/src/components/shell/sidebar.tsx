@@ -2,6 +2,7 @@
 
 import { LogOut } from "lucide-react";
 import { Brand } from "@/components/brand";
+import { useSchoolLogo } from "@/lib/school-logo";
 import { translateOr, useI18n, type MessageKey } from "@/lib/i18n";
 import type { NavGroup, NavItem } from "@/lib/permissions";
 import type { Me } from "@/lib/types";
@@ -34,6 +35,7 @@ export function Sidebar({
     .filter((g) => g.items.length > 0);
 
   const tenant = me.tenant;
+  const logo = useSchoolLogo(tenant?.id ?? null);
   const scopeName = tenant ? tenant.name : t("app.fullName");
   const scopeSub = tenant
     ? [translateOr(t, `board.${tenant.board}`, tenant.board), tenant.city].filter(Boolean).join(" · ")
@@ -42,7 +44,7 @@ export function Sidebar({
   return (
     <aside className="side" data-testid="sidebar">
       {/* Once a school has registered, its own name leads; the platform name shows only for the Super Admin. */}
-      <Brand name={tenant ? tenant.name : t("app.name")} />
+      <Brand name={tenant ? tenant.name : t("app.name")} logoSrc={logo} />
       <div className="tenant">
         <div className="min-w-0">
           <b>{tenant ? scopeSub : scopeName}</b>

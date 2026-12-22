@@ -9,6 +9,7 @@ import { useAuth } from "@/lib/auth";
 import { useFamilyHostelNav } from "@/lib/family-hostel-nav";
 import { roleLabel, useI18n } from "@/lib/i18n";
 import { navFor } from "@/lib/permissions";
+import { useSchoolLogo } from "@/lib/school-logo";
 import { applyPlanLocks, usePlanLocks } from "@/lib/plan-access";
 import { BottomBar } from "./bottom-bar";
 import { Sidebar } from "./sidebar";
@@ -50,6 +51,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   // Inside a school, the browser tab carries the school's name ("Dashboard · Sunrise Public School").
   const schoolName = auth.status === "authenticated" ? (auth.me.tenant?.name ?? null) : null;
+  const schoolLogo = useSchoolLogo(auth.status === "authenticated" ? (auth.me.tenant?.id ?? null) : null);
   useEffect(() => {
     if (!schoolName) return;
     const rename = () => {
@@ -92,7 +94,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <div className="main">
         <header className="top">
           <span className="mobile-only">
-            <BrandMark size={30} />
+            <BrandMark size={30} src={schoolLogo} />
           </span>
           <p className="top-title" data-testid="tenant-name">
             {me.tenant ? me.tenant.name : t("app.fullName")}
