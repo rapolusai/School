@@ -6,6 +6,7 @@ import { BrandMark } from "@/components/brand";
 import { SchoolMark } from "@/components/school-mark";
 import { LanguageSelect, ThemeToggle } from "@/components/preferences";
 import { BillingBanner, ReadOnlyBanner } from "@/components/views/billing/billing-banner";
+import { WhatsAppCreditsChip, WhatsAppLowBanner } from "@/components/views/messages/whatsapp-credits";
 import { useAuth } from "@/lib/auth";
 import { useFamilyHostelNav } from "@/lib/family-hostel-nav";
 import { roleLabel, useI18n } from "@/lib/i18n";
@@ -98,6 +99,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <p className="top-title" data-testid="tenant-name">
             {me.tenant ? me.tenant.name : t("app.fullName")}
           </p>
+          <WhatsAppCreditsChip />
           <LanguageSelect />
           <ThemeToggle />
           <UserMenu me={me} roleLabel={primaryRole} onSignOut={signOut} />
@@ -105,6 +107,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <main id="main" className="content" tabIndex={-1}>
           <ReadOnlyBanner />
           <BillingBanner pathname={pathname} />
+          <WhatsAppLowBanner pathname={pathname} />
           {children}
         </main>
       </div>
