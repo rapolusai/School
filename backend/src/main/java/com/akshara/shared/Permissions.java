@@ -28,6 +28,8 @@ public final class Permissions {
     public static final String ADMISSIONS_MANAGE = "admissions.manage";
     /** The log of SMS, WhatsApp and email messages the school has sent. */
     public static final String MESSAGES_READ = "messages.read";
+    /** The "Send from your phone" page: open waiting WhatsApp messages on one's own phone, mark them sent or skip. */
+    public static final String MESSAGES_SEND = "messages.send";
     /** The staff directory, staff profiles, departments and staff attendance reports. */
     public static final String STAFF_READ = "staff.read";
     /** Adding staff, editing profiles and departments, recording leaving, leave types and balances. */
@@ -191,7 +193,7 @@ public final class Permissions {
             DASHBOARD_VIEW, USERS_READ, USERS_MANAGE, ROLES_READ, AUDIT_READ, SETTINGS_MANAGE,
             STUDENTS_READ, STUDENTS_MANAGE, ATTENDANCE_MARK, ATTENDANCE_READ, FEES_READ, FEES_COLLECT,
             EXAMS_MANAGE, NOTICES_SEND, CHILD_VIEW, ACADEMICS_READ, ADMISSIONS_READ, ADMISSIONS_MANAGE,
-            ATTENDANCE_MANAGE, MESSAGES_READ, FEES_MANAGE, STAFF_READ, STAFF_MANAGE, LEAVE_REQUEST, LEAVE_APPROVE,
+            ATTENDANCE_MANAGE, MESSAGES_READ, MESSAGES_SEND, FEES_MANAGE, STAFF_READ, STAFF_MANAGE, LEAVE_REQUEST, LEAVE_APPROVE,
             STAFF_ATTENDANCE_MANAGE, NOTICES_READ, NOTICES_APPROVE, CALENDAR_MANAGE, TIMETABLE_READ, TIMETABLE_MANAGE,
             HOMEWORK_MANAGE, BILLING_READ, PRIVACY_MANAGE,
             LIBRARY_READ, LIBRARY_MANAGE, PAYROLL_READ, PAYROLL_MANAGE, PAYROLL_APPROVE, EXAMS_READ, EXAMS_SETUP,

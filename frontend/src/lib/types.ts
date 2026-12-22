@@ -1,3 +1,5 @@
+import type { WhatsAppMode } from "./types/notifications";
+
 /** Types mirroring docs/api/phase-0.md. Keep in sync with the contract. */
 
 export const BOARDS = ["CBSE", "ICSE", "STATE", "IB", "CAMBRIDGE"] as const;
@@ -85,6 +87,8 @@ export type TenantSummary = {
   createdAt: string;
   trialEndsAt: string | null;
   userCount: number;
+  /** How the school sends WhatsApp messages (its choice, or the platform default). */
+  whatsAppMode?: WhatsAppMode;
 };
 
 export type CreateTenantRequest = {

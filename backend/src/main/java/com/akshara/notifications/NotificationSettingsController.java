@@ -25,18 +25,23 @@ public class NotificationSettingsController {
     private static final DateTimeFormatter HH_MM = DateTimeFormatter.ofPattern("HH:mm");
 
     private final NotificationSettingsService settings;
+    private final WhatsAppSending sending;
 
-    public NotificationSettingsController(NotificationSettingsService settings) {
+    public NotificationSettingsController(NotificationSettingsService settings, WhatsAppSending sending) {
         this.settings = settings;
+        this.sending = sending;
     }
 
+    /** {@code whatsAppMode} is the mode in force; {@code whatsAppModeChosen} is false while the default applies. */
     public record SettingsView(boolean absenceAlertsEnabled, AlertChannel absenceAlertChannel, String alertLanguage,
-            boolean quietHoursEnabled, String quietHoursStart, String quietHoursEnd) {
+            boolean quietHoursEnabled, String quietHoursStart, String quietHoursEnd, WhatsAppMode whatsAppMode,
+            boolean whatsAppModeChosen) {
+    }
 
-        static SettingsView of(MessageSettings s) {
-            return new SettingsView(s.absenceAlertsEnabled(), s.absenceAlertChannel(), s.alertLanguage(),
-                    s.quietHoursEnabled(), HH_MM.format(s.quietHoursStart()), HH_MM.format(s.quietHoursEnd()));
-        }
+    private SettingsView view(MessageSettings s) {
+        return new SettingsView(s.absenceAlertsEnabled(), s.absenceAlertChannel(), s.alertLanguage(),
+                s.quietHoursEnabled(), HH_MM.format(s.quietHoursStart()), HH_MM.format(s.quietHoursEnd()),
+                sending.modeOf(s), s.whatsAppMode() != null);
     }
 
     public record SettingsRequest(
@@ -45,13 +50,15 @@ public class NotificationSettingsController {
             @NotNull @Pattern(regexp = "^(en|hi|te)$", message = "Choose English, Hindi or Telugu.") String alertLanguage,
             @NotNull Boolean quietHoursEnabled,
             @NotNull @Pattern(regexp = TIME, message = TIME_MESSAGE) String quietHoursStart,
-            @NotNull @Pattern(regexp = TIME, message = TIME_MESSAGE) String quietHoursEnd) {
+            @NotNull @Pattern(regexp = TIME, message = TIME_MESSAGE) String quietHoursEnd,
+            /* Optional: left out, the mode stays as it is. */
+            WhatsAppMode whatsAppMode) {
     }
 
     @GetMapping
     @PreAuthorize(MANAGE)
     public SettingsView get() {
-        return SettingsView.of(settings.current());
+        return view(settings.current());
     }
 
     @PutMapping
@@ -59,7 +66,7 @@ public class NotificationSettingsController {
     public SettingsView update(@Valid @RequestBody SettingsRequest request) {
         MessageSettings values = new MessageSettings(request.absenceAlertsEnabled(), request.absenceAlertChannel(),
                 request.alertLanguage(), request.quietHoursEnabled(), LocalTime.parse(request.quietHoursStart()),
-                LocalTime.parse(request.quietHoursEnd()));
-        return SettingsView.of(settings.update(values, null));
+                LocalTime.parse(request.quietHoursEnd()), request.whatsAppMode());
+        return view(settings.update(values, null));
     }
 }

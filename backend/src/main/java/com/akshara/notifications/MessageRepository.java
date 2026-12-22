@@ -27,6 +27,18 @@ interface MessageRepository extends JpaRepository<Message, UUID> {
             + "and next_attempt_at <= ?2 for update skip locked", nativeQuery = true)
     Optional<Message> lockDue(UUID id, Instant now);
 
+    /** Locks a message waiting on the "Send from your phone" page; empty when it is gone or no longer waiting. */
+    @Query(value = "select * from notifications.message where id = ?1 and status = 'READY' for update",
+            nativeQuery = true)
+    Optional<Message> lockReady(UUID id);
+
+    /** Every message waiting on the "Send from your phone" page, oldest first. */
+    @Query("select m from Message m where m.status = com.akshara.notifications.MessageStatus.READY "
+            + "order by m.createdAt, m.id")
+    List<Message> allReady();
+
+    long countByStatus(MessageStatus status);
+
     Optional<Message> findByDedupeKey(String dedupeKey);
 
     List<Message> findByDedupeKeyIn(Collection<String> dedupeKeys);

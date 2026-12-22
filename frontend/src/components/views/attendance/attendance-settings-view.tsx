@@ -11,7 +11,7 @@ import { useI18n } from "@/lib/i18n";
 import { notificationsApi } from "@/lib/notifications-api";
 import { hasPermission, PERMISSIONS } from "@/lib/permissions";
 import { alertLanguageOf } from "@/lib/types/notifications";
-import { ALERT_CHANNELS, type NotificationSettings } from "@/lib/types";
+import { ALERT_CHANNELS, type NotificationSettings, WHATSAPP_MODES } from "@/lib/types";
 import { useApiData } from "@/lib/use-api-data";
 import { useForm, type Problems } from "@/lib/use-form";
 
@@ -55,6 +55,34 @@ function SettingsForm({ settings, onSaved }: { settings: NotificationSettings; o
   return (
     <form method="post" className="flex max-w-2xl flex-col gap-4" onSubmit={onSubmit} noValidate>
       <FormAlert message={form.formError} />
+      <fieldset className="fieldset" data-testid="whatsapp-mode">
+        <legend>{t("whatsapp.title")}</legend>
+        <p className="field-hint -mt-1 mb-1">{t("whatsapp.sub")}</p>
+        <div className="mode-cards" role="radiogroup" aria-label={t("whatsapp.title")}>
+          {WHATSAPP_MODES.map((mode) => (
+            <label key={mode} className="mode-card">
+              <input
+                type="radio"
+                name="whatsAppMode"
+                value={mode}
+                checked={(v.whatsAppMode ?? "OWN_PHONE") === mode}
+                onChange={() => form.set("whatsAppMode", mode)}
+              />
+              <span>
+                <b className="block font-semibold">{t(`whatsapp.mode.${mode}`)}</b>
+                <span className="block text-[13px] text-ink-3">{t(`whatsapp.mode.${mode}.hint`)}</span>
+              </span>
+            </label>
+          ))}
+        </div>
+        {settings.whatsAppModeChosen === false ? (
+          <p className="field-hint">
+            {t("whatsapp.defaultNote", { mode: t(`whatsapp.mode.${settings.whatsAppMode ?? "OWN_PHONE"}`) })}
+          </p>
+        ) : null}
+        {v.whatsAppMode !== settings.whatsAppMode ? <p className="field-hint">{t("whatsapp.switchNote")}</p> : null}
+      </fieldset>
+
       <label className="check">
         <input
           type="checkbox"
@@ -168,6 +196,11 @@ export function AttendanceSettingsView() {
         title={t("alerts.title")}
         actions={
           <>
+            {hasPermission(me, PERMISSIONS.messagesSend) ? (
+              <Link href="/app/send" className="btn">
+                {t("whatsapp.openOutbox")}
+              </Link>
+            ) : null}
             <Link href="/app/attendance" className="btn">
               <ArrowLeft size={18} aria-hidden="true" />
               {t("attendance.backToMarking")}

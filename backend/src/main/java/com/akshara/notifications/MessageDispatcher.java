@@ -36,6 +36,12 @@ public class MessageDispatcher {
     /** Why a WhatsApp message was skipped and sent by SMS instead. */
     static final String WHATSAPP_WITHDRAWN = "No WhatsApp consent for this parent: sent by SMS instead";
 
+    /** Why a phone message was not sent while the school's WhatsApp sending is off. */
+    static final String WHATSAPP_OFF = "Not sent: WhatsApp is off for this school";
+
+    /** Why a phone message was not put on the "Send from your phone" page. */
+    static final String NO_CONSENT_FOR_PHONE = "Not sent: this parent has not agreed to WhatsApp messages";
+
     private final MessageRepository messages;
     private final NotificationSettingsRepository settings;
     private final List<MessageSender> senders;
@@ -43,12 +49,14 @@ public class MessageDispatcher {
     private final TransactionTemplate tx;
     private final JsonMapper json;
     private final WhatsAppConsent whatsApp;
+    private final WhatsAppSending sending;
 
     public MessageDispatcher(MessageRepository messages, NotificationSettingsRepository settings,
             List<MessageSender> senders, NotificationProperties properties, PlatformTransactionManager transactions,
-            JsonMapper json, WhatsAppConsent whatsApp) {
+            JsonMapper json, WhatsAppConsent whatsApp, WhatsAppSending sending) {
         this.messages = messages;
         this.whatsApp = whatsApp;
+        this.sending = sending;
         this.settings = settings;
         this.senders = List.copyOf(senders);
         this.config = properties.dispatch();
@@ -83,10 +91,11 @@ public class MessageDispatcher {
             MessageSettings schoolSettings = tx.execute(s -> settings.findCurrent()
                     .map(NotificationSettings::values).orElse(MessageSettings.DEFAULTS));
             Instant holdUntil = QuietHours.holdUntil(now, schoolSettings).orElse(null);
+            WhatsAppMode mode = sending.modeOf(schoolSettings);
             List<UUID> due = tx.execute(s -> messages.dueIds(now, Limit.of(config.batchSize())));
             int finished = 0;
             for (UUID id : due == null ? List.<UUID>of() : due) {
-                if (Boolean.TRUE.equals(tx.execute(s -> dispatchOne(id, now, holdUntil)))) {
+                if (Boolean.TRUE.equals(tx.execute(s -> dispatchOne(id, now, holdUntil, mode)))) {
                     finished++;
                 }
             }
@@ -95,10 +104,13 @@ public class MessageDispatcher {
     }
 
     /** Returns true when the message reached a final state. */
-    private boolean dispatchOne(UUID id, Instant now, Instant holdUntil) {
+    private boolean dispatchOne(UUID id, Instant now, Instant holdUntil, WhatsAppMode mode) {
         Message message = messages.lockDue(id, now).orElse(null);
         if (message == null) {
             return false;
+        }
+        if (mode != WhatsAppMode.AUTOMATIC && WhatsAppSending.isPhone(message.getChannel())) {
+            return byHand(message, mode);
         }
         if (holdUntil != null && !MessageTemplates.ignoresQuietHours(message.getTemplateKey())) {
             message.holdUntil(holdUntil);
@@ -122,6 +134,23 @@ public class MessageDispatcher {
             // The exception text may come from a provider library and could contain the recipient: keep only its type.
             return failed(message, "Unexpected error (" + e.getClass().getSimpleName() + ")", true, now);
         }
+    }
+
+    /**
+     * Own phone, or off: nothing goes to a provider. The message waits on the "Send from your phone" page (always for a
+     * one-time code, which a parent needs at the gate), or is skipped when sending is off. A parent without WhatsApp
+     * consent gets nothing, and no SMS either, since a member of staff would send it through WhatsApp.
+     */
+    private boolean byHand(Message message, WhatsAppMode mode) {
+        if (mode == WhatsAppMode.OFF && !MessageTemplates.isPhoneCode(message.getTemplateKey())) {
+            message.skip(WHATSAPP_OFF);
+        } else if (whatsApp.optedOut(message.getRecipient())) {
+            message.skip(NO_CONSENT_FOR_PHONE);
+        } else {
+            message.readyForPhone();
+        }
+        log.debug("Message {} {}", message.getId(), message.getStatus());
+        return true;
     }
 
     private boolean failed(Message message, String reason, boolean retryable, Instant now) {

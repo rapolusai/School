@@ -88,6 +88,9 @@ akshara:
       from: ${EMAIL_FROM:}
       configuration-set: ${EMAIL_SES_CONFIGURATION_SET:}
       region: ${AWS_REGION:}
+    # How a school sends WhatsApp messages until its admin chooses (OFF, OWN_PHONE or AUTOMATIC). Own phone: staff
+    # send each message from their own WhatsApp on the "Send from your phone" page, free of charge.
+    whatsapp-default-mode: ${WHATSAPP_DEFAULT_MODE:OWN_PHONE}
     # Development only: the message log shows simulated sign-in codes (never real deliveries). Never in AWS.
     show-simulated-secrets: ${SHOW_SIMULATED_SECRETS:false}
     dispatch:

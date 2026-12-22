@@ -87,6 +87,11 @@ class Message extends AssignedIdEntity {
 
     private Instant sentAt;
 
+    /** The member of staff who sent it from their own phone (Own phone mode). */
+    private UUID sentById;
+
+    private String sentByName;
+
     @Version
     private long version;
 
@@ -131,9 +136,9 @@ class Message extends AssignedIdEntity {
         this.nextAttemptAt = at;
     }
 
-    /** No longer needed. Only a message that is still waiting can be skipped. */
+    /** No longer needed. Only a message that is still waiting (queued or ready for a phone) can be skipped. */
     boolean skip(String reason) {
-        if (status != MessageStatus.QUEUED) {
+        if (status != MessageStatus.QUEUED && status != MessageStatus.READY) {
             return false;
         }
         status = MessageStatus.SKIPPED;
@@ -144,6 +149,29 @@ class Message extends AssignedIdEntity {
     /** Waits, without using an attempt, until the given time (quiet hours). */
     void holdUntil(Instant until) {
         nextAttemptAt = until;
+    }
+
+    /** Waits for a member of staff to send it from their own phone (Own phone mode). */
+    void readyForPhone() {
+        status = MessageStatus.READY;
+        lastError = null;
+    }
+
+    /** A member of staff opened it in WhatsApp on their phone and sent it. */
+    void sentFromPhone(UUID userId, String userName, Instant at) {
+        attempts++;
+        status = MessageStatus.SENT;
+        providerRef = "own-phone";
+        lastError = null;
+        sentAt = at;
+        sentById = userId;
+        sentByName = userName;
+    }
+
+    /** Back in the queue for the dispatcher, for example when the school switches to automatic sending. */
+    void backToQueue(Instant at) {
+        status = MessageStatus.QUEUED;
+        nextAttemptAt = at;
     }
 
     void delivered(MessageStatus result, String providerRef, Instant at) {
@@ -259,5 +287,13 @@ class Message extends AssignedIdEntity {
 
     Instant getSentAt() {
         return sentAt;
+    }
+
+    UUID getSentById() {
+        return sentById;
+    }
+
+    String getSentByName() {
+        return sentByName;
     }
 }
