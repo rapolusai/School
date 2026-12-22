@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, ClipboardCheck, Pencil, Trash2 } from "lucide-react";
+import { ArrowLeft, CalendarClock, CheckCheck, ClipboardCheck, NotebookPen, Pencil, Printer, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useState } from "react";
@@ -16,18 +16,26 @@ import { errorMessage } from "@/lib/error-message";
 import { formatDateTime, formatPlainDate, initials } from "@/lib/format";
 import { homeworkApi } from "@/lib/homework-api";
 import { localeFor, useI18n, type MessageKey } from "@/lib/i18n";
-import { SUBMISSION_STATUSES, type HomeworkTracker, type SubmissionStatus, type TrackerRow } from "@/lib/types";
+import {
+  SUBMISSION_STATUSES,
+  type ClassMark,
+  type HomeworkTracker,
+  type SubmissionStatus,
+  type TrackerRow,
+} from "@/lib/types";
 import { useApiData } from "@/lib/use-api-data";
+import { changedMarks, currentMark, ExtensionDialog, markable, MarkChoice, markEveryone, NotebookPhotoButton } from "./class-marking";
 import { HomeworkFormDialog } from "./homework-form-dialog";
 import { countsText, dueLabel, dueTone, HOMEWORK_STATUS_LABEL, Instructions, StatusPill } from "./homework-shared";
 
-const FILTERS = ["all", "waiting", "missing", "late", "reviewed"] as const;
+const FILTERS = ["all", "waiting", "missing", "notDone", "late", "reviewed"] as const;
 type Filter = (typeof FILTERS)[number];
 
 const FILTER_LABEL: Record<Filter, MessageKey> = {
   all: "homework.tracker.all",
   waiting: "homework.tracker.waiting",
   missing: "homework.tracker.missing",
+  notDone: "homework.tracker.notDone",
   late: "homework.tracker.late",
   reviewed: "homework.tracker.reviewed",
 };
@@ -39,6 +47,8 @@ export function trackerFilter(rows: TrackerRow[], filter: Filter): TrackerRow[] 
       return rows.filter((r) => r.status === "SUBMITTED");
     case "missing":
       return rows.filter((r) => r.status === "MISSING");
+    case "notDone":
+      return rows.filter((r) => r.status === "NOT_DONE");
     case "late":
       return rows.filter((r) => r.late);
     case "reviewed":
@@ -147,21 +157,51 @@ function ReviewDialog({
 function TrackerList({
   tracker,
   onReview,
+  onChanged,
 }: {
   tracker: HomeworkTracker;
   onReview: (row: TrackerRow) => void;
+  onChanged: (tracker: HomeworkTracker) => void;
 }) {
   const { t, lang } = useI18n();
+  const { toast } = useToast();
+  const locale = localeFor(lang);
   const name = useId();
   const [filter, setFilter] = useState<Filter>("all");
+  const [marking, setMarking] = useState(false);
+  const [draft, setDraft] = useState<Record<string, ClassMark>>({});
+  const [saving, setSaving] = useState(false);
+  const [markError, setMarkError] = useState<string | null>(null);
+  const [extending, setExtending] = useState<TrackerRow | null>(null);
+  const hwId = tracker.homework.id;
   const rows = trackerFilter(tracker.rows, filter);
+  const changes = changedMarks(tracker.rows, draft);
   const counts: Record<Filter, number> = {
     all: tracker.rows.length,
     waiting: tracker.counts.waiting,
     missing: tracker.counts.missing,
+    notDone: tracker.counts.notDone,
     late: tracker.counts.late,
     reviewed: tracker.counts.reviewed + tracker.counts.needsRedo,
   };
+
+  const saveMarks = async () => {
+    if (saving || changes.length === 0) return;
+    setSaving(true);
+    setMarkError(null);
+    try {
+      const next = await homeworkApi.mark(hwId, { marks: changes });
+      toast(t("homework.mark.saved", { count: changes.length }));
+      setDraft({});
+      setMarking(false);
+      onChanged(next);
+    } catch (caught) {
+      setMarkError(errorMessage(toApiError(caught), t));
+    } finally {
+      setSaving(false);
+    }
+  };
+
   return (
     <section className="card" aria-labelledby="hw-tracker">
       <div className="card-head">
@@ -171,7 +211,18 @@ function TrackerList({
             {countsText(t, tracker.counts)}
           </p>
         </div>
+        {tracker.rows.length > 0 && !marking ? (
+          <button type="button" className="btn btn-sm" onClick={() => setMarking(true)} data-testid="mark-in-class">
+            <NotebookPen size={16} aria-hidden="true" />
+            {t("homework.mark.start")}
+          </button>
+        ) : null}
       </div>
+      {marking ? (
+        <p className="mb-3 text-[13px] text-ink-2" data-testid="marking-hint">
+          {t("homework.mark.hint")}
+        </p>
+      ) : null}
       <div className="seg mb-3" role="radiogroup" aria-label={t("homework.tracker.filter")}>
         {FILTERS.map((f) => (
           <label key={f}>
@@ -206,20 +257,97 @@ function TrackerList({
                 </span>
               </div>
               <div className="flex flex-wrap items-center gap-2">
-                <StatusPill status={row.status} late={row.late} />
-                {row.grade ? <Pill tone="accent">{row.grade}</Pill> : null}
-                {row.submissionId ? (
-                  <button type="button" className="btn btn-sm" onClick={() => onReview(row)}>
-                    <ClipboardCheck size={16} aria-hidden="true" />
-                    {row.status === "SUBMITTED" ? t("homework.review.open") : t("homework.review.change")}
-                  </button>
+                {marking && markable(row) ? (
+                  <MarkChoice
+                    row={row}
+                    value={draft[row.studentId] ?? currentMark(row)}
+                    onChange={(mark) => setDraft((prev) => ({ ...prev, [row.studentId]: mark }))}
+                  />
+                ) : (
+                  <>
+                    <StatusPill status={row.status} late={row.late} />
+                    {row.grade ? <Pill tone="accent">{row.grade}</Pill> : null}
+                    {row.submissionId && row.handedIn !== "CLASS" ? (
+                      <button type="button" className="btn btn-sm" onClick={() => onReview(row)}>
+                        <ClipboardCheck size={16} aria-hidden="true" />
+                        {row.status === "SUBMITTED" ? t("homework.review.open") : t("homework.review.change")}
+                      </button>
+                    ) : null}
+                    {markable(row) ? <NotebookPhotoButton homeworkId={hwId} row={row} onSaved={onChanged} /> : null}
+                    {row.status === "MISSING" || row.status === "NOT_DONE" || row.extendedTo ? (
+                      <button
+                        type="button"
+                        className="btn btn-sm"
+                        onClick={() => setExtending(row)}
+                        aria-label={t("homework.extend.for", { name: row.fullName })}
+                        title={t("homework.extend.short")}
+                      >
+                        <CalendarClock size={16} aria-hidden="true" />
+                        <span className="sr-only sm:not-sr-only">{t("homework.extend.short")}</span>
+                      </button>
+                    ) : null}
+                  </>
+                )}
+              </div>
+              <div className="flex w-full flex-wrap gap-1.5" style={{ marginLeft: 0 }}>
+                {row.absentOnDue ? <Pill tone="warn">{t("homework.absentOnDue")}</Pill> : null}
+                {row.extendedTo ? (
+                  <Pill tone="info">{t("homework.extend.until", { date: formatPlainDate(row.extendedTo, locale) })}</Pill>
                 ) : null}
+                {row.handedIn === "PARENT" ? <Pill>{t("homework.by.parent")}</Pill> : null}
+                {row.handedIn === "CLASS" && row.status !== "NOT_DONE" ? <Pill>{t("homework.by.class")}</Pill> : null}
+                {row.files.length > 0 && row.handedIn === "CLASS" ? <AttachmentList files={row.files} /> : null}
               </div>
               {row.remark ? <p className="w-full text-[12.5px] text-ink-3">{row.remark}</p> : null}
             </li>
           ))}
         </ul>
       )}
+      {marking ? (
+        <div className="hw-markbar" data-testid="markbar">
+          <button type="button" className="btn btn-sm" onClick={() => setDraft((d) => markEveryone(tracker.rows, d))}>
+            <CheckCheck size={16} aria-hidden="true" />
+            {t("homework.mark.everyone")}
+          </button>
+          <span className="text-[12.5px] text-ink-3">{t("homework.mark.everyoneHint")}</span>
+          <span className="ml-auto flex gap-2">
+            <button
+              type="button"
+              className="btn btn-sm"
+              onClick={() => {
+                setMarking(false);
+                setDraft({});
+                setMarkError(null);
+              }}
+            >
+              {t("common.cancel")}
+            </button>
+            <button
+              type="button"
+              className="btn btn-sm btn-primary"
+              disabled={saving || changes.length === 0}
+              onClick={() => void saveMarks()}
+              data-testid="marks-save"
+            >
+              {saving ? t("common.saving") : t("homework.mark.save", { count: changes.length })}
+            </button>
+          </span>
+          {markError ? <p className="field-error w-full">{markError}</p> : null}
+        </div>
+      ) : null}
+      {extending ? (
+        <ExtensionDialog
+          homeworkId={hwId}
+          dueOn={tracker.homework.dueOn}
+          row={extending}
+          onClose={() => setExtending(null)}
+          onSaved={(next) => {
+            setExtending(null);
+            toast(t("homework.extend.saved", { name: extending.fullName }));
+            onChanged(next);
+          }}
+        />
+      ) : null}
     </section>
   );
 }
@@ -268,6 +396,15 @@ export function HomeworkDetailView({ id }: { id: string }) {
             title={hw.title}
             actions={
               <>
+                {hw.sections[0] ? (
+                  <Link
+                    href={`/app/homework/sheet?section=${encodeURIComponent(hw.sections[0].id)}`}
+                    className="btn no-print"
+                  >
+                    <Printer size={18} aria-hidden="true" />
+                    {t("homework.sheet.open")}
+                  </Link>
+                ) : null}
                 {hw.canEdit && options.data ? (
                   <button type="button" className="btn" onClick={() => setEditing(true)}>
                     <Pencil size={18} aria-hidden="true" />
@@ -309,7 +446,7 @@ export function HomeworkDetailView({ id }: { id: string }) {
               </div>
             ) : null}
           </section>
-          <TrackerList tracker={data} onReview={setReviewing} />
+          <TrackerList tracker={data} onReview={setReviewing} onChanged={() => tracker.reload()} />
 
           {editing && options.data ? (
             <HomeworkFormDialog

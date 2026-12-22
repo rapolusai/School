@@ -6,7 +6,7 @@ export type Board = (typeof BOARDS)[number];
 export const PLANS = ["STARTER", "GROWTH", "ENTERPRISE"] as const;
 export type Plan = (typeof PLANS)[number];
 
-export type TenantStatus = "TRIAL" | "ACTIVE" | "PAST_DUE" | "SUSPENDED";
+export type TenantStatus = "TRIAL" | "ACTIVE" | "PAST_DUE" | "READ_ONLY" | "SUSPENDED";
 
 export type Tenant = {
   id: string;
@@ -18,6 +18,8 @@ export type Tenant = {
   city: string | null;
   /** ISO-8601 instant */
   trialEndsAt: string | null;
+  /** The school's own logo (GET /api/files/{id}); null shows the Rapolus mark. */
+  logoFileId?: string | null;
 };
 
 export type Me = {

@@ -54,6 +54,8 @@ export type SchoolProfile = {
   phone: string | null;
   contactEmail: string | null;
   udiseCode: string | null;
+  /** The school's own logo (GET /api/files/{id}); null when it has none. */
+  logoFileId?: string | null;
 };
 
 export type SchoolProfileRequest = {

@@ -58,7 +58,7 @@ import com.akshara.staff.StaffPayrollInputs.PayrollPerson;
 import com.akshara.staff.StaffService;
 
 /**
- * The demo school's stores: a storekeeper (Mohan Das, {@code stores@demo.akshara.test}), categories with
+ * The demo school's stores: a storekeeper (Mohan Das, {@code stores@demo.rapolus.test}), categories with
  * depreciation rates, locations, about twenty items with two months of receipts and issues, fifteen assets
  * (projectors, lab equipment, furniture) with custodians, two requisitions waiting for approval, one purchase order
  * waiting for the principal and one received. Vendors are the accounts demo's. Dates follow today.

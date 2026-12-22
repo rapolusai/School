@@ -22,6 +22,43 @@ import type {
 
 /* Billing endpoints (docs/api/phase-1-billing.md). Kept apart from api.ts so the slices merge cleanly. */
 
+/** Rapolus's own UPI ID and bank account, for paying an invoice by UPI or bank transfer. */
+export type PayTo = {
+  upiId: string | null;
+  upiName: string | null;
+  bankAccountName: string | null;
+  bankName: string | null;
+  bankAccountNumber: string | null;
+  bankIfsc: string | null;
+};
+export type BillingClaimMode = "UPI" | "BANK_TRANSFER";
+export type BillingClaimStatus = "PENDING" | "CONFIRMED" | "REJECTED";
+/** A school's "I have paid" for a Rapolus invoice, waiting for (or decided by) the Super Admin. */
+export type BillingClaim = {
+  id: string;
+  invoiceId: string;
+  invoiceNo: string | null;
+  amountPaise: number;
+  mode: BillingClaimMode;
+  reference: string;
+  paidOn: string;
+  note: string | null;
+  status: BillingClaimStatus;
+  claimedByName: string;
+  claimedAt: string;
+  decidedByName: string | null;
+  decidedAt: string | null;
+  rejectReason: string | null;
+};
+export type BillingClaimRequest = {
+  amountPaise: number;
+  mode: BillingClaimMode;
+  reference: string;
+  paidOn: string;
+  note?: string;
+};
+export type DirectBillingPayments = { payTo: PayTo | null; claims: BillingClaim[] };
+
 const id = pathSegment;
 const school = (tenantId: string) => `/api/platform/billing/schools/${id(tenantId)}`;
 
@@ -42,6 +79,9 @@ export const billingApi = {
   /** What the school's plan allows now (any signed-in member of a school). */
   planAccess: () => apiFetch<PlanAccess>("/api/billing/plan-access"),
   invoice: (invoiceId: string) => apiFetch<Invoice>(`/api/billing/invoices/${id(invoiceId)}`),
+  payments: () => apiFetch<DirectBillingPayments>("/api/billing/payments"),
+  claim: (invoiceId: string, body: BillingClaimRequest) =>
+    apiFetch<BillingClaim>(`/api/billing/invoices/${id(invoiceId)}/claims`, { method: "POST", body }),
   updateDetails: (body: BillingDetailsRequest) =>
     apiFetch<SchoolBilling>("/api/billing/details", { method: "PUT", body }),
   /** Starts (or reuses) an online payment of the invoice's whole balance (billing.read + settings.manage). */
@@ -71,6 +111,11 @@ export const platformBillingApi = {
     apiFetch<SchoolAccount>(`${school(tenantId)}/subscription`, { method: "POST", body }),
   change: (tenantId: string, body: ChangeSubscriptionRequest) =>
     apiFetch<SchoolAccount>(`${school(tenantId)}/subscription`, { method: "PUT", body }),
+  claims: (tenantId: string) => apiFetch<BillingClaim[]>(`${school(tenantId)}/claims`),
+  confirmClaim: (tenantId: string, claimId: string) =>
+    apiFetch<BillingClaim>(`${school(tenantId)}/claims/${id(claimId)}/confirm`, { method: "POST", body: {} }),
+  rejectClaim: (tenantId: string, claimId: string, reason: string) =>
+    apiFetch<BillingClaim>(`${school(tenantId)}/claims/${id(claimId)}/reject`, { method: "POST", body: { reason } }),
   issueNext: (tenantId: string) => apiFetch<Invoice>(`${school(tenantId)}/invoices`, { method: "POST" }),
   invoice: (tenantId: string, invoiceId: string) =>
     apiFetch<Invoice>(`${school(tenantId)}/invoices/${id(invoiceId)}`),

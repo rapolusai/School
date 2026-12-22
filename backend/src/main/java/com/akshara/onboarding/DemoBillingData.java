@@ -23,7 +23,7 @@ import com.akshara.platform.Plan;
 import com.akshara.shared.TenantContext;
 
 /**
- * The demo school's subscription with Akshara: billing details in Telangana (the sample seller's state, so the
+ * The demo school's subscription with Rapolus: billing details in Telangana (the sample seller's state, so the
  * invoice shows CGST and SGST), a yearly Growth subscription for every student on roll from 1 April of the current
  * financial year, and its invoice, paid in full by bank transfer. The school becomes ACTIVE. Runs once, after the rest
  * of the demo data.
@@ -33,7 +33,7 @@ class DemoBillingData {
 
     private static final Logger log = LoggerFactory.getLogger(DemoBillingData.class);
 
-    static final String LEGAL_NAME = "Akshara Demo School Society";
+    static final String LEGAL_NAME = "Rapolus Demo School Society";
     static final String UTR = "DEMO-UTR-000001";
 
     private final BillingService billing;

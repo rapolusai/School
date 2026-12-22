@@ -57,6 +57,29 @@ class AuthFlowIT extends IntegrationTest {
     }
 
     @Test
+    void severalSignInsToOneAccountAtTheSameMomentAllSucceed() throws Exception {
+        School school = api.signup();
+        int devices = 4;
+        var start = new java.util.concurrent.CountDownLatch(1);
+        var pool = java.util.concurrent.Executors.newFixedThreadPool(devices);
+        try {
+            var results = new java.util.ArrayList<java.util.concurrent.Future<Session>>();
+            for (int i = 0; i < devices; i++) {
+                results.add(pool.submit(() -> {
+                    start.await();
+                    return api.login(school);
+                }));
+            }
+            start.countDown();
+            for (var result : results) {
+                assertThat(result.get().accessToken()).isNotBlank();
+            }
+        } finally {
+            pool.shutdownNow();
+        }
+    }
+
+    @Test
     void wrongPasswordUnknownEmailAndUnknownSchoolAllGiveTheSameAnswer() throws Exception {
         School school = api.signup();
         String[] attempts = {

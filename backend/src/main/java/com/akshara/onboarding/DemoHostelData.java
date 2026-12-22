@@ -65,7 +65,7 @@ import com.akshara.students.StudentStatus;
 
 /**
  * The demo school's hostels: a boys' and a girls' hostel with a warden (Vikram Pillai, {@code
- * warden@demo.akshara.test}, warden of both), rooms and beds, about twelve boarders including Arjun Sharma (whose
+ * warden@demo.rapolus.test}, warden of both), rooms and beds, about twelve boarders including Arjun Sharma (whose
  * mother signs in to the family app), this week's menu, today's mess counts, last night's roll call with one
  * absentee (so an alert and a simulated message exist), a pending outing pass from Arjun's mother and one open
  * complaint. Dates follow today.

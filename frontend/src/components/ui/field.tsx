@@ -1,6 +1,9 @@
 "use client";
 
-import { useId } from "react";
+import { Eye, EyeOff } from "lucide-react";
+import { useId, useState } from "react";
+
+import { useI18n } from "@/lib/i18n";
 
 type BaseProps = {
   label: string;
@@ -17,13 +20,29 @@ type TextFieldProps = BaseProps &
   Omit<React.InputHTMLAttributes<HTMLInputElement>, "className" | "id"> & {
     /** Element rendered at the end of the label row (e.g. a "Generate" button). */
     labelAction?: React.ReactNode;
+    /** Decorative icon shown inside the box, at the start. */
+    icon?: React.ReactNode;
   };
 
 /** Labelled text input with optional hint and inline error, wired up with aria attributes. */
-export function TextField({ label, hint, error, className, labelAction, ...input }: TextFieldProps) {
+export function TextField({ label, hint, error, className, labelAction, icon, ...input }: TextFieldProps) {
   const id = useId();
   const hintId = `${id}-hint`;
   const errorId = `${id}-error`;
+  const { t } = useI18n();
+  const [shown, setShown] = useState(false);
+  const isPassword = input.type === "password";
+  const toggleLabel = shown ? t("field.hidePassword") : t("field.showPassword");
+  const field = (
+    <input
+      id={id}
+      className="input"
+      aria-invalid={error ? true : undefined}
+      aria-describedby={describedBy(hintId, errorId, hint, error)}
+      {...input}
+      type={isPassword && shown ? "text" : input.type}
+    />
+  );
   return (
     <div className={`field ${className ?? ""}`}>
       <div className="flex items-center justify-between gap-2">
@@ -32,13 +51,31 @@ export function TextField({ label, hint, error, className, labelAction, ...input
         </label>
         {labelAction}
       </div>
-      <input
-        id={id}
-        className="input"
-        aria-invalid={error ? true : undefined}
-        aria-describedby={describedBy(hintId, errorId, hint, error)}
-        {...input}
-      />
+      {isPassword || icon ? (
+        <div className={`${isPassword ? "password-wrap" : ""} ${icon ? "input-icon-wrap" : ""}`}>
+          {icon ? (
+            <span className="input-icon" aria-hidden="true">
+              {icon}
+            </span>
+          ) : null}
+          {field}
+          {isPassword ? (
+            /* Lets people check what they typed, e.g. a shared demo password. */
+            <button
+              type="button"
+              className="password-toggle"
+              aria-label={toggleLabel}
+              aria-pressed={shown}
+              title={toggleLabel}
+              onClick={() => setShown((value) => !value)}
+            >
+              {shown ? <EyeOff size={18} aria-hidden /> : <Eye size={18} aria-hidden />}
+            </button>
+          ) : null}
+        </div>
+      ) : (
+        field
+      )}
       {hint ? (
         <p id={hintId} className="field-hint">
           {hint}

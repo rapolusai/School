@@ -53,6 +53,8 @@ public class Tenant extends AssignedIdEntity {
 
     private String udiseCode;
 
+    private UUID logoFileId;
+
     @Column(nullable = false)
     private Instant createdAt;
 
@@ -134,6 +136,15 @@ public class Tenant extends AssignedIdEntity {
 
     public String getUdiseCode() {
         return udiseCode;
+    }
+
+    public UUID getLogoFileId() {
+        return logoFileId;
+    }
+
+    /** The school's own logo (a stored image), or null to show the Rapolus mark. */
+    void changeLogo(UUID logoFileId) {
+        this.logoFileId = logoFileId;
     }
 
     /** Set by the Super Admin only (billing): converting a trial, marking past due, suspending, reactivating. */

@@ -34,11 +34,38 @@ public class MyChildFeesController {
     private final FeeDuesService dues;
     private final FeePaymentService payments;
     private final OnlinePaymentService online;
+    private final DirectPayments direct;
 
-    public MyChildFeesController(FeeDuesService dues, FeePaymentService payments, OnlinePaymentService online) {
+    public MyChildFeesController(FeeDuesService dues, FeePaymentService payments, OnlinePaymentService online,
+            DirectPayments direct) {
         this.dues = dues;
         this.payments = payments;
         this.online = online;
+        this.direct = direct;
+    }
+
+    /** How the school takes fees: its own UPI ID and bank account, and whether online card payment is on. */
+    @GetMapping("/pay-options")
+    public DirectPayments.PayOptions payOptions(@PathVariable UUID studentId) {
+        ownChild(studentId);
+        return direct.payOptions();
+    }
+
+    /** The parent's "I have paid" messages for this child, newest first. */
+    @GetMapping("/claims")
+    public java.util.List<DirectPayments.ClaimView> claims(@PathVariable UUID studentId) {
+        ownChild(studentId);
+        return direct.claimsOf(studentId);
+    }
+
+    /** "I have paid" by UPI or bank transfer to the school's own account, with the payment reference. */
+    @PostMapping("/claims")
+    @ResponseStatus(HttpStatus.CREATED)
+    public DirectPayments.ClaimView claim(@PathVariable UUID studentId,
+            @Valid @RequestBody DirectPayments.ClaimForm request) {
+        ownChild(studentId);
+        return direct.claim(studentId, request, new Actor(CurrentUser.requireId(),
+                CurrentUser.name().orElse("Parent")));
     }
 
     @GetMapping

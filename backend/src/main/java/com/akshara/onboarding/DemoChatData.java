@@ -31,7 +31,7 @@ import com.akshara.students.StudentRoster;
 import com.akshara.students.StudentRoster.RosterStudent;
 
 /**
- * The demo school's messages and parent-teacher meeting: Anitha Sharma ({@code parent@demo.akshara.test}) and Ravi
+ * The demo school's messages and parent-teacher meeting: Anitha Sharma ({@code parent@demo.rapolus.test}) and Ravi
  * Kumar, Arjun's class teacher, wrote to each other about Arjun over the last two days, and her last message is still
  * unread for him; and a PTM for Class 5 (on the school calendar's day, or the next Saturday when that has passed) with
  * reminders on, where Anitha has booked a slot with Ravi Kumar and the office has booked two of Arjun's classmates.

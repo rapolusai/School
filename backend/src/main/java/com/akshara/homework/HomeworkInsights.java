@@ -208,7 +208,7 @@ public class HomeworkInsights {
                                 .map(RosterStudent::id).collect(Collectors.toSet()));
                 t.expected += roll.size();
                 for (Submission s : subs.getOrDefault(h.getId(), List.of())) {
-                    if (!roll.contains(s.getStudentId())) {
+                    if (!roll.contains(s.getStudentId()) || s.getStatus() == SubmissionStatus.NOT_DONE) {
                         continue;
                     }
                     t.submitted++;
@@ -219,6 +219,7 @@ public class HomeworkInsights {
                         case SUBMITTED -> t.waiting++;
                         case REVIEWED -> t.reviewed++;
                         case NEEDS_REDO -> t.needsRedo++;
+                        default -> { }
                     }
                 }
             }
@@ -269,7 +270,8 @@ public class HomeworkInsights {
         Map<UUID, Set<UUID>> sectionsOf = links.findByHomeworkIdIn(ids).stream().collect(Collectors.groupingBy(
                 HomeworkSection::getHomeworkId, Collectors.mapping(HomeworkSection::getSectionId,
                         Collectors.toSet())));
-        Map<UUID, Set<UUID>> submittedBy = submissions.findByHomeworkIdIn(ids).stream().collect(
+        Map<UUID, Set<UUID>> submittedBy = submissions.findByHomeworkIdIn(ids).stream()
+                .filter(s -> s.getStatus() != SubmissionStatus.NOT_DONE).collect(
                 Collectors.groupingBy(Submission::getStudentId, Collectors.mapping(Submission::getHomeworkId,
                         Collectors.toSet())));
         Map<UUID, SubmissionRate> result = new HashMap<>();

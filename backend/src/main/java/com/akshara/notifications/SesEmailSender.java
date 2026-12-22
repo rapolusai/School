@@ -104,13 +104,13 @@ class SesEmailSender implements MessageSender, DisposableBean {
     /** A short subject; the text itself is in the school's or the recipient's language. */
     static String subject(OutgoingMessage message) {
         if (MessageTemplates.PASSWORD_RESET.equals(message.templateKey())) {
-            return "Your Akshara password reset code";
+            return "Your Rapolus password reset code";
         }
         if (message.templateKey() != null && message.templateKey().startsWith("billing.")) {
-            return "Akshara billing";
+            return "Rapolus billing";
         }
         String school = message.params() == null ? null : message.params().get("school");
-        return school == null || school.isBlank() ? "Message from Akshara" : "Message from " + school;
+        return school == null || school.isBlank() ? "Message from Rapolus" : "Message from " + school;
     }
 
     private static Content text(String value) {

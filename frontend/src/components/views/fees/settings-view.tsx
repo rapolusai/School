@@ -25,6 +25,7 @@ import {
 } from "@/lib/types";
 import { useApiData, type ApiData } from "@/lib/use-api-data";
 import { useForm, type Problems } from "@/lib/use-form";
+import { PaymentSettingsCard } from "./direct-pay";
 import { FeesNav } from "./fee-ui";
 
 /** /app/fees/settings: the school's fee heads and its late fee rule. */
@@ -40,6 +41,7 @@ export function FeeSettingsView() {
       <div className="grid grid-cols-1 gap-3.5 xl:grid-cols-2">
         <HeadsCard heads={heads} canManage={canManage} />
         <LateFeeCard canManage={canManage} />
+        <PaymentSettingsCard canManage={canManage} />
       </div>
     </>
   );

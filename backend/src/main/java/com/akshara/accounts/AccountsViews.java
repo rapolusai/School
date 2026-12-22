@@ -95,8 +95,12 @@ public final class AccountsViews {
     public record AccountBalance(UUID id, String name, long balancePaise) {
     }
 
+    /**
+     * Cash, petty cash and banks today. {@code feesNotInBankPaise} is fee money received other than in cash while the
+     * school has no bank account to put it in; it is part of the total.
+     */
     public record CashPosition(LocalDate asOf, long cashPaise, long pettyCashPaise, List<AccountBalance> banks,
-            long bankPaise, long totalPaise) {
+            long bankPaise, long feesNotInBankPaise, long totalPaise) {
     }
 
     /** What the bank should show on the statement date: the book balance adjusted for uncleared items. */

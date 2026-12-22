@@ -103,7 +103,7 @@ export function invoice(overrides: Partial<Invoice> = {}): Invoice {
     invoiceDate: "2026-10-09",
     dueDate: "2026-10-24",
     seller: {
-      name: "Akshara School Cloud (sample seller)",
+      name: "Rapolus School Cloud (sample seller)",
       address: "Sample address - set BILLING_SELLER_ADDRESS",
       stateCode: "36",
       gstin: "36XXXXX0000X1ZX",
@@ -226,7 +226,7 @@ export const RENEWALS: RenewalRow[] = [
 
 export const HEALTH: PlatformHealth = {
   checkedAt: "2026-10-09T06:30:00Z",
-  schools: { total: 42, byStatus: { TRIAL: 9, ACTIVE: 30, PAST_DUE: 2, SUSPENDED: 1 } },
+  schools: { total: 42, byStatus: { TRIAL: 9, ACTIVE: 30, PAST_DUE: 2, READ_ONLY: 0, SUSPENDED: 1 } },
   users: 1840,
   activeStudents: 25_310,
   outbox: { queued: 12, failed: 3 },

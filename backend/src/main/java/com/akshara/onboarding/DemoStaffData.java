@@ -84,6 +84,11 @@ class DemoStaffData {
     private final AcademicsDirectory academics;
     private final TransactionTemplate tx;
 
+    /** The staff service, for the showcase extras that add teachers. */
+    StaffService staffService() {
+        return staff;
+    }
+
     DemoStaffData(StaffService staff, DepartmentService departments, LeaveService leave,
             StaffAttendanceService attendance, AcademicsDirectory academics,
             PlatformTransactionManager transactionManager) {

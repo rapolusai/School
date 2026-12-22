@@ -143,7 +143,7 @@ class DemoDataSeederIT extends IntegrationTest {
                 hostelData,
                 inventoryData,
                 govReportData,
-                assistData);
+                assistData, false);
         seeder.run(null);
         // A second start leaves the existing demo school alone.
         seeder.run(null);
@@ -364,7 +364,7 @@ class DemoDataSeederIT extends IntegrationTest {
                 .andExpect(jsonPath("$.items.length()").value(DemoTimetableHomeworkData.HOMEWORK.size()));
         api.get("/api/homework?when=all", ravi.accessToken())
                 .andExpect(jsonPath("$.total").value(DemoTimetableHomeworkData.HOMEWORK.size()));
-        // Billing with Akshara: a yearly subscription on the one plan in Telangana, its one invoice paid by bank transfer.
+        // Billing with Rapolus: a yearly subscription on the one plan in Telangana, its one invoice paid by bank transfer.
         String invoice = TestApi.read(api.get("/api/billing", admin.accessToken())
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("ACTIVE"))
@@ -472,7 +472,7 @@ class DemoDataSeederIT extends IntegrationTest {
         api.get("/api/me/payslips/" + payslip, ravi.accessToken())
                 .andExpect(jsonPath("$.person.name").value("Ravi Kumar"))
                 .andExpect(jsonPath("$.person.panMasked").value(startsWith("XXXXXX")))
-                .andExpect(jsonPath("$.school.name").value("Akshara Demo School"));
+                .andExpect(jsonPath("$.school.name").value("Rapolus Demo School"));
         // Exams: Periodic Test 1 for Class 5 marked, locked and published, so the demo parent sees Arjun's results
         // and report card; the Half-Yearly date sheet for Classes 2 and 5 is published.
         api.get("/api/exams/structure", principal.accessToken())
@@ -691,5 +691,21 @@ class DemoDataSeederIT extends IntegrationTest {
                 .andExpect(jsonPath("$.accepted").value(3));
         api.get("/api/assist/papers", teacher.accessToken())
                 .andExpect(jsonPath("$.length()").value(1));
+
+        // The showcase extras, switched on later for the same demo school: every class gets a second section with
+        // students, and every section a class teacher. Running it again changes nothing.
+        DemoDataSeeder showcase = new DemoDataSeeder(provisioning, tenants, users, passwordEncoder, DEMO_PASSWORD,
+                academics, students, transactionManager, admissions, attendanceData, demoFees, staffData,
+                communicationData, timetableHomeworkData, demoBilling, demoPrivacy, portalData, libraryData,
+                payrollData, examsData, chatData, lessonsData, transportData, certificatesData, frontOfficeData,
+                accountsData, healthData, hostelData, inventoryData, govReportData, assistData, true);
+        showcase.run(null);
+        showcase.run(null);
+        String classes = api.get("/api/academics/classes", admin.accessToken()).andReturn().getResponse()
+                .getContentAsString();
+        List<Integer> sectionCounts = com.jayway.jsonpath.JsonPath.read(classes, "$[*].sections.length()");
+        assertThat(sectionCounts).hasSize(12).allMatch(n -> n == 2);
+        List<Object> teachers = com.jayway.jsonpath.JsonPath.read(classes, "$[*].sections[*].classTeacher.id");
+        assertThat(teachers).hasSize(24).doesNotHaveDuplicates();
     }
 }

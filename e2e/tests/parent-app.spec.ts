@@ -154,7 +154,7 @@ test("a parent switches to their daughter, sees homework and fees and applies fo
   await expect(bar.getByRole("link", { name: "Students" })).toHaveCount(0);
   await expect(page.locator('link[rel="manifest"]')).toHaveAttribute("href", /\/manifest\.webmanifest/);
   const hint = page.getByTestId("install-hint");
-  await expect(hint).toContainText("Add Akshara to your home screen");
+  await expect(hint).toContainText("Add Rapolus to your home screen");
   await hint.getByRole("button", { name: "Hide this tip" }).click();
   await expect(hint).toBeHidden();
 
@@ -271,7 +271,7 @@ test("a parent switches to their daughter, sees homework and fees and applies fo
   // The installable app: manifest, worker (never cached by the browser) and offline page.
   const manifest = await request.get("/manifest.webmanifest");
   expect(manifest.status()).toBe(200);
-  expect(await manifest.json()).toMatchObject({ name: "Akshara School Cloud", display: "standalone", start_url: "/app/dashboard" });
+  expect(await manifest.json()).toMatchObject({ name: "Rapolus School Cloud", display: "standalone", start_url: "/app/dashboard" });
   const worker = await request.get("/sw.js");
   expect(worker.status()).toBe(200);
   expect(worker.headers()["cache-control"]).toContain("no-store");

@@ -5,18 +5,10 @@ export type Theme = "light" | "dark";
 
 const listeners = new Set<() => void>();
 
-function systemPrefersDark(): boolean {
-  try {
-    return window.matchMedia("(prefers-color-scheme: dark)").matches;
-  } catch {
-    return false;
-  }
-}
-
 function readTheme(): Theme {
   const explicit = document.documentElement.getAttribute("data-theme");
   if (explicit === "light" || explicit === "dark") return explicit;
-  return systemPrefersDark() ? "dark" : "light";
+  return "dark"; // the default when nothing is set (the root layout renders data-theme="dark")
 }
 
 function subscribe(listener: () => void) {
@@ -48,7 +40,7 @@ export function toggleTheme(): void {
   setTheme(readTheme() === "dark" ? "light" : "dark");
 }
 
-/** The effective theme (explicit choice, else the OS preference). Server render: light. */
+/** The effective theme (saved choice, else dark). Server render: dark. */
 export function useTheme(): Theme {
-  return useSyncExternalStore(subscribe, readTheme, () => "light");
+  return useSyncExternalStore(subscribe, readTheme, () => "dark");
 }

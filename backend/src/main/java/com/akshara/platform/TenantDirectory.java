@@ -75,6 +75,14 @@ public class TenantDirectory {
         return SchoolProfile.of(tenants.saveAndFlush(tenant));
     }
 
+    /** Sets or clears the school's logo file. The caller stores or deletes the file itself. */
+    @Transactional
+    public SchoolProfile changeLogo(UUID id, UUID logoFileId) {
+        Tenant tenant = tenants.findById(id).orElseThrow(() -> ApiException.notFound("School"));
+        tenant.changeLogo(logoFileId);
+        return SchoolProfile.of(tenants.saveAndFlush(tenant));
+    }
+
     /**
      * Changes a school's status (billing: converting a trial, past due, suspension). Nothing changes automatically:
      * only the Super Admin's actions call this, and the caller audits the change.

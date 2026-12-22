@@ -11,12 +11,12 @@ import org.junit.jupiter.api.Test;
 class MessageTemplatesTest {
 
     static final Map<String, String> PARAMS = Map.of("guardian", "Anitha Sharma", "student", "Arjun Sharma",
-            "class", "Class 5 A", "school", "Akshara Demo School", "date", "2026-10-09");
+            "class", "Class 5 A", "school", "Rapolus Demo School", "date", "2026-10-09");
 
     @Test
     void theEnglishAbsenceAlertReadsExactlyAsAgreed() {
         assertThat(MessageTemplates.render(MessageTemplates.ABSENCE_ALERT, "en", PARAMS)).isEqualTo(
-                "Dear Anitha Sharma, Arjun Sharma (Class 5 A) was marked absent at Akshara Demo School on 09 Oct 2026."
+                "Dear Anitha Sharma, Arjun Sharma (Class 5 A) was marked absent at Rapolus Demo School on 09 Oct 2026."
                         + " Please contact the school if this is unexpected.");
     }
 
@@ -24,7 +24,7 @@ class MessageTemplatesTest {
     void theHindiAlertUsesHindiMonthNames() {
         String hindi = MessageTemplates.render(MessageTemplates.ABSENCE_ALERT, "hi", PARAMS);
         assertThat(hindi).startsWith("प्रिय Anitha Sharma, Arjun Sharma (Class 5 A) को 09 ")
-                .contains("2026 को Akshara Demo School में अनुपस्थित दर्ज किया गया है।")
+                .contains("2026 को Rapolus Demo School में अनुपस्थित दर्ज किया गया है।")
                 .endsWith("कृपया विद्यालय से संपर्क करें।")
                 .doesNotContain("{").doesNotContain("Oct");
     }
@@ -33,7 +33,7 @@ class MessageTemplatesTest {
     void theTeluguAlertUsesTeluguMonthNames() {
         String telugu = MessageTemplates.render(MessageTemplates.ABSENCE_ALERT, "te", PARAMS);
         assertThat(telugu).startsWith("ప్రియమైన Anitha Sharma, Arjun Sharma (Class 5 A) 09 ")
-                .contains("2026న Akshara Demo Schoolలో గైర్హాజరుగా నమోదయ్యారు.")
+                .contains("2026న Rapolus Demo Schoolలో గైర్హాజరుగా నమోదయ్యారు.")
                 .doesNotContain("{").doesNotContain("Oct");
         assertThat(MessageTemplates.LANGUAGES).containsExactly("en", "hi", "te");
     }
@@ -89,18 +89,18 @@ class MessageTemplatesTest {
     @Test
     void feeReceiptAndReminderTextsReadAsAgreed() {
         Map<String, String> receipt = Map.of("guardian", "Anitha Sharma", "student", "Arjun Sharma",
-                "school", "Akshara Demo School", "amount", "₹12,500", "receiptNo", "RCPT/2026-27/000042",
+                "school", "Rapolus Demo School", "amount", "₹12,500", "receiptNo", "RCPT/2026-27/000042",
                 "date", "2026-10-09");
         assertThat(MessageTemplates.render(MessageTemplates.FEE_RECEIPT, "en", receipt)).isEqualTo(
-                "Dear Anitha Sharma, Akshara Demo School received ₹12,500 towards the fees of Arjun Sharma on"
+                "Dear Anitha Sharma, Rapolus Demo School received ₹12,500 towards the fees of Arjun Sharma on"
                         + " 09 Oct 2026. Receipt no. RCPT/2026-27/000042. Thank you.");
         assertThat(MessageTemplates.render(MessageTemplates.FEE_RECEIPT, "hi", receipt))
                 .contains("₹12,500").contains("RCPT/2026-27/000042").doesNotContain("{").doesNotContain("Oct");
 
         Map<String, String> reminder = Map.of("guardian", "Anitha Sharma", "student", "Arjun Sharma",
-                "school", "Akshara Demo School", "amount", "₹1,84,300.50", "date", "2026-09-10");
+                "school", "Rapolus Demo School", "amount", "₹1,84,300.50", "date", "2026-09-10");
         assertThat(MessageTemplates.render(MessageTemplates.FEE_REMINDER, "en", reminder)).isEqualTo(
-                "Dear Anitha Sharma, fees of ₹1,84,300.50 for Arjun Sharma at Akshara Demo School are overdue since"
+                "Dear Anitha Sharma, fees of ₹1,84,300.50 for Arjun Sharma at Rapolus Demo School are overdue since"
                         + " 10 Sep 2026. Please pay at the school office or online. Ignore this if you have already"
                         + " paid.");
         assertThat(MessageTemplates.render(MessageTemplates.FEE_REMINDER, "hi", reminder))

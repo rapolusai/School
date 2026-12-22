@@ -2,9 +2,11 @@
 
 import { ArrowLeft, Printer } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useContext, useState } from "react";
+import { useSchoolLogo } from "@/components/school-mark";
 import { ErrorState, LoadingRows, PageHead } from "@/components/ui/states";
 import { api } from "@/lib/api";
+import { AuthContext } from "@/lib/auth";
 import { examsApi } from "@/lib/exams-api";
 import { formatPlainDate } from "@/lib/format";
 import { localeFor, plural, translateOr, useI18n } from "@/lib/i18n";
@@ -13,7 +15,7 @@ import { useApiData } from "@/lib/use-api-data";
 import { formatScore, shortTime } from "./exams-shared";
 
 /** The school's name, board, city and address over a printed page. */
-/** The school's text logo: the first letters of up to three words of its name ("Akshara Demo School" → "ADS"). */
+/** The school's text logo: the first letters of up to three words of its name ("Rapolus Demo School" → "ADS"). */
 export function schoolInitials(name: string): string {
   return name
     .split(/\s+/)
@@ -28,9 +30,14 @@ export function SchoolHead({ school, title, sub }: { school: ExamSchoolHeader; t
   const { t } = useI18n();
   const place = [school.address, school.city].filter(Boolean).join(", ");
   const initials = schoolInitials(school.name);
+  // The signed-in person's school is the school on the page; its uploaded logo replaces the initials.
+  const logo = useSchoolLogo(useContext(AuthContext)?.me?.tenant?.logoFileId);
   return (
     <header className="exam-page-head">
-      {initials ? (
+      {logo ? (
+        // eslint-disable-next-line @next/next/no-img-element -- a private blob URL, not an optimisable image
+        <img className="exam-logo-img" src={logo} alt="" width={56} height={56} />
+      ) : initials ? (
         <span className="exam-logo" aria-hidden="true">
           {initials}
         </span>

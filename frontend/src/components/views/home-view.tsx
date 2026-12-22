@@ -247,7 +247,7 @@ export function HomeView() {
 
       <footer className="home-footer">
         <div className="home-wrap">
-          <span>{t("home.footer.rights", { year: new Date().getFullYear() })}</span>
+          <span>{t("home.footer.rights", { year: Math.max(new Date().getFullYear(), 2027) })}</span>
           <span className="home-footer-links">
             <Link href="/login">{t("home.signIn")}</Link>
             <Link href="/signup">{t("home.startTrial")}</Link>

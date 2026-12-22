@@ -12,12 +12,18 @@ export type InvoicePaymentMode = (typeof INVOICE_PAYMENT_MODES)[number] | "ONLIN
 
 export type InvoiceStatus = "ISSUED" | "PAID" | "CANCELLED";
 
-/** NONE: issued while Akshara was not registered for GST, so no tax at all. */
+/** NONE: issued while Rapolus was not registered for GST, so no tax at all. */
 export type TaxSplit = "CGST_SGST" | "IGST" | "NONE";
 
 export type NoticeKind = "TRIAL_ENDING" | "TRIAL_ENDED" | "PAYMENT_OVERDUE";
 
-export type RenewalKind = "OVERDUE" | "DUE_FOR_RENEWAL" | "TRIAL_ENDING" | "CANCELLING" | "DOWNGRADE_SCHEDULED";
+export type RenewalKind =
+  | "OVERDUE"
+  | "DUE_FOR_RENEWAL"
+  | "TRIAL_ENDING"
+  | "CANCELLING"
+  | "DOWNGRADE_SCHEDULED"
+  | "PAYMENT_TO_CONFIRM";
 
 /** One price slab: a school of up to `upToStudents` students pays these prices, before GST. */
 export type SlabView = {
@@ -186,9 +192,9 @@ export type SchoolBilling = {
   notice: BillingNotice;
   /** Null unless the school cancelled. */
   cancellation?: Cancellation | null;
-  /** False while Akshara takes no online payments (invoices are paid by bank transfer). */
+  /** False while Rapolus takes no online payments (invoices are paid by bank transfer). */
   onlinePayments?: boolean;
-  /** False while Akshara is not registered for GST: invoices carry no GST. Missing means registered. */
+  /** False while Rapolus is not registered for GST: invoices carry no GST. Missing means registered. */
   gstRegistered?: boolean;
 };
 

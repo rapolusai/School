@@ -191,6 +191,8 @@ export type CashPosition = {
   pettyCashPaise: number;
   banks: { id: string; name: string; balancePaise: number }[];
   bankPaise: number;
+  /** Fee money received by UPI, card, cheque or transfer while the school has no bank account; part of the total. */
+  feesNotInBankPaise: number;
   totalPaise: number;
 };
 

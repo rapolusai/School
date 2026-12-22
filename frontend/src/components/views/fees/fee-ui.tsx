@@ -58,6 +58,7 @@ type FeesLink = { href: string; labelKey: MessageKey; permission: string; exact?
 const FEES_LINKS: FeesLink[] = [
   { href: "/app/fees", labelKey: "fees.nav.overview", permission: PERMISSIONS.feesRead, exact: true },
   { href: "/app/fees/collect", labelKey: "fees.nav.collect", permission: PERMISSIONS.feesCollect },
+  { href: "/app/fees/payments", labelKey: "fees.nav.payments", permission: PERMISSIONS.feesCollect },
   { href: "/app/fees/dues", labelKey: "fees.nav.dues", permission: PERMISSIONS.feesRead },
   { href: "/app/fees/receipts", labelKey: "fees.nav.receipts", permission: PERMISSIONS.feesRead },
   { href: "/app/fees/structures", labelKey: "fees.nav.structures", permission: PERMISSIONS.feesRead },

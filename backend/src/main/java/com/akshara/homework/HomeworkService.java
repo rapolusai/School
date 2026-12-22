@@ -29,6 +29,8 @@ import com.akshara.academics.AcademicsDirectory.YearInfo;
 import com.akshara.academics.AcademicsService;
 import com.akshara.academics.AcademicsService.SubjectRef;
 import com.akshara.academics.AcademicsService.SubjectView;
+import com.akshara.attendance.AttendanceCounts;
+import com.akshara.attendance.AttendanceInsights;
 import com.akshara.audit.AuditService;
 import com.akshara.audit.AuditService.Actor;
 import com.akshara.files.FileOwner;
@@ -45,6 +47,8 @@ import com.akshara.homework.HomeworkViews.HomeworkRow;
 import com.akshara.homework.HomeworkViews.HomeworkSettingsView;
 import com.akshara.homework.HomeworkViews.SectionOption;
 import com.akshara.homework.HomeworkViews.SectionRef;
+import com.akshara.homework.HomeworkViews.Sheet;
+import com.akshara.homework.HomeworkViews.SheetRow;
 import com.akshara.homework.HomeworkViews.SubjectOption;
 import com.akshara.homework.HomeworkViews.Tracker;
 import com.akshara.homework.HomeworkViews.TrackerRow;
@@ -87,10 +91,18 @@ public class HomeworkService {
     private final FileStore files;
     private final HomeworkReminders reminders;
     private final AuditService audit;
+    private final ExtensionRepository extensions;
+    private final AttendanceInsights attendance;
+    private final com.akshara.platform.TenantDirectory tenants;
 
     HomeworkService(HomeworkRepository homework, HomeworkSectionRepository links, SubmissionRepository submissions,
             HomeworkSettingsRepository settings, AcademicsDirectory academics, AcademicsService academicsService,
-            StudentRoster roster, FileStore files, HomeworkReminders reminders, AuditService audit) {
+            StudentRoster roster, FileStore files, HomeworkReminders reminders, AuditService audit,
+            ExtensionRepository extensions, AttendanceInsights attendance,
+            com.akshara.platform.TenantDirectory tenants) {
+        this.extensions = extensions;
+        this.attendance = attendance;
+        this.tenants = tenants;
         this.homework = homework;
         this.links = links;
         this.submissions = submissions;
@@ -214,12 +226,14 @@ public class HomeworkService {
     }
 
     static Counts counts(int students, List<Submission> subs) {
-        int submitted = subs.size();
-        int late = (int) subs.stream().filter(Submission::isLate).count();
+        int notDone = (int) subs.stream().filter(s -> s.getStatus() == SubmissionStatus.NOT_DONE).count();
+        int submitted = subs.size() - notDone;
+        int late = (int) subs.stream().filter(s -> s.getStatus() != SubmissionStatus.NOT_DONE && s.isLate()).count();
         int reviewed = (int) subs.stream().filter(s -> s.getStatus() == SubmissionStatus.REVIEWED).count();
         int redo = (int) subs.stream().filter(s -> s.getStatus() == SubmissionStatus.NEEDS_REDO).count();
         int waiting = (int) subs.stream().filter(s -> s.getStatus() == SubmissionStatus.SUBMITTED).count();
-        return new Counts(students, submitted, late, Math.max(0, students - submitted), reviewed, redo, waiting);
+        return new Counts(students, submitted, late, Math.max(0, students - subs.size()), reviewed, redo, waiting,
+                notDone);
     }
 
     // ------------------------------------------------------------------ setting homework
@@ -374,16 +388,25 @@ public class HomeworkService {
                 .collect(Collectors.toMap(Submission::getStudentId, Function.identity()));
         Map<UUID, List<StoredFileInfo>> submissionFiles = files.list(MODULE, SUBMISSION_FILE,
                 byStudent.values().stream().map(Submission::getId).toList());
+        Map<UUID, Extension> extended = extensions.findByHomeworkId(id).stream()
+                .collect(Collectors.toMap(Extension::getStudentId, Function.identity()));
         List<TrackerRow> rows = new ArrayList<>();
         List<Submission> counted = new ArrayList<>();
+        Map<UUID, List<RosterStudent>> students = new LinkedHashMap<>();
         for (UUID sectionId : sectionOrder(visible, sections)) {
-            SectionInfo section = sections.get(sectionId);
-            for (RosterStudent student : roster.activeInSection(hw.getAcademicYearId(), sectionId)) {
+            students.put(sectionId, roster.activeInSection(hw.getAcademicYearId(), sectionId));
+        }
+        Set<UUID> absent = absentOn(hw.getDueOn(), today,
+                students.values().stream().flatMap(List::stream).map(RosterStudent::id).toList());
+        for (Map.Entry<UUID, List<RosterStudent>> e : students.entrySet()) {
+            SectionInfo section = sections.get(e.getKey());
+            for (RosterStudent student : e.getValue()) {
                 Submission sub = byStudent.get(student.id());
                 if (sub != null) {
                     counted.add(sub);
                 }
-                rows.add(row(student, section, sub, submissionFiles));
+                rows.add(row(student, section, sub, submissionFiles, extended.get(student.id()),
+                        absent.contains(student.id())));
             }
         }
         HomeworkDetail detail = detail(scope, hw, own, today);
@@ -425,11 +448,77 @@ public class HomeworkService {
         }
         audit.record(by, "homework.reviewed", "submission", submissionId, details);
         return row(student, sectionMap().get(sectionId), sub,
-                files.list(MODULE, SUBMISSION_FILE, List.of(sub.getId())));
+                files.list(MODULE, SUBMISSION_FILE, List.of(sub.getId())),
+                extensions.findByHomeworkIdAndStudentId(homeworkId, student.id()).orElse(null),
+                absentOn(hw.getDueOn(), HomeworkService.today(), List.of(student.id())).contains(student.id()));
     }
 
-    private static TrackerRow row(RosterStudent student, SectionInfo section, Submission sub,
-            Map<UUID, List<StoredFileInfo>> submissionFiles) {
+    /** Students absent or on leave on {@code day} (nobody when the day is still to come). */
+    Set<UUID> absentOn(LocalDate day, LocalDate today, Collection<UUID> studentIds) {
+        if (day.isAfter(today) || studentIds.isEmpty()) {
+            return Set.of();
+        }
+        Set<UUID> result = new java.util.HashSet<>();
+        attendance.countsPerStudent(studentIds, day, day).forEach((id, c) -> {
+            if (c.absent() > 0 || c.leave() > 0) {
+                result.add(id);
+            }
+        });
+        return result;
+    }
+
+    /** The student's due date: their own later one when given, otherwise the homework's. */
+    LocalDate dueFor(Homework hw, UUID studentId) {
+        return extensions.findByHomeworkIdAndStudentId(hw.getId(), studentId).map(Extension::getDueOn)
+                .orElse(hw.getDueOn());
+    }
+
+    /**
+     * A student of the homework's sections that the person may manage, with their section; 404 otherwise (also for
+     * homework the person cannot see).
+     */
+    record OnHomework(Homework homework, RosterStudent student, SectionInfo section) {
+    }
+
+    OnHomework studentOn(HomeworkScope scope, UUID homeworkId, UUID studentId) {
+        Homework hw = homework.findById(homeworkId).orElseThrow(() -> ApiException.notFound("Homework"));
+        UUID sectionId = roster.sectionOf(studentId, hw.getAcademicYearId()).orElse(null);
+        if (sectionId == null || !sectionIds(homeworkId).contains(sectionId)
+                || !scope.canManage(sectionId, hw.getSubjectId())) {
+            throw ApiException.notFound("Student");
+        }
+        RosterStudent student = roster.student(studentId, hw.getAcademicYearId())
+                .orElseThrow(() -> ApiException.notFound("Student"));
+        return new OnHomework(hw, student, sectionMap().get(sectionId));
+    }
+
+    /** One week (or any range up to 31 days) of a section's homework, by due date, to print for the diary. */
+    @Transactional(readOnly = true)
+    public Sheet sheet(HomeworkScope scope, UUID sectionId, LocalDate from, LocalDate to) {
+        TenantContext.require();
+        if (to.isBefore(from) || java.time.temporal.ChronoUnit.DAYS.between(from, to) > 31) {
+            throw ApiException.badRequest("Pick up to 31 days.", "to");
+        }
+        Optional<YearInfo> year = academics.currentYear();
+        SectionInfo section = sectionMap().get(sectionId);
+        if (year.isEmpty() || section == null) {
+            throw ApiException.notFound("Section");
+        }
+        Map<UUID, String> subjects = subjectNames();
+        List<SheetRow> items = homework.findForSections(year.get().id(), List.of(sectionId)).stream()
+                .filter(h -> scope.canSee(List.of(sectionId), h.getSubjectId()))
+                .filter(h -> !(h.getDueOn().isBefore(from) && h.getAssignedOn().isBefore(from))
+                        && !h.getAssignedOn().isAfter(to))
+                .sorted(Comparator.comparing(Homework::getDueOn).thenComparing(Homework::getTitle))
+                .map(h -> new SheetRow(h.getId(), subjects.get(h.getSubjectId()), h.getTitle(), h.getInstructions(),
+                        h.getAssignedOn(), h.getDueOn(), h.isOnlineSubmission()))
+                .toList();
+        String school = tenants.profile(TenantContext.require()).map(p -> p.name()).orElse("");
+        return new Sheet(sectionId, section.label(), from, to, school, items);
+    }
+
+    static TrackerRow row(RosterStudent student, SectionInfo section, Submission sub,
+            Map<UUID, List<StoredFileInfo>> submissionFiles, Extension ext, boolean absentOnDue) {
         List<FileRef> attached = sub == null ? List.of()
                 : submissionFiles.getOrDefault(sub.getId(), List.of()).stream().map(FileRef::of).toList();
         return new TrackerRow(student.id(), student.fullName(), student.admissionNo(), student.rollNo(),
@@ -438,7 +527,9 @@ public class HomeworkService {
                 sub == null ? null : sub.getSubmittedAt(), sub != null && sub.isLate(),
                 sub == null ? 0 : sub.getAttempts(), sub == null ? null : sub.getBody(), attached,
                 sub == null ? null : sub.getGrade(), sub == null ? null : sub.getRemark(),
-                sub == null ? null : sub.getReviewedByName(), sub == null ? null : sub.getReviewedAt());
+                sub == null ? null : sub.getReviewedByName(), sub == null ? null : sub.getReviewedAt(),
+                sub == null ? null : sub.getHandedIn(), sub == null ? null : sub.getSubmittedByName(),
+                ext == null ? null : ext.getDueOn(), ext == null ? null : ext.getReason(), absentOnDue);
     }
 
     // ------------------------------------------------------------------ settings

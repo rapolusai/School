@@ -81,7 +81,7 @@ public class ImportWorkbooks {
 
     static Xlsx.Sheet instructions() {
         Xlsx.Sheet s = new Xlsx.Sheet(SchoolImportService.INSTRUCTIONS);
-        s.title("Bring your students and staff into Akshara");
+        s.title("Bring your students and staff into Rapolus");
         s.blank();
         s.line("1. Put your staff on the Staff sheet, one person per row.");
         s.line("2. Put each class and section on its own sheet, named like \"Class 5 - A\" (class, hyphen, section).");

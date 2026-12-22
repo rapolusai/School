@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, CalendarClock, CircleAlert } from "lucide-react";
+import { ArrowRight, CalendarClock, CircleAlert, Lock } from "lucide-react";
 import Link from "next/link";
 import { useAuth } from "@/lib/auth";
 import { billingApi } from "@/lib/billing-api";
@@ -22,6 +22,28 @@ export function showBannerOn(pathname: string, notice: BillingNotice | undefined
 }
 
 /**
+ * For everyone at a school whose subscription lapsed: the app is read-only. Admins who can pay get a link to Billing.
+ */
+export function ReadOnlyBanner() {
+  const { t } = useI18n();
+  const { me } = useAuth();
+  if (me?.tenant?.status !== "READ_ONLY") return null;
+  const canPay = hasPermission(me, PERMISSIONS.billingRead);
+  return (
+    <div className="alert alert-bad no-print flex-wrap items-center" role="status" data-testid="read-only-banner">
+      <Lock size={18} aria-hidden="true" className="flex-none" />
+      <span className="min-w-0 flex-1">{t(canPay ? "readOnly.bannerAdmin" : "readOnly.banner")}</span>
+      {canPay ? (
+        <Link href="/app/billing" className="link inline-flex items-center gap-1 whitespace-nowrap">
+          {t("readOnly.pay")}
+          <ArrowRight size={16} aria-hidden="true" />
+        </Link>
+      ) : null}
+    </div>
+  );
+}
+
+/**
  * For a school's admins (billing.read): the trial is ending or has ended, or a payment to Akshara is overdue. Loaded
  * once per session; never shown to the Super Admin or to other staff.
  */
@@ -30,7 +52,8 @@ export function BillingBanner({ pathname }: { pathname: string }) {
   const { me } = useAuth();
   const allowed = Boolean(me?.tenant) && hasPermission(me, PERMISSIONS.billingRead);
   const notice = useApiData(allowed ? "billing:notice" : null, billingApi.notice);
-  if (!allowed || !showBannerOn(pathname, notice.data)) return null;
+  // A read-only school already sees the read-only banner, which says the same and more.
+  if (!allowed || me?.tenant?.status === "READ_ONLY" || !showBannerOn(pathname, notice.data)) return null;
   const data = notice.data as BillingNotice;
   const text = noticeText(data, t, localeFor(lang));
   if (!text) return null;

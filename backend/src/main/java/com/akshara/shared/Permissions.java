@@ -53,7 +53,7 @@ public final class Permissions {
      * sections and subjects the person teaches (teacher assignments) and the sections they are class teacher of.
      */
     public static final String HOMEWORK_MANAGE = "homework.manage";
-    /** The school's own Billing page: plan, trial, renewal date and Akshara's invoices to the school. */
+    /** The school's own Billing page: plan, trial, renewal date and Rapolus's invoices to the school. */
     public static final String BILLING_READ = "billing.read";
     /** The privacy notice, the grievance officer, paper consent, and parents' data requests (exports, erasure). */
     public static final String PRIVACY_MANAGE = "privacy.manage";

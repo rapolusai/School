@@ -400,6 +400,7 @@ describe("setupSteps", () => {
       ? { ...SUMMARY.fees, outstandingPaise: 0, thisMonth: { amountPaise: 0, receiptCount: 0 } }
       : null,
     staff: SUMMARY.staff ? { ...SUMMARY.staff, activeStaff: 1 } : null,
+    setup: { subjects: false, leaveTypes: false, expenseHeads: false },
   };
 
   it("lists the first steps for a new school and hides itself once a running school has done them", () => {
@@ -407,12 +408,18 @@ describe("setupSteps", () => {
     expect(steps?.map((s) => [s.key, s.done])).toEqual([
       ["year", false],
       ["classes", false],
+      ["subjects", false],
       ["people", false],
       ["fees", false],
       ["logins", false],
+      ["leaveTypes", false],
+      ["expenseHeads", false],
     ]);
     expect(setupSteps({ ...NEW_SCHOOL, academicYearName: "2026-27" })?.[0].done).toBe(true);
     expect(setupSteps(SUMMARY)).toBeNull();
+    expect(setupSteps({ ...SUMMARY, setup: { subjects: true, leaveTypes: true, expenseHeads: true } })).toBeNull();
+    // A school that is running but never added expense heads still gets pointed to them.
+    expect(setupSteps({ ...SUMMARY, setup: { subjects: true, leaveTypes: true, expenseHeads: false } })?.find((s) => s.done === false)?.key).toBe("expenseHeads");
   });
 });
 

@@ -226,7 +226,7 @@ conversation per parent, staff member and student, and one active booking per sl
 
 ## Demo data
 
-`DemoChatData`: Anitha Sharma (`parent@demo.akshara.test`) and Ravi Kumar (`teacher@`), Arjun's class teacher, wrote
+`DemoChatData`: Anitha Sharma (`parent@demo.rapolus.test`) and Ravi Kumar (`teacher@`), Arjun's class teacher, wrote
 to each other about Arjun over the last two days and her last message is still unread for him; a "Half-yearly
 parent-teacher meeting" for Class 5 on the school calendar's PTM day (or the next Saturday once that has passed) with
 reminders on, where Anitha has booked 09:30 with Ravi Kumar and the office has booked two of Arjun's classmates.

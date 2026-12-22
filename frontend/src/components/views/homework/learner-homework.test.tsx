@@ -13,16 +13,17 @@ import {
   StudentHomeworkView,
 } from "./learner-homework";
 
-const { mine, myDetail, submit, childDetail } = vi.hoisted(() => ({
+const { mine, myDetail, submit, childDetail, submitForChild } = vi.hoisted(() => ({
   mine: vi.fn(),
   myDetail: vi.fn(),
   submit: vi.fn(),
   childDetail: vi.fn(),
+  submitForChild: vi.fn(),
 }));
 
 vi.mock("@/lib/homework-api", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/lib/homework-api")>();
-  return { ...actual, homeworkApi: { ...actual.homeworkApi, mine, myDetail, submit, childDetail } };
+  return { ...actual, homeworkApi: { ...actual.homeworkApi, mine, myDetail, submit, childDetail, submitForChild } };
 });
 
 const STUDENT = ["dashboard.view"];
@@ -67,6 +68,7 @@ function homework(overrides: Partial<StudentHomeworkDetail> = {}): StudentHomewo
     maxFiles: 5,
     maxFileBytes: 5 * 1024 * 1024,
     today: "2026-10-09",
+    extendedTo: null,
     ...overrides,
   };
 }
@@ -92,6 +94,8 @@ beforeEach(() => {
           remark: null,
           reviewedByName: null,
           reviewedAt: null,
+          handedIn: "APP",
+          submittedByName: null,
         },
       }),
     ),
@@ -201,6 +205,8 @@ describe("StudentHomeworkDetailView", () => {
         remark: "Please label the collection step too.",
         reviewedByName: "Farah Khan",
         reviewedAt: "2026-10-06T08:00:00Z",
+        handedIn: "APP",
+        submittedByName: null,
       },
     });
     myDetail.mockResolvedValue(earlier);
@@ -254,6 +260,71 @@ describe("StudentHomeworkDetailView", () => {
 
     expect(await screen.findByText("tables.txt: the file is empty.")).toBeInTheDocument();
     expect(screen.queryByTestId("submission")).not.toBeInTheDocument();
+  });
+});
+
+describe("handing in without a phone of one's own", () => {
+  it("lets a parent hand in a photo of the notebook for their child", async () => {
+    const user = userEvent.setup();
+    childDetail.mockResolvedValue(homework());
+    submitForChild.mockImplementation((_s: string, _h: string, input: { text: string; files: File[] }) =>
+      Promise.resolve(
+        homework({
+          submission: {
+            id: "sub9",
+            body: input.text || null,
+            files: input.files.map((f, i) => ({ id: `p${i}`, name: f.name, contentType: f.type, size: f.size })),
+            submittedAt: "2026-10-09T13:30:00Z",
+            late: false,
+            attempts: 1,
+            status: "SUBMITTED",
+            grade: null,
+            remark: null,
+            reviewedByName: null,
+            reviewedAt: null,
+            handedIn: "PARENT",
+            submittedByName: "Lata Sharma",
+          },
+        }),
+      ),
+    );
+    renderAs(PARENT, <ChildHomeworkDetailView studentId="st1" id="hw1" />, ["PARENT"]);
+
+    expect(await screen.findByRole("heading", { name: "Hand in for Arjun Sharma" })).toBeInTheDocument();
+    expect(screen.getByText(/Take photo/)).toBeInTheDocument();
+    const photo = new File(["jpeg bytes"], "page1.jpg", { type: "image/jpeg" });
+    await user.upload(document.querySelector<HTMLInputElement>('input[name="files"]')!, photo);
+    await user.click(screen.getByTestId("submission-send"));
+
+    await waitFor(() => expect(submitForChild).toHaveBeenCalled());
+    expect(submitForChild.mock.calls[0][0]).toBe("st1");
+    expect(submitForChild.mock.calls[0][1]).toBe("hw1");
+    expect(submit).not.toHaveBeenCalled();
+    expect(await screen.findByText(/Sent by Lata Sharma/)).toBeInTheDocument();
+  });
+
+  it("keeps the answer when the connection drops, and on the device until it is sent", async () => {
+    const user = userEvent.setup();
+    window.localStorage.clear();
+    submit.mockRejectedValueOnce(new ApiError({ status: 0, title: "Network error" }));
+    renderAs(STUDENT, <StudentHomeworkDetailView id="hw1" />, ["STUDENT"]);
+
+    const box = await screen.findByLabelText("Your answer");
+    await user.type(box, "12 x 3 = 36");
+    expect(window.localStorage.getItem("hw-draft:hw1:st1")).toBe("12 x 3 = 36");
+    await user.click(screen.getByTestId("submission-send"));
+
+    expect(await screen.findByText(/Your answer and photos are kept/)).toBeInTheDocument();
+    expect(screen.getByLabelText("Your answer")).toHaveValue("12 x 3 = 36");
+    await user.click(screen.getByTestId("submission-send"));
+    await waitFor(() => expect(submit).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(window.localStorage.getItem("hw-draft:hw1:st1")).toBeNull());
+  });
+
+  it("shows a student their own later due date", async () => {
+    myDetail.mockResolvedValue(homework({ extendedTo: "2026-10-16" }));
+    renderAs(STUDENT, <StudentHomeworkDetailView id="hw1" />, ["STUDENT"]);
+    expect(await screen.findByTestId("own-due-date")).toHaveTextContent("16");
   });
 });
 

@@ -19,7 +19,7 @@ import com.akshara.platform.TenantView;
 import com.akshara.shared.TenantContext;
 
 /**
- * Issues GST invoices for a school's subscription, with Akshara's gap-free invoice numbers: one series per financial
+ * Issues GST invoices for a school's subscription, with Rapolus's gap-free invoice numbers: one series per financial
  * year (April to March, India) across all schools, because Akshara is the one seller. Runs inside the caller's
  * transaction, as the school, so the invoice row is checked by row-level security and the audit entry lands in the
  * school's trail.

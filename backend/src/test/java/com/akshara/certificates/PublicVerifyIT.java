@@ -21,14 +21,14 @@ class PublicVerifyIT extends IntegrationTest {
     void anyoneWithTheTokenSeesOnlyTheLimitedFields() throws Exception {
         CertificatesSchool s = new CertificatesSchool(api);
         api.put("/api/certificates/settings", s.office.accessToken(), """
-                {"headerName":"Akshara Vidyalaya","signatoryName":"Prem","signatoryDesignation":"Principal",
+                {"headerName":"Rapolus Vidyalaya","signatoryName":"Prem","signatoryDesignation":"Principal",
                  "tcDuesCheck":true,"cardValidMonths":12,"lostCardFeePaise":0}""").andExpect(status().isOk());
         String id = s.prepare("BONAFIDE", s.asha, "Passport");
         s.sign(id);
         String token = TestApi.read(api.get("/api/certificates/" + id, s.office.accessToken()), "$.verifyToken");
         String body = verify(token, randomIp())
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.schoolName").value("Akshara Vidyalaya"))
+                .andExpect(jsonPath("$.schoolName").value("Rapolus Vidyalaya"))
                 .andExpect(jsonPath("$.type").value("BONAFIDE"))
                 .andExpect(jsonPath("$.serialNo").value("BC/2026-27/0001"))
                 .andExpect(jsonPath("$.firstName").value("Asha"))

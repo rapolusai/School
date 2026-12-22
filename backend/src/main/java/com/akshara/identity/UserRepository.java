@@ -1,11 +1,13 @@
 package com.akshara.identity;
 
+import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 
 public interface UserRepository extends JpaRepository<UserAccount, UUID> {
@@ -15,6 +17,14 @@ public interface UserRepository extends JpaRepository<UserAccount, UUID> {
 
     @Query("select distinct u from UserAccount u left join fetch u.roles where u.id = ?1")
     Optional<UserAccount> findByIdWithRoles(UUID id);
+
+    /**
+     * Notes a sign-in without touching the row's version, so two sign-ins to one account at the same moment (a phone
+     * and a laptop) both succeed instead of one failing as a conflicting change.
+     */
+    @Modifying(flushAutomatically = true)
+    @Query("update UserAccount u set u.lastLoginAt = ?2 where u.id = ?1")
+    int recordLogin(UUID id, Instant at);
 
     @Query("select distinct u from UserAccount u left join fetch u.roles order by u.name")
     List<UserAccount> findAllWithRoles();

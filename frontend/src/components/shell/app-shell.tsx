@@ -3,8 +3,10 @@
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { BrandMark } from "@/components/brand";
+import { SchoolMark } from "@/components/school-mark";
 import { LanguageSelect, ThemeToggle } from "@/components/preferences";
-import { BillingBanner } from "@/components/views/billing/billing-banner";
+import { BillingBanner, ReadOnlyBanner } from "@/components/views/billing/billing-banner";
+import { WhatsAppCreditsChip, WhatsAppLowBanner } from "@/components/views/messages/whatsapp-credits";
 import { useAuth } from "@/lib/auth";
 import { useFamilyHostelNav } from "@/lib/family-hostel-nav";
 import { roleLabel, useI18n } from "@/lib/i18n";
@@ -48,6 +50,23 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     }
   }, [auth.status, pathname, router]);
 
+  // Inside a school, the browser tab carries the school's name ("Dashboard · Sunrise Public School").
+  const schoolName = auth.status === "authenticated" ? (auth.me.tenant?.name ?? null) : null;
+  useEffect(() => {
+    if (!schoolName) return;
+    const rename = () => {
+      const title = document.title;
+      if (title.endsWith(" · Rapolus")) document.title = `${title.slice(0, -" · Rapolus".length)} · ${schoolName}`;
+      else if (title === "Rapolus School Cloud") document.title = schoolName;
+    };
+    rename();
+    const head = document.querySelector("head");
+    if (!head) return;
+    const observer = new MutationObserver(rename);
+    observer.observe(head, { subtree: true, childList: true, characterData: true });
+    return () => observer.disconnect();
+  }, [schoolName, pathname]);
+
   if (auth.status !== "authenticated") return <Splash />;
 
   const me = auth.me;
@@ -75,17 +94,20 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <div className="main">
         <header className="top">
           <span className="mobile-only">
-            <BrandMark size={30} />
+            <SchoolMark logoFileId={me.tenant?.logoFileId} size={30} />
           </span>
           <p className="top-title" data-testid="tenant-name">
             {me.tenant ? me.tenant.name : t("app.fullName")}
           </p>
+          <WhatsAppCreditsChip />
           <LanguageSelect />
           <ThemeToggle />
           <UserMenu me={me} roleLabel={primaryRole} onSignOut={signOut} />
         </header>
         <main id="main" className="content" tabIndex={-1}>
+          <ReadOnlyBanner />
           <BillingBanner pathname={pathname} />
+          <WhatsAppLowBanner pathname={pathname} />
           {children}
         </main>
       </div>

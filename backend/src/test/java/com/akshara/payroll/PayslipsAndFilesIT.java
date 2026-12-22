@@ -176,7 +176,7 @@ class PayslipsAndFilesIT extends PayrollIntegrationTest {
         String advice = body(api.get(base + "/bank-advice", token)
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.count").value(4))
-                .andExpect(jsonPath("$.bankName").value("Akshara Test Bank"))
+                .andExpect(jsonPath("$.bankName").value("Rapolus Test Bank"))
                 .andExpect(jsonPath("$.debitAccountNumber").value("000000900001"))
                 .andExpect(jsonPath("$.rows[?(@.name == 'Ravi Kumar')].accountMasked").value("XXXXXXXX3456"))
                 .andExpect(jsonPath("$.rows[?(@.name == 'Ravi Kumar')].amountPaise").value(47_000_00))

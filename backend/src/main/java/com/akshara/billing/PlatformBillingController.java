@@ -51,9 +51,11 @@ public class PlatformBillingController {
     private final PlatformHealthService health;
     private final TenantDirectory tenants;
     private final PlanChanges planChanges;
+    private final SubscriptionPayments payments;
 
     PlatformBillingController(BillingAccounts accounts, BillingService billing, PlatformHealthService health,
-            TenantDirectory tenants, PlanChanges planChanges) {
+            TenantDirectory tenants, PlanChanges planChanges, SubscriptionPayments payments) {
+        this.payments = payments;
         this.accounts = accounts;
         this.billing = billing;
         this.health = health;
@@ -112,6 +114,24 @@ public class PlatformBillingController {
     public InvoiceView pay(@PathVariable UUID id, @PathVariable UUID invoiceId,
             @Valid @RequestBody PaymentForm request) {
         return asSchool(id, () -> billing.recordPayment(invoiceId, request, superAdmin()));
+    }
+
+    /** The school's "I have paid" claims, newest first. */
+    @GetMapping("/billing/schools/{id}/claims")
+    public List<SubscriptionPayments.ClaimView> claims(@PathVariable UUID id) {
+        return asSchool(id, payments::claims);
+    }
+
+    /** The money is in Rapolus's account: records it on the invoice. */
+    @PostMapping("/billing/schools/{id}/claims/{claimId}/confirm")
+    public SubscriptionPayments.ClaimView confirmClaim(@PathVariable UUID id, @PathVariable UUID claimId) {
+        return asSchool(id, () -> payments.confirm(claimId, superAdmin()));
+    }
+
+    @PostMapping("/billing/schools/{id}/claims/{claimId}/reject")
+    public SubscriptionPayments.ClaimView rejectClaim(@PathVariable UUID id, @PathVariable UUID claimId,
+            @Valid @RequestBody SubscriptionPayments.RejectForm request) {
+        return asSchool(id, () -> payments.reject(claimId, request, superAdmin()));
     }
 
     @PostMapping("/billing/schools/{id}/invoices/{invoiceId}/cancel")

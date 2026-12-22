@@ -7,8 +7,8 @@ import type { MetadataRoute } from "next";
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: "/",
-    name: "Akshara School Cloud",
-    short_name: "Akshara",
+    name: "Rapolus School Cloud",
+    short_name: "Rapolus",
     description: "Attendance, homework, fees, notices and leave for your child's school.",
     lang: "en",
     start_url: "/app/dashboard",
@@ -21,7 +21,6 @@ export default function manifest(): MetadataRoute.Manifest {
       { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
       { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
       { src: "/icons/maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
-      { src: "/icons/icon.svg", sizes: "any", type: "image/svg+xml", purpose: "any" },
     ],
   };
 }

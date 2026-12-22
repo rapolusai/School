@@ -42,7 +42,7 @@ import com.akshara.students.StudentService.StudentRow;
 import com.akshara.students.StudentStatus;
 
 /**
- * The demo school's library: a librarian (Kavitha Rao, {@code librarian@demo.akshara.test}), {@value #TITLE_COUNT}
+ * The demo school's library: a librarian (Kavitha Rao, {@code librarian@demo.rapolus.test}), {@value #TITLE_COUNT}
  * titles with one to three copies each (ISBNs are made up, with valid check digits), and a few loans: Arjun Sharma
  * (Class 5 A) has a book that is overdue, two classmates have books due back soon, the demo teacher has one, Kunal
  * Mehta returned one late and paid the fine, and Sneha Iyengar waits for the book Arjun has. Dates follow today.

@@ -66,7 +66,7 @@ function order(overrides: Partial<InvoiceOrder> = {}): InvoiceOrder {
     status: "CREATED",
     failureReason: null,
     checkoutKey: null,
-    payeeName: "Akshara School Cloud (sample seller)",
+    payeeName: "Rapolus School Cloud (sample seller)",
     ...overrides,
   };
 }
@@ -78,7 +78,7 @@ beforeEach(() => {
 });
 
 describe("paying an invoice online", () => {
-  it("offers no online payment while Akshara takes none, and says to pay by bank transfer", async () => {
+  it("offers no online payment while Rapolus takes none, and says to pay by UPI or bank transfer", async () => {
     mine.mockResolvedValue(
       schoolBilling({
         status: "ACTIVE",
@@ -91,7 +91,7 @@ describe("paying an invoice online", () => {
       }),
     );
     renderInSchool(SCHOOL_ADMIN_BILLING, <SchoolBillingView />);
-    expect(await screen.findByTestId("billing-pay-offline")).toHaveTextContent("Pay by bank transfer");
+    expect(await screen.findByTestId("billing-pay-offline")).toHaveTextContent("UPI or bank transfer");
     expect(screen.queryByRole("button", { name: /Pay online/ })).not.toBeInTheDocument();
   });
 
@@ -163,7 +163,7 @@ describe("BillingSandboxCheckoutView", () => {
     invoiceNo: "AKS/26-27/000007",
     amountPaise: 59_000_00,
     currency: "INR",
-    payeeName: "Akshara School Cloud (sample seller)",
+    payeeName: "Rapolus School Cloud (sample seller)",
     schoolName: "Sunrise Public School",
     status: "CREATED" as const,
   };

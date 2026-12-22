@@ -241,7 +241,7 @@ public class PlanChanges {
             details.put("onBehalf", true);
         }
         audit.record(by, "subscription.cancel_scheduled", "school", tenantId, details);
-        notices.cancelScheduled(endsOn, onBehalf ? "by Akshara, at your request" : "by " + by.name());
+        notices.cancelScheduled(endsOn, onBehalf ? "by Rapolus, at your request" : "by " + by.name());
     }
 
     /** Takes back the current school's cancellation. Nothing to take back is not an error. */
@@ -262,7 +262,7 @@ public class PlanChanges {
                 details.put("onBehalf", true);
             }
             audit.record(by, "subscription.cancel_withdrawn", "school", tenantId, details);
-            notices.cancelWithdrawn(onBehalf ? "by Akshara" : "by " + by.name());
+            notices.cancelWithdrawn(onBehalf ? "by Rapolus" : "by " + by.name());
         }
     }
 
@@ -309,7 +309,7 @@ public class PlanChanges {
 
     // ------------------------------------------------------------------ helpers
 
-    /** A school can move only to a plan Akshara still sells (or stay on its own plan). */
+    /** A school can move only to a plan Rapolus still sells (or stay on its own plan). */
     private static void requireOffered(Plan current, Plan target) {
         if (target != current && !PlanCatalog.of(target).offered()) {
             throw ApiException.badRequest("This plan is no longer offered. Every school now gets all features on "
@@ -382,7 +382,7 @@ public class PlanChanges {
 
     private static void requireNotSuspended(TenantView school) {
         if (school.status() == TenantStatus.SUSPENDED) {
-            throw conflict("Suspended", "The school is suspended. Contact Akshara.");
+            throw conflict("Suspended", "The school is suspended. Contact Rapolus.");
         }
     }
 

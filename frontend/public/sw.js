@@ -7,9 +7,9 @@
  * reached while offline shows /offline.html instead. No push, no background sync, no third parties.
  */
 
-const VERSION = "akshara-shell-v1";
+const VERSION = "akshara-shell-v4";
 const OFFLINE_URL = "/offline.html";
-const PRECACHE = [OFFLINE_URL, "/icons/icon-192.png", "/icons/icon-512.png", "/icons/maskable-512.png", "/icons/icon.svg"];
+const PRECACHE = [OFFLINE_URL, "/icons/icon-192.png", "/icons/icon-512.png", "/icons/maskable-512.png"];
 /** Old hashed files are trimmed beyond this many entries. */
 const MAX_ENTRIES = 200;
 

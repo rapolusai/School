@@ -273,7 +273,7 @@ requests or hand-set balances cannot be deleted.
 
 The demo school gets departments (Science, Languages and Secondary have heads; Primary and Administration go to the
 principal), profiles for every demo staff member, six more teachers (`anjali.deshmukh@`, `rahul.verma@`,
-`fatima.shaikh@`, `kiran.joshi@`, `sandeep.kulkarni@`, `priyanka.menon@demo.akshara.test`, same demo password), the
+`fatima.shaikh@`, `kiran.joshi@`, `sandeep.kulkarni@`, `priyanka.menon@demo.rapolus.test`, same demo password), the
 standard leave types, approved/pending/rejected/cancelled requests (Ravi Kumar's pending request waits for the
 principal; Rahul Verma's for Anjali Deshmukh), staff attendance for the last 20 working days, and today's check-ins
 for everyone except Ravi Kumar.

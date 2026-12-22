@@ -23,6 +23,10 @@ import com.akshara.shared.Ids;
 @Table(schema = "homework", name = "submission")
 class Submission extends AssignedIdEntity {
 
+    static final String APP = "APP";
+    static final String PARENT = "PARENT";
+    static final String CLASS = "CLASS";
+
     @Id
     private UUID id;
 
@@ -57,6 +61,12 @@ class Submission extends AssignedIdEntity {
 
     private UUID submittedById;
 
+    /** How it reached the teacher: APP, PARENT or CLASS (see V44). */
+    @Column(nullable = false)
+    private String handedIn = APP;
+
+    private String submittedByName;
+
     private UUID reviewedById;
 
     private String reviewedByName;
@@ -87,6 +97,36 @@ class Submission extends AssignedIdEntity {
         this.submittedAt = at;
         this.createdAt = at;
         this.updatedAt = at;
+    }
+
+    /** Sent from a sign-in: the student's own (APP) or a parent's (PARENT). */
+    void sentBy(String handedIn, String name) {
+        this.handedIn = handedIn;
+        this.submittedByName = name;
+    }
+
+    /** A teacher records the student's notebook work in class (or that it was not done). */
+    static Submission inClass(UUID homeworkId, UUID studentId, boolean late, Actor by, Instant at) {
+        Submission s = new Submission(homeworkId, studentId, null, late, by.id(), at);
+        s.handedIn = CLASS;
+        s.submittedByName = by.name();
+        return s;
+    }
+
+    /** The teacher's mark in class: REVIEWED (handed in), NEEDS_REDO or NOT_DONE. */
+    void markInClass(SubmissionStatus status, boolean late, String remark, Actor by, Instant at) {
+        if (CLASS.equals(handedIn) && status != SubmissionStatus.NOT_DONE && this.status == SubmissionStatus.NOT_DONE) {
+            // Handed in after all: it counts from now.
+            this.submittedAt = at;
+            this.late = late;
+        }
+        this.status = status;
+        if (remark != null) {
+            this.remark = remark;
+        }
+        this.reviewedById = by.id();
+        this.reviewedByName = by.name();
+        this.reviewedAt = at;
     }
 
     @PreUpdate
@@ -152,6 +192,14 @@ class Submission extends AssignedIdEntity {
 
     String getRemark() {
         return remark;
+    }
+
+    String getHandedIn() {
+        return handedIn;
+    }
+
+    String getSubmittedByName() {
+        return submittedByName;
     }
 
     String getReviewedByName() {

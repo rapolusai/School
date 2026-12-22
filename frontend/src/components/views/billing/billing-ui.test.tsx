@@ -70,9 +70,9 @@ describe("noticeText", () => {
         "en-IN",
       ),
     ).toBe(
-      "A payment of ₹23,600 to Akshara is overdue since 14 Sept 2026. Please arrange the payment to keep using Akshara without interruption.",
+      "A payment of ₹23,600 to Rapolus is overdue since 14 Sept 2026. Please arrange the payment to keep using Rapolus without interruption.",
     );
-    expect(noticeText({ ...NO_NOTICE, kind: "PAYMENT_OVERDUE" }, t, "en-IN")).toContain("Your payment to Akshara is overdue");
+    expect(noticeText({ ...NO_NOTICE, kind: "PAYMENT_OVERDUE" }, t, "en-IN")).toContain("Your payment to Rapolus is overdue");
   });
 
   it("counts the trial's days left and says when it ended", () => {
@@ -82,7 +82,7 @@ describe("noticeText", () => {
     );
     expect(noticeText({ ...ending, trialDaysLeft: 3 }, t, "en-IN")).toContain("3 days left");
     expect(noticeText({ ...ending, kind: "TRIAL_ENDED", trialDaysLeft: 0 }, t, "en-IN")).toBe(
-      "Your free trial ended on 12 Oct 2026. Choose a plan to keep using Akshara.",
+      "Your free trial ended on 12 Oct 2026. Choose a plan to keep using Rapolus.",
     );
     expect(noticeText(NO_NOTICE, t, "en-IN")).toBeNull();
   });
@@ -93,10 +93,10 @@ describe("InvoiceDocument", () => {
     renderInSchool(BILLING_READ_ONLY, <InvoiceDocument invoice={invoice()} />);
     const doc = screen.getByRole("article", { name: "Invoice AKS/26-27/000007" });
     expect(within(doc).getByText("Tax invoice")).toBeInTheDocument();
-    expect(within(doc).getByText("Akshara School Cloud (sample seller)")).toBeInTheDocument();
+    expect(within(doc).getByText("Rapolus School Cloud (sample seller)")).toBeInTheDocument();
     expect(within(doc).getByText("Sunrise Educational Trust")).toBeInTheDocument();
     expect(within(doc).getByText("GSTIN: not registered")).toBeInTheDocument();
-    expect(within(doc).getByText("Akshara School Cloud, Growth plan, yearly subscription")).toBeInTheDocument();
+    expect(within(doc).getByText("Rapolus School Cloud, Growth plan, yearly subscription")).toBeInTheDocument();
     expect(within(doc).getAllByText("998315").length).toBeGreaterThan(0);
     expect(within(doc).getByText("CGST 9%")).toBeInTheDocument();
     expect(within(doc).getByText("SGST 9%")).toBeInTheDocument();

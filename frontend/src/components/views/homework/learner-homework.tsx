@@ -2,7 +2,7 @@
 
 import { ArrowLeft, Paperclip, Send } from "lucide-react";
 import Link from "next/link";
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { Pill } from "@/components/ui/pill";
 import { ErrorState, FormAlert, LoadingRows, PageHead } from "@/components/ui/states";
 import { useToast } from "@/components/ui/toast";
@@ -14,6 +14,7 @@ import { formatDateTime, formatPlainDate } from "@/lib/format";
 import { homeworkApi } from "@/lib/homework-api";
 import { localeFor, useI18n, type MessageKey } from "@/lib/i18n";
 import type { StudentHomework, StudentHomeworkDetail, StudentHomeworkRow } from "@/lib/types";
+import type { SubmissionInput } from "@/lib/homework-api";
 import { useApiData, type ApiData } from "@/lib/use-api-data";
 import { dueLabel, dueTone, Instructions, StatusPill } from "./homework-shared";
 
@@ -161,7 +162,7 @@ function ChildHomework({ studentId }: { studentId: string }) {
   );
 }
 
-/** /app/homework for a parent: one child at a time, read only. */
+/** /app/homework for a parent: one child at a time; a parent may hand in for a child without a phone. */
 export function ParentHomeworkView({ initialChildId }: { initialChildId?: string }) {
   const { t } = useI18n();
   const children = useApiData("me:children", api.myChildren);
@@ -210,18 +211,54 @@ export function ParentHomeworkView({ initialChildId }: { initialChildId?: string
   );
 }
 
-/** The student's answer: text and files, sent again (keeping chosen earlier files) until reviewed. */
+/** Where an unsent answer is kept on this device, so a failed upload or a closed tab loses nothing. */
+export function draftKey(detail: Pick<StudentHomeworkDetail, "id" | "studentId">): string {
+  return `hw-draft:${detail.id}:${detail.studentId}`;
+}
+
+function readDraft(key: string): string | null {
+  try {
+    return window.localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function writeDraft(key: string, text: string) {
+  try {
+    if (text.trim()) window.localStorage.setItem(key, text);
+    else window.localStorage.removeItem(key);
+  } catch {
+    /* storage full or blocked: the answer stays in the form */
+  }
+}
+
+/**
+ * The answer: text and files, sent again (keeping chosen earlier files) until reviewed. A student sends their own; a
+ * parent sends for their child (`forChild`), usually a photo of the notebook. Photos are shrunk before upload, the
+ * text is kept on the device until it is sent, and a failed send keeps everything for another try.
+ */
 export function SubmissionForm({
   detail,
   onSubmitted,
+  forChild = false,
+  send,
 }: {
   detail: StudentHomeworkDetail;
   onSubmitted: (detail: StudentHomeworkDetail) => void;
+  forChild?: boolean;
+  send?: (input: SubmissionInput) => Promise<StudentHomeworkDetail>;
 }) {
   const { t } = useI18n();
   const { toast } = useToast();
   const previous = detail.submission;
+  const key = draftKey(detail);
   const [text, setText] = useState(previous?.body ?? "");
+  useEffect(() => {
+    const kept = readDraft(key);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- a kept draft is only readable in the browser
+    if (kept) setText(kept);
+  }, [key]);
   const [keep, setKeep] = useState<string[]>(previous?.files.map((f) => f.id) ?? []);
   const [files, setFiles] = useState<File[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -246,14 +283,27 @@ export function SubmissionForm({
     setError(null);
     setFieldErrors({});
     try {
-      const next = await homeworkApi.submit(detail.id, { text, files, keepFileIds: keep });
+      const input = { text, files, keepFileIds: keep };
+      const next = await (send ? send(input) : homeworkApi.submit(detail.id, input));
       setFiles([]);
-      toast(next.submission?.late ? t("homework.submit.sentLate") : t("homework.submit.sent"));
+      writeDraft(key, "");
+      toast(
+        forChild
+          ? t("homework.submit.sentForChild", { name: detail.studentName })
+          : next.submission?.late
+            ? t("homework.submit.sentLate")
+            : t("homework.submit.sent"),
+      );
       onSubmitted(next);
     } catch (caught) {
       const failure = toApiError(caught);
       if (failure.errors) setFieldErrors(failure.errors);
-      setError(errorMessage(failure, t));
+      // No connection (status 0) or a server hiccup: everything stays in the form for another try.
+      setError(
+        failure.status === 0 || failure.status >= 500
+          ? t("homework.submit.retry")
+          : errorMessage(failure, t),
+      );
     } finally {
       setBusy(false);
     }
@@ -261,7 +311,14 @@ export function SubmissionForm({
 
   return (
     <form method="post" onSubmit={submit} noValidate className="flex flex-col gap-3.5" aria-labelledby="hw-answer">
-      <h2 id="hw-answer">{previous ? t("homework.submit.again") : t("homework.submit.title")}</h2>
+      <h2 id="hw-answer">
+        {forChild
+          ? t("homework.submit.forChild", { name: detail.studentName })
+          : previous
+            ? t("homework.submit.again")
+            : t("homework.submit.title")}
+      </h2>
+      {forChild ? <p className="text-[13.5px] text-ink-2">{t("homework.submit.forChildHint")}</p> : null}
       {detail.dueOn < detail.today ? (
         <p className="alert" style={{ background: "var(--warn-soft)", color: "var(--warn)" }}>
           {t("homework.submit.lateWarning")}
@@ -283,6 +340,7 @@ export function SubmissionForm({
           aria-describedby="hw-answer-hint"
           onChange={(e) => {
             setText(e.target.value);
+            writeDraft(key, e.target.value);
             setFieldErrors((prev) => ({ ...prev, text: "" }));
           }}
         />
@@ -321,6 +379,8 @@ export function SubmissionForm({
         maxBytes={detail.maxFileBytes}
         error={fieldErrors.files || undefined}
         name="files"
+        shrink
+        camera
       />
       <div className="flex justify-end">
         <button type="submit" className="btn btn-primary" disabled={busy} data-testid="submission-send">
@@ -345,7 +405,13 @@ function SubmissionSummary({ detail }: { detail: StudentHomeworkDetail }) {
       </div>
       <p className="text-[13px] text-ink-3">
         {[
-          t("homework.submittedAt", { time: formatDateTime(sub.submittedAt, localeFor(lang)) }),
+          sub.status === "NOT_DONE"
+            ? t("homework.submission.notDoneAt", { time: formatDateTime(sub.submittedAt, localeFor(lang)) })
+            : t("homework.submittedAt", { time: formatDateTime(sub.submittedAt, localeFor(lang)) }),
+          sub.handedIn === "PARENT" && sub.submittedByName
+            ? t("homework.submission.byParent", { name: sub.submittedByName })
+            : null,
+          sub.handedIn === "CLASS" && sub.status !== "NOT_DONE" ? t("homework.by.class") : null,
           sub.attempts > 1 ? t("homework.attempts", { count: sub.attempts }) : null,
         ]
           .filter(Boolean)
@@ -356,7 +422,11 @@ function SubmissionSummary({ detail }: { detail: StudentHomeworkDetail }) {
       {sub.status !== "SUBMITTED" ? (
         <div className="hw-review" data-testid="submission-review">
           <p className="font-semibold">
-            {sub.status === "REVIEWED" ? t("homework.submission.reviewed") : t("homework.submission.redo")}
+            {sub.status === "REVIEWED"
+              ? t("homework.submission.reviewed")
+              : sub.status === "NOT_DONE"
+                ? t("homework.submission.notDone")
+                : t("homework.submission.redo")}
             {sub.reviewedByName ? ` · ${sub.reviewedByName}` : ""}
           </p>
           {sub.grade ? <p>{t("homework.gradeShort", { grade: sub.grade })}</p> : null}
@@ -449,6 +519,12 @@ export function LearnerHomeworkDetail({
           <dd>{formatPlainDate(detail.assignedOn, locale)}</dd>
           <dt>{t("homework.dueOn")}</dt>
           <dd>{formatPlainDate(detail.dueOn, locale)}</dd>
+          {detail.extendedTo ? (
+            <>
+              <dt>{t("homework.extend.yours")}</dt>
+              <dd data-testid="own-due-date">{formatPlainDate(detail.extendedTo, locale)}</dd>
+            </>
+          ) : null}
           <dt>{t("homework.setBy")}</dt>
           <dd>{detail.createdByName ?? "—"}</dd>
         </dl>
@@ -460,6 +536,9 @@ export function LearnerHomeworkDetail({
           </div>
         ) : null}
         {!detail.onlineSubmission ? <p className="text-[13.5px] text-ink-2">{t("homework.learner.atSchool")}</p> : null}
+        {detail.onlineSubmission ? (
+          <p className="text-[13px] text-ink-3">{t("homework.learner.noPhone")}</p>
+        ) : null}
       </section>
 
       <SubmissionSummary detail={detail} />
@@ -469,6 +548,8 @@ export function LearnerHomeworkDetail({
           <SubmissionForm
             key={version}
             detail={detail}
+            forChild={!self}
+            send={self ? undefined : (input) => homeworkApi.submitForChild(detail.studentId, detail.id, input)}
             onSubmitted={(next) => {
               setFresh(next);
               setVersion((v) => v + 1);
@@ -490,7 +571,7 @@ export function StudentHomeworkDetailView({ id }: { id: string }) {
   return <LearnerHomeworkDetail data={data} backHref="/app/homework" self />;
 }
 
-/** /app/homework/[id]?child=… for a parent: read only. */
+/** /app/homework/[id]?child=… for a parent: sees the child's work and may hand it in for them. */
 export function ChildHomeworkDetailView({ studentId, id }: { studentId: string; id: string }) {
   const data = useApiData(`homework:child:${studentId}:${id}`, () => homeworkApi.childDetail(studentId, id));
   return (

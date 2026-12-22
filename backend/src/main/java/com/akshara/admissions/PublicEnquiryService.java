@@ -60,7 +60,7 @@ class PublicEnquiryService {
             throw ApiException.notFound("School");
         }
         return tenants.findByCode(code)
-                .filter(t -> t.status() != TenantStatus.SUSPENDED)
+                .filter(t -> t.status().allowsChanges())
                 .orElseThrow(() -> ApiException.notFound("School"));
     }
 }

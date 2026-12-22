@@ -56,7 +56,7 @@ import com.akshara.students.StudentService.StudentRow;
 import com.akshara.students.StudentStatus;
 
 /**
- * The demo school's front office: a security guard (Ramesh Yadav, {@code security@demo.akshara.test}), today's
+ * The demo school's front office: a security guard (Ramesh Yadav, {@code security@demo.rapolus.test}), today's
  * visitors (two checked in, one already out), an approved early pickup pass for Arjun Sharma waiting at the gate
  * (the OTP is in the simulated message log), his mother's authorised pickup person, a few enquiries and calls with one
  * follow-up due today, a blocklist entry and two courier entries. Dates follow today.
@@ -213,7 +213,7 @@ class DemoFrontOfficeData {
         courier.add(new CourierForm(CourierDirection.INWARD, "CBSE circulars (envelope)", "CBSE Regional Office",
                 "Principal", today, "India Post (Speed Post)", "EK123456789IN", "Suresh Rao", null), office);
         courier.add(new CourierForm(CourierDirection.OUTWARD, "Transfer certificate of Rohit Verma",
-                "Akshara Demo School", "Mr. Anil Verma, Pune", today.minusDays(1), "DTDC", "D40098765",
+                "Rapolus Demo School", "Mr. Anil Verma, Pune", today.minusDays(1), "DTDC", "D40098765",
                 "Suresh Rao", "Sent by courier as the family moved to Pune."), office);
         return null;
     }

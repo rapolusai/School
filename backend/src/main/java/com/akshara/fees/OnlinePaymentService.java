@@ -110,6 +110,10 @@ public class OnlinePaymentService {
     @Transactional
     public OrderView createOrder(UUID studentId, OrderForm form, Actor actor) {
         TenantContext.require();
+        if (DirectPayments.OFF.equalsIgnoreCase(properties.gateway())) {
+            throw Fees.conflict("Online payment off", "Online card payment is not available. Pay the school "
+                    + "directly by UPI or bank transfer, or at the school office.");
+        }
         Actor by = Fees.actor(actor);
         StudentRoster.Entry student = roster.student(studentId);
         duesService.generateForStudent(studentId);

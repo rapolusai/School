@@ -46,6 +46,9 @@ public final class MessageTemplates {
     /** Sent the evening before homework is due, to the contacts of students who have not submitted it. */
     public static final String HOMEWORK_DUE = "homework.due";
 
+    /** Sent to a student's primary contact when the teacher marks homework "not done" (if the school opts in). */
+    public static final String HOMEWORK_NOT_DONE = "homework.not_done";
+
     /** Sent to a student's primary contact when a library book is overdue (weekly, if the school opts in). */
     public static final String LIBRARY_OVERDUE = "library.overdue";
 
@@ -100,7 +103,7 @@ public final class MessageTemplates {
     /** The one-time code of "Forgot password", sent to the person's own email. */
     public static final String PASSWORD_RESET = "identity.password_reset";
 
-    /** To a school's admins: Akshara issued a subscription invoice. */
+    /** To a school's admins: Rapolus issued a subscription invoice. */
     public static final String BILLING_INVOICE_ISSUED = "billing.invoice_issued";
 
     /** To a school's admins: a subscription invoice is fully paid. */
@@ -114,6 +117,7 @@ public final class MessageTemplates {
 
     /** To a school's admins: the school's suspension was lifted. */
     public static final String BILLING_REACTIVATED = "billing.reactivated";
+    public static final String BILLING_READ_ONLY = "billing.read_only";
 
     /** To a school's admins: the subscription (or trial) was cancelled and ends on a date. */
     public static final String BILLING_CANCEL_SCHEDULED = "billing.cancel_scheduled";
@@ -126,6 +130,15 @@ public final class MessageTemplates {
 
     /** To a school's admins: the free trial ends soon. */
     public static final String BILLING_TRIAL_ENDING = "billing.trial_ending";
+
+    /** To a school's admins: few Rapolus WhatsApp messages are left. */
+    public static final String WHATSAPP_LOW = "whatsapp.low";
+
+    /** To a school's admins: no Rapolus WhatsApp messages are left. */
+    public static final String WHATSAPP_EMPTY = "whatsapp.empty";
+
+    /** To a school's admins: Rapolus added a pack of WhatsApp messages the school paid for. */
+    public static final String WHATSAPP_PACK_ADDED = "whatsapp.pack_added";
 
     /**
      * Templates whose text is a secret for its recipient alone (a sign-in code): the message log never shows their
@@ -181,6 +194,12 @@ public final class MessageTemplates {
                     HINDI, "प्रिय {guardian}, {student} ({class}) ने {school} का {subject} गृहकार्य \"{title}\" अभी "
                             + "तक जमा नहीं किया है। अंतिम तिथि {date} है।",
                     TELUGU, "ప్రియమైన {guardian}, {student} ({class}) {school} {subject} హోంవర్క్ \"{title}\" ఇంకా సమర్పించలేదు. గడువు తేదీ {date}.")),
+            Map.entry(HOMEWORK_NOT_DONE, Map.of(
+                    ENGLISH, "Dear {guardian}, {student} ({class}) did not do the {subject} homework \"{title}\" "
+                            + "due on {date} at {school}. Please help them finish it.",
+                    HINDI, "प्रिय {guardian}, {student} ({class}) ने {school} का {subject} गृहकार्य \"{title}\" "
+                            + "नहीं किया, जिसकी अंतिम तिथि {date} थी। कृपया इसे पूरा करने में मदद करें।",
+                    TELUGU, "ప్రియమైన {guardian}, {student} ({class}) {school} {subject} హోంవర్క్ \"{title}\" చేయలేదు. గడువు తేదీ {date}. దయచేసి పూర్తి చేయడానికి సహాయం చేయండి.")),
             Map.entry(LIBRARY_OVERDUE, Map.of(
                     ENGLISH, "Dear {guardian}, {student} has not yet returned the library book \"{title}\" to "
                             + "{school}. It was due on {date}. Please return it soon; a fine applies for late days.",
@@ -286,67 +305,94 @@ public final class MessageTemplates {
                             + "कृपया तुरंत वार्डन से संपर्क करें।",
                     TELUGU, "ప్రియమైన {guardian}, {date} రాత్రి హాజరులో {student} {hostel} ({school}) లో కనిపించలేదు. దయచేసి వెంటనే వార్డెన్‌ను సంప్రదించండి.")),
             Map.entry(PASSWORD_RESET, Map.of(
-                    ENGLISH, "{school}: your Akshara password reset code is {code}. It works for 15 minutes. "
+                    ENGLISH, "{school}: your Rapolus password reset code is {code}. It works for 15 minutes. "
                             + "Do not share it with anyone, not even school staff. If you did not ask for it, "
                             + "ignore this message.",
-                    HINDI, "{school}: आपका Akshara पासवर्ड रीसेट कोड {code} है। यह 15 मिनट तक मान्य है। इसे किसी को "
+                    HINDI, "{school}: आपका Rapolus पासवर्ड रीसेट कोड {code} है। यह 15 मिनट तक मान्य है। इसे किसी को "
                             + "न बताएँ, विद्यालय के कर्मचारियों को भी नहीं। यदि आपने यह नहीं माँगा है, तो इस संदेश को अनदेखा करें।",
-                    TELUGU, "{school}: మీ Akshara పాస్‌వర్డ్ రీసెట్ కోడ్ {code}. ఇది 15 నిమిషాలు చెల్లుతుంది. దీన్ని ఎవరికీ, పాఠశాల సిబ్బందికి కూడా చెప్పవద్దు. మీరు దీన్ని అడగకపోతే ఈ సందేశాన్ని పట్టించుకోకండి.")),
+                    TELUGU, "{school}: మీ Rapolus పాస్‌వర్డ్ రీసెట్ కోడ్ {code}. ఇది 15 నిమిషాలు చెల్లుతుంది. దీన్ని ఎవరికీ, పాఠశాల సిబ్బందికి కూడా చెప్పవద్దు. మీరు దీన్ని అడగకపోతే ఈ సందేశాన్ని పట్టించుకోకండి.")),
             Map.entry(BILLING_INVOICE_ISSUED, Map.of(
-                    ENGLISH, "{school}: Akshara invoice {invoiceNo} for {amount} has been issued and is due on {date}. "
-                            + "Open Billing in Akshara to see it and pay online or by bank transfer.",
-                    HINDI, "{school}: Akshara का बिल {invoiceNo} ({amount}) जारी किया गया है, जिसकी नियत तिथि {date} है। "
-                            + "इसे देखने और ऑनलाइन या बैंक ट्रांसफ़र से भुगतान करने के लिए Akshara में बिलिंग खोलें।",
-                    TELUGU, "{school}: Akshara ఇన్‌వాయిస్ {invoiceNo} ({amount}) జారీ చేయబడింది, చెల్లింపు గడువు {date}. దీన్ని చూడటానికి, ఆన్‌లైన్‌లో లేదా బ్యాంక్ బదిలీ ద్వారా చెల్లించడానికి Akshara లో బిల్లింగ్ తెరవండి.")),
+                    ENGLISH, "{school}: Rapolus invoice {invoiceNo} for {amount} has been issued and is due on {date}. "
+                            + "Open Billing in Rapolus to see it and pay online or by bank transfer.",
+                    HINDI, "{school}: Rapolus का बिल {invoiceNo} ({amount}) जारी किया गया है, जिसकी नियत तिथि {date} है। "
+                            + "इसे देखने और ऑनलाइन या बैंक ट्रांसफ़र से भुगतान करने के लिए Rapolus में बिलिंग खोलें।",
+                    TELUGU, "{school}: Rapolus ఇన్‌వాయిస్ {invoiceNo} ({amount}) జారీ చేయబడింది, చెల్లింపు గడువు {date}. దీన్ని చూడటానికి, ఆన్‌లైన్‌లో లేదా బ్యాంక్ బదిలీ ద్వారా చెల్లించడానికి Rapolus లో బిల్లింగ్ తెరవండి.")),
             Map.entry(BILLING_INVOICE_PAID, Map.of(
-                    ENGLISH, "{school}: thank you. Akshara received {amount} for invoice {invoiceNo} on {date}. "
+                    ENGLISH, "{school}: thank you. Rapolus received {amount} for invoice {invoiceNo} on {date}. "
                             + "The invoice is now fully paid.",
-                    HINDI, "{school}: धन्यवाद। Akshara को {date} को बिल {invoiceNo} के लिए {amount} प्राप्त हुए। "
+                    HINDI, "{school}: धन्यवाद। Rapolus को {date} को बिल {invoiceNo} के लिए {amount} प्राप्त हुए। "
                             + "यह बिल अब पूरी तरह चुका दिया गया है।",
-                    TELUGU, "{school}: ధన్యవాదాలు. ఇన్‌వాయిస్ {invoiceNo} కోసం {date}న Akshara కు {amount} అందింది. ఈ ఇన్‌వాయిస్ ఇప్పుడు పూర్తిగా చెల్లించబడింది.")),
+                    TELUGU, "{school}: ధన్యవాదాలు. ఇన్‌వాయిస్ {invoiceNo} కోసం {date}న Rapolus కు {amount} అందింది. ఈ ఇన్‌వాయిస్ ఇప్పుడు పూర్తిగా చెల్లించబడింది.")),
             Map.entry(BILLING_PAST_DUE, Map.of(
-                    ENGLISH, "{school}: your Akshara subscription is past due. Please pay the open invoices from "
-                            + "Billing in Akshara soon: a school that stays unpaid is suspended, and then nobody can "
+                    ENGLISH, "{school}: your Rapolus subscription is past due. Please pay the open invoices from "
+                            + "Billing in Rapolus soon: a school that stays unpaid is suspended, and then nobody can "
                             + "sign in.",
-                    HINDI, "{school}: आपकी Akshara सदस्यता का भुगतान बकाया है। कृपया Akshara में बिलिंग से खुले बिलों का "
+                    HINDI, "{school}: आपकी Rapolus सदस्यता का भुगतान बकाया है। कृपया Rapolus में बिलिंग से खुले बिलों का "
                             + "जल्द भुगतान करें: भुगतान न होने पर विद्यालय निलंबित कर दिया जाता है और फिर कोई साइन इन नहीं कर सकता।",
-                    TELUGU, "{school}: మీ Akshara సబ్‌స్క్రిప్షన్ చెల్లింపు బకాయి ఉంది. దయచేసి Akshara లో బిల్లింగ్ నుండి తెరిచి ఉన్న ఇన్‌వాయిస్‌లను త్వరగా చెల్లించండి: చెల్లించని పాఠశాల నిలిపివేయబడుతుంది, అప్పుడు ఎవరూ సైన్ ఇన్ చేయలేరు.")),
+                    TELUGU, "{school}: మీ Rapolus సబ్‌స్క్రిప్షన్ చెల్లింపు బకాయి ఉంది. దయచేసి Rapolus లో బిల్లింగ్ నుండి తెరిచి ఉన్న ఇన్‌వాయిస్‌లను త్వరగా చెల్లించండి: చెల్లించని పాఠశాల నిలిపివేయబడుతుంది, అప్పుడు ఎవరూ సైన్ ఇన్ చేయలేరు.")),
             Map.entry(BILLING_SUSPENDED, Map.of(
-                    ENGLISH, "{school} has been suspended on Akshara, so nobody can sign in. Reason: {reason} "
-                            + "Contact Akshara to have it reactivated.",
-                    HINDI, "{school} को Akshara पर निलंबित कर दिया गया है, इसलिए कोई साइन इन नहीं कर सकता। कारण: {reason} "
-                            + "दोबारा शुरू कराने के लिए Akshara से संपर्क करें।",
-                    TELUGU, "{school} Akshara లో నిలిపివేయబడింది, కాబట్టి ఎవరూ సైన్ ఇన్ చేయలేరు. కారణం: {reason} తిరిగి ప్రారంభించడానికి Akshara ను సంప్రదించండి.")),
+                    ENGLISH, "{school} has been suspended on Rapolus, so nobody can sign in. Reason: {reason} "
+                            + "Contact Rapolus to have it reactivated.",
+                    HINDI, "{school} को Rapolus पर निलंबित कर दिया गया है, इसलिए कोई साइन इन नहीं कर सकता। कारण: {reason} "
+                            + "दोबारा शुरू कराने के लिए Rapolus से संपर्क करें।",
+                    TELUGU, "{school} Rapolus లో నిలిపివేయబడింది, కాబట్టి ఎవరూ సైన్ ఇన్ చేయలేరు. కారణం: {reason} తిరిగి ప్రారంభించడానికి Rapolus ను సంప్రదించండి.")),
+            Map.entry(BILLING_READ_ONLY, Map.of(
+                    ENGLISH, "{school} is now read-only on Rapolus: everyone can still sign in and see all records, "
+                            + "but nothing can be changed until the subscription is paid. {reason} Pay from Billing "
+                            + "in the app to continue.",
+                    HINDI, "{school} अब Rapolus पर केवल-देखने (read-only) में है: सभी साइन इन करके सारे रिकॉर्ड देख सकते हैं, "
+                            + "पर सदस्यता का भुगतान होने तक कुछ बदला नहीं जा सकता। {reason} जारी रखने के लिए ऐप में Billing से भुगतान करें।",
+                    TELUGU, "{school} ఇప్పుడు Rapolus లో చదవడానికి మాత్రమే (read-only): అందరూ సైన్ ఇన్ చేసి అన్ని రికార్డులు చూడవచ్చు, "
+                            + "కానీ చందా చెల్లించే వరకు ఏదీ మార్చలేరు. {reason} కొనసాగించడానికి యాప్‌లో Billing నుండి చెల్లించండి.")),
             Map.entry(BILLING_REACTIVATED, Map.of(
-                    ENGLISH, "{school} is active on Akshara again. Everyone can sign in as before.",
-                    HINDI, "{school} Akshara पर फिर से सक्रिय है। सभी पहले की तरह साइन इन कर सकते हैं।",
-                    TELUGU, "{school} Akshara లో మళ్లీ సక్రియంగా ఉంది. అందరూ మునుపటిలా సైన్ ఇన్ చేయవచ్చు.")),
+                    ENGLISH, "{school} is active on Rapolus again. Everyone can sign in as before.",
+                    HINDI, "{school} Rapolus पर फिर से सक्रिय है। सभी पहले की तरह साइन इन कर सकते हैं।",
+                    TELUGU, "{school} Rapolus లో మళ్లీ సక్రియంగా ఉంది. అందరూ మునుపటిలా సైన్ ఇన్ చేయవచ్చు.")),
             Map.entry(BILLING_CANCEL_SCHEDULED, Map.of(
-                    ENGLISH, "{school}: your Akshara subscription has been cancelled ({by}). The school keeps working "
+                    ENGLISH, "{school}: your Rapolus subscription has been cancelled ({by}). The school keeps working "
                             + "until {date}; after that it is suspended and nobody can sign in. You can keep the "
-                            + "subscription from Billing in Akshara until then.",
-                    HINDI, "{school}: आपकी Akshara सदस्यता रद्द कर दी गई है ({by})। विद्यालय {date} तक चलता रहेगा; उसके बाद "
-                            + "इसे निलंबित कर दिया जाएगा और कोई साइन इन नहीं कर सकेगा। तब तक आप Akshara में बिलिंग से सदस्यता "
+                            + "subscription from Billing in Rapolus until then.",
+                    HINDI, "{school}: आपकी Rapolus सदस्यता रद्द कर दी गई है ({by})। विद्यालय {date} तक चलता रहेगा; उसके बाद "
+                            + "इसे निलंबित कर दिया जाएगा और कोई साइन इन नहीं कर सकेगा। तब तक आप Rapolus में बिलिंग से सदस्यता "
                             + "जारी रख सकते हैं।",
-                    TELUGU, "{school}: మీ Akshara సబ్‌స్క్రిప్షన్ రద్దు చేయబడింది ({by}). పాఠశాల {date} వరకు పనిచేస్తుంది; ఆ తర్వాత నిలిపివేయబడుతుంది, ఎవరూ సైన్ ఇన్ చేయలేరు. అప్పటివరకు Akshara లో బిల్లింగ్ నుండి సబ్‌స్క్రిప్షన్‌ను కొనసాగించవచ్చు.")),
+                    TELUGU, "{school}: మీ Rapolus సబ్‌స్క్రిప్షన్ రద్దు చేయబడింది ({by}). పాఠశాల {date} వరకు పనిచేస్తుంది; ఆ తర్వాత నిలిపివేయబడుతుంది, ఎవరూ సైన్ ఇన్ చేయలేరు. అప్పటివరకు Rapolus లో బిల్లింగ్ నుండి సబ్‌స్క్రిప్షన్‌ను కొనసాగించవచ్చు.")),
             Map.entry(BILLING_CANCEL_WITHDRAWN, Map.of(
-                    ENGLISH, "{school}: the cancellation of your Akshara subscription has been withdrawn ({by}). "
+                    ENGLISH, "{school}: the cancellation of your Rapolus subscription has been withdrawn ({by}). "
                             + "The subscription continues as before.",
-                    HINDI, "{school}: आपकी Akshara सदस्यता का रद्दीकरण वापस ले लिया गया है ({by})। सदस्यता पहले की तरह "
+                    HINDI, "{school}: आपकी Rapolus सदस्यता का रद्दीकरण वापस ले लिया गया है ({by})। सदस्यता पहले की तरह "
                             + "जारी रहेगी।",
-                    TELUGU, "{school}: మీ Akshara సబ్‌స్క్రిప్షన్ రద్దు ఉపసంహరించబడింది ({by}). సబ్‌స్క్రిప్షన్ మునుపటిలా కొనసాగుతుంది.")),
+                    TELUGU, "{school}: మీ Rapolus సబ్‌స్క్రిప్షన్ రద్దు ఉపసంహరించబడింది ({by}). సబ్‌స్క్రిప్షన్ మునుపటిలా కొనసాగుతుంది.")),
             Map.entry(BILLING_RENEWAL_REMINDER, Map.of(
-                    ENGLISH, "{school}: your Akshara subscription renews on {date}, and its next invoice will be "
-                            + "about {amount}. To change the plan or cancel, use Billing in Akshara before then.",
-                    HINDI, "{school}: आपकी Akshara सदस्यता {date} को नवीनीकृत होगी और अगला बिल लगभग {amount} का होगा। "
-                            + "प्लान बदलने या रद्द करने के लिए उससे पहले Akshara में बिलिंग का उपयोग करें।",
-                    TELUGU, "{school}: మీ Akshara సబ్‌స్క్రిప్షన్ {date}న పునరుద్ధరించబడుతుంది, తదుపరి ఇన్‌వాయిస్ సుమారు {amount} ఉంటుంది. ప్లాన్ మార్చడానికి లేదా రద్దు చేయడానికి అంతకుముందే Akshara లో బిల్లింగ్ ఉపయోగించండి.")),
+                    ENGLISH, "{school}: your Rapolus subscription renews on {date}, and its next invoice will be "
+                            + "about {amount}. To change the plan or cancel, use Billing in Rapolus before then.",
+                    HINDI, "{school}: आपकी Rapolus सदस्यता {date} को नवीनीकृत होगी और अगला बिल लगभग {amount} का होगा। "
+                            + "प्लान बदलने या रद्द करने के लिए उससे पहले Rapolus में बिलिंग का उपयोग करें।",
+                    TELUGU, "{school}: మీ Rapolus సబ్‌స్క్రిప్షన్ {date}న పునరుద్ధరించబడుతుంది, తదుపరి ఇన్‌వాయిస్ సుమారు {amount} ఉంటుంది. ప్లాన్ మార్చడానికి లేదా రద్దు చేయడానికి అంతకుముందే Rapolus లో బిల్లింగ్ ఉపయోగించండి.")),
             Map.entry(BILLING_TRIAL_ENDING, Map.of(
-                    ENGLISH, "{school}: your Akshara free trial ends on {date}. To keep using Akshara, add your "
-                            + "billing details on the Billing page and contact Akshara to start a plan.",
-                    HINDI, "{school}: आपका Akshara निःशुल्क परीक्षण {date} को समाप्त होगा। Akshara का उपयोग जारी रखने के लिए "
-                            + "बिलिंग पेज पर अपने बिलिंग विवरण जोड़ें और प्लान शुरू करने के लिए Akshara से संपर्क करें।",
-                    TELUGU, "{school}: మీ Akshara ఉచిత ట్రయల్ {date}న ముగుస్తుంది. Akshara ను కొనసాగించడానికి బిల్లింగ్ పేజీలో మీ బిల్లింగ్ వివరాలు జోడించి, ప్లాన్ ప్రారంభించడానికి Akshara ను సంప్రదించండి.")));
+                    ENGLISH, "{school}: your Rapolus free trial ends on {date}. To keep using Rapolus, add your "
+                            + "billing details on the Billing page and contact Rapolus to start a plan.",
+                    HINDI, "{school}: आपका Rapolus निःशुल्क परीक्षण {date} को समाप्त होगा। Rapolus का उपयोग जारी रखने के लिए "
+                            + "बिलिंग पेज पर अपने बिलिंग विवरण जोड़ें और प्लान शुरू करने के लिए Rapolus से संपर्क करें।",
+                    TELUGU, "{school}: మీ Rapolus ఉచిత ట్రయల్ {date}న ముగుస్తుంది. Rapolus ను కొనసాగించడానికి బిల్లింగ్ పేజీలో మీ బిల్లింగ్ వివరాలు జోడించి, ప్లాన్ ప్రారంభించడానికి Rapolus ను సంప్రదించండి.")),
+            Map.entry(WHATSAPP_LOW, Map.of(
+                    ENGLISH, "{school}: only {count} Rapolus WhatsApp messages are left. Buy a pack of {pack} for "
+                            + "{amount} from Messages in the app so alerts keep going on WhatsApp.",
+                    HINDI, "{school}: केवल {count} Rapolus WhatsApp संदेश बाकी हैं। सूचनाएँ WhatsApp पर जाती रहें, इसके लिए "
+                            + "ऐप में संदेश पेज से {pack} का पैक {amount} में लें।",
+                    TELUGU, "{school}: కేవలం {count} Rapolus WhatsApp సందేశాలు మిగిలాయి. హెచ్చరికలు WhatsAppలో వెళ్తూ ఉండాలంటే యాప్‌లో సందేశాల పేజీ నుండి {pack} ప్యాక్‌ను {amount}కి కొనండి.")),
+            Map.entry(WHATSAPP_EMPTY, Map.of(
+                    ENGLISH, "{school}: Rapolus WhatsApp messages have run out ({count} left), so alerts and "
+                            + "reminders are no longer going on WhatsApp. Buy a pack of {pack} for {amount} from "
+                            + "Messages in the app.",
+                    HINDI, "{school}: Rapolus WhatsApp संदेश खत्म हो गए हैं ({count} बाकी), इसलिए सूचनाएँ अब WhatsApp पर "
+                            + "नहीं जा रहीं। ऐप में संदेश पेज से {pack} का पैक {amount} में लें।",
+                    TELUGU, "{school}: Rapolus WhatsApp సందేశాలు అయిపోయాయి ({count} మిగిలాయి), కాబట్టి హెచ్చరికలు ఇకపై WhatsAppలో వెళ్లడం లేదు. యాప్‌లో సందేశాల పేజీ నుండి {pack} ప్యాక్‌ను {amount}కి కొనండి.")),
+            Map.entry(WHATSAPP_PACK_ADDED, Map.of(
+                    ENGLISH, "{school}: thank you. Rapolus received your payment ({reference}) and added {count} "
+                            + "WhatsApp messages. The balance is now {balance}.",
+                    HINDI, "{school}: धन्यवाद। Rapolus को आपका भुगतान ({reference}) मिल गया और {count} WhatsApp संदेश "
+                            + "जोड़ दिए गए। अब बाकी: {balance}।",
+                    TELUGU, "{school}: ధన్యవాదాలు. Rapolus కు మీ చెల్లింపు ({reference}) అందింది, {count} WhatsApp సందేశాలు జోడించబడ్డాయి. ఇప్పుడు మిగిలినవి: {balance}.")));
 
     private static final Pattern PLACEHOLDER = Pattern.compile("\\{(\\w+)}");
     private static final DateTimeFormatter ENGLISH_DATE = DateTimeFormatter.ofPattern("dd MMM yyyy", Locale.ENGLISH);
@@ -392,7 +438,38 @@ public final class MessageTemplates {
             throw new IllegalArgumentException("Unknown message template " + templateKey);
         }
         String lang = language(language);
-        String template = texts.getOrDefault(lang, texts.get(ENGLISH));
+        return renderText(templateKey, texts.getOrDefault(lang, texts.get(ENGLISH)), lang, params);
+    }
+
+    /**
+     * Templates a school may reword (in English) for its own WhatsApp and email: what goes to families and staff.
+     * Not sign-in codes, and not Rapolus's own messages to the school about its subscription and WhatsApp balance.
+     */
+    public static boolean isEditable(String templateKey) {
+        return TEMPLATES.containsKey(templateKey) && !SECRET.contains(templateKey)
+                && !templateKey.startsWith("billing.") && !templateKey.startsWith("whatsapp.")
+                && !templateKey.startsWith("identity.");
+    }
+
+    /** Every template a school may reword, by key. */
+    static java.util.List<String> editable() {
+        return TEMPLATES.keySet().stream().filter(MessageTemplates::isEditable).sorted().toList();
+    }
+
+    /** The template's English text. */
+    static String englishText(String templateKey) {
+        return TEMPLATES.get(templateKey).get(ENGLISH);
+    }
+
+    /** The {placeholder} names a text uses. */
+    static java.util.Set<String> placeholders(String text) {
+        java.util.Set<String> names = new java.util.TreeSet<>();
+        PLACEHOLDER.matcher(text).results().forEach(m -> names.add(m.group(1)));
+        return names;
+    }
+
+    /** Fills in {@code template}, a text of the template {@code templateKey} (its own or a school's wording). */
+    static String renderText(String templateKey, String template, String lang, Map<String, String> params) {
         Matcher matcher = PLACEHOLDER.matcher(template);
         StringBuilder out = new StringBuilder();
         while (matcher.find()) {

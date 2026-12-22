@@ -14,7 +14,7 @@ import tools.jackson.databind.json.JsonMapper;
 /**
  * The payment gateways that collect subscription invoices: the same {@link PaymentGateway} implementations the fees
  * module uses, but built here with Akshara's own keys ({@code akshara.billing.payments}), so an invoice is never paid
- * into a school's account and a school's fee payment never into Akshara's. Both gateways always exist, so an order made
+ * into a school's account and a school's fee payment never into Rapolus's. Both gateways always exist, so an order made
  * through one can still be verified after switching to the other; {@code gateway} picks the one for new orders, or is
  * "off": no online payments at all (production before Akshara's live Razorpay keys, so that no school can mark its own
  * invoice paid through the sandbox), and invoices are paid by bank transfer.

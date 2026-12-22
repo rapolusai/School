@@ -315,7 +315,7 @@ export function CalendarEntryDialog({
                 error={errors.reminderDays}
               />
               <div className="flex flex-wrap gap-2" role="group" aria-label={t("calendar.field.reminderChannels")}>
-                {REMINDER_CHANNELS.map((c) => (
+                {REMINDER_CHANNELS.filter((c) => c !== "SMS" || values.reminderChannels.includes(c)).map((c) => (
                   <label key={c} className="check">
                     <input
                       type="checkbox"

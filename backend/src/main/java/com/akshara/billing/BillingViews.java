@@ -117,9 +117,9 @@ public final class BillingViews {
 
     /**
      * The school's own Billing page. {@code trialDaysLeft} is null when the school is not on trial.
-     * {@code cancellation} is null unless the school cancelled. {@code onlinePayments} is false while Akshara has no
+     * {@code cancellation} is null unless the school cancelled. {@code onlinePayments} is false while Rapolus has no
      * payment gateway switched on (invoices are then paid by bank transfer). {@code gstRegistered} is false while
-     * Akshara is not registered for GST: its invoices then carry no GST.
+     * Rapolus is not registered for GST: its invoices then carry no GST.
      */
     public record SchoolBilling(TenantStatus status, Plan plan, Instant trialEndsAt, Integer trialDaysLeft,
             long activeStudents, List<PlanView> plans, SubscriptionView subscription, BillingDetails details,
@@ -138,7 +138,8 @@ public final class BillingViews {
      * what is overdue), DUE_FOR_RENEWAL (date: the next renewal, amount: the next invoice with GST, or before GST
      * when the state is not known), TRIAL_ENDING (date: the trial's last day), CANCELLING (the school cancelled; date:
      * the last day it works, the period's or the trial's) or DOWNGRADE_SCHEDULED (date: the next renewal, when
-     * {@code pendingPlan} takes over; amount: the next invoice as for DUE_FOR_RENEWAL). {@code days} counts from
+     * {@code pendingPlan} takes over; amount: the next invoice as for DUE_FOR_RENEWAL) or PAYMENT_TO_CONFIRM (the
+     * school sent "I have paid" for {@code invoices} invoices; date: the oldest). {@code days} counts from
      * today: days left, or negative days past. {@code pendingPlan} is the scheduled downgrade, {@code note} the
      * cancellation's reason; both null otherwise.
      */

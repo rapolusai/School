@@ -159,16 +159,18 @@ class PlanChangeIT extends IntegrationTest {
                 .andExpect(jsonPath("$.subscription.cancelAtPeriodEnd").value(false));
         api.post("/api/billing/cancel", admin.accessToken(), null).andExpect(status().isOk());
 
-        // Until the period ends nothing happens; the day after, the school is suspended instead of renewed.
+        // Until the period ends nothing happens; the day after, the school is read-only instead of renewed.
         assertThat(run(daysToEnd).changed()).isFalse();
         BillingRenewals.Outcome ended = run(daysToEnd + 1);
-        assertThat(ended.statusAfter()).isEqualTo(TenantStatus.SUSPENDED);
+        assertThat(ended.statusAfter()).isEqualTo(TenantStatus.READ_ONLY);
         assertThat(ended.renewed()).isFalse();
         assertThat(run(daysToEnd + 1).changed()).isFalse();
         api.get(account, root.accessToken())
-                .andExpect(jsonPath("$.school.status").value("SUSPENDED"))
-                .andExpect(jsonPath("$.invoices.length()").value(1))
-                .andExpect(jsonPath("$.suspension.reason").value(org.hamcrest.Matchers.containsString("cancelled")));
+                .andExpect(jsonPath("$.school.status").value("READ_ONLY"))
+                .andExpect(jsonPath("$.invoices.length()").value(1));
+        // Read-only, not locked out: the admin still signs in and sees the school's records.
+        api.get("/api/audit-events?action=school.read_only", api.login(school).accessToken())
+                .andExpect(jsonPath("$[0].details.reason").value(org.hamcrest.Matchers.containsString("cancelled")));
 
         // Reactivated by the Super Admin, the school carries on (and renews again).
         api.post(account + "/reactivate", root.accessToken(), "{}")

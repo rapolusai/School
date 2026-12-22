@@ -69,4 +69,14 @@ interface MessageRepository extends JpaRepository<Message, UUID> {
             nativeQuery = true)
     int eraseSentTo(@Param("studentId") UUID studentId, @Param("phones") Collection<String> phones,
             @Param("emails") Collection<String> emails, @Param("reason") String reason);
+
+    /** Messages waiting in the school's own-WhatsApp outbox, newest first. */
+    @Query("select m from Message m where m.channel = com.akshara.notifications.Channel.WHATSAPP "
+            + "and m.status = com.akshara.notifications.MessageStatus.SKIPPED and m.lastError = ?1 "
+            + "order by m.createdAt desc")
+    List<Message> ownWhatsApp(String reason, Limit limit);
+
+    @Query("select count(m) from Message m where m.channel = com.akshara.notifications.Channel.WHATSAPP "
+            + "and m.status = com.akshara.notifications.MessageStatus.SKIPPED and m.lastError = ?1")
+    long countOwnWhatsApp(String reason);
 }

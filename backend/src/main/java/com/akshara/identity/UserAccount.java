@@ -91,10 +91,6 @@ public class UserAccount extends AssignedIdEntity {
         updatedAt = Instant.now();
     }
 
-    public void recordLogin() {
-        lastLoginAt = Instant.now();
-    }
-
     /** Stops the person signing in. Returns false when they already could not. Nothing is deleted. */
     boolean disable() {
         if (status == UserStatus.DISABLED) {

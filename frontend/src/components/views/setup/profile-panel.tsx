@@ -1,10 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useContext, useRef, useState } from "react";
+import { ImageUp, Trash2 } from "lucide-react";
+import { useSchoolLogo } from "@/components/school-mark";
 import { TextAreaField, TextField } from "@/components/ui/field";
 import { ErrorState, FormAlert, LoadingRows } from "@/components/ui/states";
 import { useToast } from "@/components/ui/toast";
-import { api } from "@/lib/api";
+import { api, toApiError } from "@/lib/api";
+import { AuthContext } from "@/lib/auth";
+import { errorMessage } from "@/lib/error-message";
+import { sendForm } from "@/lib/files-api";
 import { translateOr, useI18n } from "@/lib/i18n";
 import type { SchoolProfile, SchoolProfileRequest } from "@/lib/types";
 import { useApiData } from "@/lib/use-api-data";
@@ -104,6 +109,139 @@ function ProfileForm({ profile, onSaved }: { profile: SchoolProfile; onSaved: (p
   );
 }
 
+/** The largest logo the API accepts, in bytes (1 MB). */
+export const MAX_LOGO_BYTES = 1024 * 1024;
+const LOGO_TYPES = ["png", "jpg", "jpeg", "webp"];
+
+/** Why the API would refuse this logo, judged from its name and size; null when it looks fine. Pure. */
+export function logoProblem(file: { name: string; size: number }): "setup.logo.type" | "setup.logo.size" | null {
+  const dot = file.name.lastIndexOf(".");
+  const extension = dot >= 0 ? file.name.slice(dot + 1).toLowerCase() : "";
+  if (!LOGO_TYPES.includes(extension) || file.size === 0) return "setup.logo.type";
+  if (file.size > MAX_LOGO_BYTES) return "setup.logo.size";
+  return null;
+}
+
+/** The school's logo: shown to everyone; admins upload, change or remove it. The sidebar follows at once. */
+function LogoCard({
+  profile,
+  canManage,
+  onSaved,
+}: {
+  profile: SchoolProfile;
+  canManage: boolean;
+  onSaved: (p: SchoolProfile) => void;
+}) {
+  const { t } = useI18n();
+  const { toast } = useToast();
+  // The signed-in person is reloaded after a change so the sidebar shows the new logo at once.
+  const auth = useContext(AuthContext);
+  const input = useRef<HTMLInputElement>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const url = useSchoolLogo(profile.logoFileId);
+  const hasLogo = Boolean(profile.logoFileId);
+
+  const done = async (saved: SchoolProfile, message: string) => {
+    onSaved(saved);
+    await auth?.reloadMe();
+    toast(message);
+  };
+
+  const upload = async (file: File) => {
+    const problem = logoProblem(file);
+    if (problem) {
+      setError(t(problem));
+      return;
+    }
+    setError(null);
+    setBusy(true);
+    try {
+      const form = new FormData();
+      form.append("file", file);
+      await done(await sendForm<SchoolProfile>("/api/school/profile/logo", form), t("setup.logo.saved"));
+    } catch (e) {
+      setError(errorMessage(toApiError(e), t));
+    } finally {
+      setBusy(false);
+      if (input.current) input.current.value = "";
+    }
+  };
+
+  const remove = async () => {
+    setError(null);
+    setBusy(true);
+    try {
+      await done(await api.removeSchoolLogo(), t("setup.logo.removed"));
+    } catch (e) {
+      setError(errorMessage(toApiError(e), t));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="flex flex-col gap-2" data-testid="school-logo-card">
+      <h3 className="text-sm font-semibold">{t("setup.logo.title")}</h3>
+      <p className="text-sm text-ink-2">{t("setup.logo.sub")}</p>
+      <div className="flex flex-wrap items-center gap-4">
+        {hasLogo && url ? (
+          // eslint-disable-next-line @next/next/no-img-element -- an object URL from the API, not a static asset
+          <img
+            src={url}
+            alt={t("setup.logo.alt", { name: profile.name })}
+            width={72}
+            height={72}
+            className="rounded-xl bg-white object-contain p-1"
+            style={{ width: 72, height: 72 }}
+          />
+        ) : hasLogo ? (
+          <span className="skeleton rounded-xl" style={{ width: 72, height: 72 }} aria-hidden="true" />
+        ) : (
+          <span className="text-sm text-ink-3">{t("setup.logo.none")}</span>
+        )}
+        {canManage ? (
+          <div className="flex flex-wrap gap-2">
+            <input
+              ref={input}
+              type="file"
+              accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp"
+              className="sr-only"
+              id="school-logo-file"
+              aria-describedby="school-logo-hint"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (file) void upload(file);
+              }}
+              disabled={busy}
+            />
+            <button type="button" className="btn" onClick={() => input.current?.click()} disabled={busy}>
+              <ImageUp size={16} aria-hidden="true" />
+              {busy ? t("setup.logo.uploading") : hasLogo ? t("setup.logo.replace") : t("setup.logo.upload")}
+            </button>
+            {hasLogo ? (
+              <button type="button" className="btn btn-ghost" onClick={() => void remove()} disabled={busy}>
+                <Trash2 size={16} aria-hidden="true" />
+                {t("setup.logo.remove")}
+              </button>
+            ) : null}
+          </div>
+        ) : null}
+      </div>
+      {canManage ? (
+        <p id="school-logo-hint" className="text-xs text-ink-3">
+          {t("setup.logo.hint")}
+        </p>
+      ) : null}
+      {error ? (
+        <p className="field-error" role="alert">
+          {error}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
 export function ProfilePanel({ canManage }: { canManage: boolean }) {
   const { t } = useI18n();
   const profile = useApiData("school:profile", api.getSchoolProfile);
@@ -147,6 +285,11 @@ export function ProfilePanel({ canManage }: { canManage: boolean }) {
               </>
             ) : null}
           </dl>
+          <LogoCard
+            profile={data}
+            canManage={canManage}
+            onSaved={(next) => setSaved((prev) => ({ version: (prev?.version ?? 0) + 1, profile: next }))}
+          />
           {canManage ? (
             <ProfileForm
               key={saved?.version ?? 0}

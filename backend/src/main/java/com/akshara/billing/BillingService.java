@@ -34,7 +34,7 @@ import com.akshara.shared.TenantContext;
 
 /**
  * Changing a school's billing: converting a trial to a paid subscription, changing the plan, billing details, issuing
- * invoices, recording the payments that reach Akshara's bank account, cancelling an unpaid invoice, and the school's
+ * invoices, recording the payments that reach Rapolus's bank account, cancelling an unpaid invoice, and the school's
  * status (past due, suspension, reactivation). Every method runs as the school ({@link TenantContext}): the Super
  * Admin's controller selects it first. Each school's changes are serialised on its subscription row, and every change
  * is written to the school's own audit trail. Nothing here runs by itself: a school's status changes only when the
@@ -44,7 +44,7 @@ import com.akshara.shared.TenantContext;
 @Transactional
 public class BillingService {
 
-    /** How far back a first period may start (a school that has been using Akshara before paying). */
+    /** How far back a first period may start (a school that has been using Rapolus before paying). */
     static final int MAX_BACKDATE_DAYS = 365;
 
     /** How far ahead a first period may start. */
@@ -165,7 +165,7 @@ public class BillingService {
         if (school.plan() != form.plan()) {
             updated = tenants.changePlan(tenantId, form.plan());
         }
-        if (school.status() == TenantStatus.TRIAL
+        if (school.status() == TenantStatus.TRIAL || school.status() == TenantStatus.READ_ONLY
                 || (school.status() == TenantStatus.PAST_DUE && subscription.getAutoPastDueSince() != null)) {
             // A trial, or a school the renewal job marked past due when its trial ended unpaid, starts paying.
             updated = tenants.changeStatus(tenantId, TenantStatus.ACTIVE);
@@ -279,7 +279,7 @@ public class BillingService {
         return accounts.view(issuer.issue(subscription, school, by));
     }
 
-    /** Records money that reached Akshara for an invoice; the invoice is PAID once nothing is left. */
+    /** Records money that reached Rapolus for an invoice; the invoice is PAID once nothing is left. */
     public InvoiceView recordPayment(UUID invoiceId, PaymentForm form, Actor actor) {
         TenantContext.require();
         Actor by = actor(actor);
@@ -351,7 +351,7 @@ public class BillingService {
             // Reactivation brings it back to past due; it is made active once it is reactivated and settled.
             return false;
         }
-        if (school.status() != TenantStatus.PAST_DUE) {
+        if (school.status() != TenantStatus.PAST_DUE && school.status() != TenantStatus.READ_ONLY) {
             subscription.clearAutoPastDue();
             subscriptions.saveAndFlush(subscription);
             return false;
@@ -363,7 +363,7 @@ public class BillingService {
         subscriptions.saveAndFlush(subscription);
         tenants.changeStatus(tenantId, TenantStatus.ACTIVE);
         Map<String, Object> details = new LinkedHashMap<>();
-        details.put("previousStatus", TenantStatus.PAST_DUE.name());
+        details.put("previousStatus", school.status().name());
         details.put("status", TenantStatus.ACTIVE.name());
         details.put("reason", "settled");
         details.put("automatic", true);
@@ -381,7 +381,8 @@ public class BillingService {
     static boolean trialLapsed(Subscription subscription, TenantView school, Instant now) {
         boolean paying = subscription != null && subscription.isPaid();
         return !paying && school.trialEndsAt() != null && !now.isBefore(school.trialEndsAt())
-                && (school.status() == TenantStatus.TRIAL || school.status() == TenantStatus.PAST_DUE);
+                && (school.status() == TenantStatus.TRIAL || school.status() == TenantStatus.PAST_DUE
+                        || school.status() == TenantStatus.READ_ONLY);
     }
 
     /** Cancels an invoice with nothing paid on it. Its number is never reused; the period can be invoiced again. */
@@ -480,7 +481,7 @@ public class BillingService {
             details.put("trial", true);
         }
         audit.record(by, "subscription.ended", "school", tenantId, details);
-        suspendNow(subscription, school, "Subscription ended by Akshara: " + text, by,
+        suspendNow(subscription, school, "Subscription ended by Rapolus: " + text, by,
                 Map.of("cancelled", true, "immediate", true));
         return accounts.account();
     }
@@ -503,13 +504,41 @@ public class BillingService {
         events.publishEvent(new SchoolSuspended(tenantId, subscription.getSuspendedAt()));
     }
 
-    /** Lifts a suspension: the school goes back to the status it had before. */
+    /**
+     * The subscription lapsed (unpaid past the grace period, or a cancelled subscription or trial ended): the school
+     * becomes READ_ONLY. Everyone can still sign in and see the school's records, but nothing can be changed until it
+     * pays; paying the overdue invoice (or starting a paid plan) makes it active again. The reason is audited as
+     * {@code school.read_only} and the school's admins are told.
+     */
+    void lapseToReadOnly(Subscription subscription, TenantView school, String reason, Actor by,
+            Map<String, Object> extra) {
+        UUID tenantId = school.id();
+        if (subscription.getAutoPastDueSince() == null) {
+            // Lets the renewal job make it active again by itself once it is settled.
+            subscription.markedPastDueAutomatically(BillingDay.today());
+            subscriptions.saveAndFlush(subscription);
+        }
+        tenants.changeStatus(tenantId, TenantStatus.READ_ONLY);
+        Map<String, Object> details = new LinkedHashMap<>();
+        details.put("reason", reason);
+        details.put("previousStatus", school.status().name());
+        details.putAll(extra);
+        audit.record(by, "school.read_only", "school", tenantId, details);
+        notices.readOnly(reason);
+    }
+
+    /**
+     * Lifts a suspension, or read-only mode: a suspended school goes back to the status it had before; a read-only one
+     * (its subscription lapsed) goes back to active when it pays, or to its trial.
+     */
     public SchoolAccount reactivate(Actor actor) {
         UUID tenantId = TenantContext.require();
         Actor by = actor(actor);
         Subscription subscription = lockOrCreate(tenantId);
         TenantView school = school(tenantId);
-        if (school.status() != TenantStatus.SUSPENDED) {
+        if (school.status() == TenantStatus.READ_ONLY) {
+            subscription.clearAutoPastDue();
+        } else if (school.status() != TenantStatus.SUSPENDED) {
             throw conflict("Not suspended", "This school is not suspended.");
         }
         TenantStatus back = subscription.lift();
@@ -569,7 +598,7 @@ public class BillingService {
         if (actor != null) {
             return actor;
         }
-        return new Actor(CurrentUser.id().orElse(null), CurrentUser.name().orElse("Akshara"));
+        return new Actor(CurrentUser.id().orElse(null), CurrentUser.name().orElse("Rapolus"));
     }
 
     private static String blankToNull(String value) {

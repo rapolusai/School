@@ -81,9 +81,24 @@ function AccountsTab({ canManage }: { canManage: boolean }) {
     <>
       {pos ? (
         <ul className="rep-kpis mb-4" data-testid="cash-position">
-          <Stat label={t("accounts.bank.cashInHand")} value={formatPaise(pos.cashPaise)} testId="position-cash" />
+          <Stat
+            label={t("accounts.bank.cashInHand")}
+            value={formatPaise(pos.cashPaise)}
+            tone={pos.cashPaise < 0 ? "bad" : undefined}
+            sub={pos.cashPaise < 0 ? t("accounts.bank.cashBelowZero") : undefined}
+            testId="position-cash"
+          />
           <Stat label={t("accounts.petty.title")} value={formatPaise(pos.pettyCashPaise)} />
           <Stat label={t("accounts.bank.inBank")} value={formatPaise(pos.bankPaise)} testId="position-bank" />
+          {pos.feesNotInBankPaise > 0 ? (
+            <Stat
+              label={t("accounts.bank.feesNotInBank")}
+              value={formatPaise(pos.feesNotInBankPaise)}
+              sub={t("accounts.bank.feesNotInBankSub")}
+              attention
+              testId="position-fees-not-in-bank"
+            />
+          ) : null}
           <Stat label={t("accounts.bank.total")} value={formatPaise(pos.totalPaise)} sub={t("accounts.bank.asOf", { date: pos.asOf })} />
         </ul>
       ) : null}

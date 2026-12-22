@@ -102,7 +102,19 @@ export function TitleDetailView({ id }: { id: string }) {
               <dt>{t("library.field.authors")}</dt>
               <dd>{data.authors ?? "—"}</dd>
               <dt>{t("library.field.publisher")}</dt>
-              <dd>{[data.publisher, data.publicationYear, data.edition].filter(Boolean).join(" · ") || "—"}</dd>
+              <dd>{data.publisher ?? "—"}</dd>
+              {data.publicationYear ? (
+                <>
+                  <dt>{t("library.field.year")}</dt>
+                  <dd>{data.publicationYear}</dd>
+                </>
+              ) : null}
+              {data.edition ? (
+                <>
+                  <dt>{t("library.field.edition")}</dt>
+                  <dd>{data.edition}</dd>
+                </>
+              ) : null}
               <dt>{t("library.field.language")}</dt>
               <dd>{data.language ?? "—"}</dd>
               <dt>{t("library.field.subject")}</dt>

@@ -104,6 +104,8 @@ class PlatformHealthIT extends IntegrationTest {
                     "outbox_counts definer=true public=false app=true",
                     // A webhook's school from its gateway order id (phase-3-subscriptions.md, section 1).
                     "payment_order_tenant definer=true public=false app=true",
+                    // Schools with a UPI or bank payment waiting for the Super Admin to confirm: counts only.
+                    "pending_payment_claims definer=true public=false app=true",
                     "tenant_student_counts definer=true public=false app=true",
                     "unpaid_invoice_totals definer=true public=false app=true");
         }

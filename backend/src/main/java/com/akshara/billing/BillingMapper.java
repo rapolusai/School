@@ -118,7 +118,7 @@ final class BillingMapper {
             return Notice.NONE;
         }
         List<Invoice> overdue = invoices.stream().filter(i -> i.isOverdue(today)).toList();
-        if (!overdue.isEmpty() || status == TenantStatus.PAST_DUE) {
+        if (!overdue.isEmpty() || status == TenantStatus.PAST_DUE || status == TenantStatus.READ_ONLY) {
             long amount = overdue.stream().mapToLong(Invoice::balancePaise).sum();
             LocalDate oldest = overdue.stream().map(Invoice::getDueDate).min(Comparator.naturalOrder()).orElse(null);
             return new Notice(PAYMENT_OVERDUE, null, null, amount, overdue.size(), oldest);

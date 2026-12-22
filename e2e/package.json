@@ -2,7 +2,7 @@
   "name": "akshara-e2e",
   "version": "0.1.0",
   "private": true,
-  "description": "End-to-end tests for Akshara (Playwright) against a running frontend + backend.",
+  "description": "End-to-end tests for Rapolus (Playwright) against a running frontend + backend.",
   "scripts": {
     "test": "playwright test",
     "test:desktop": "playwright test --project=desktop",

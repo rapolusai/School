@@ -41,7 +41,7 @@ public class DemoDataSeeder implements ApplicationRunner {
     private static final Logger log = LoggerFactory.getLogger(DemoDataSeeder.class);
 
     static final String DEMO_CODE = "demo";
-    static final String DEMO_DOMAIN = "@demo.akshara.test";
+    static final String DEMO_DOMAIN = "@demo.rapolus.test";
 
     record DemoPerson(String name, String email, String role) {
     }
@@ -85,6 +85,7 @@ public class DemoDataSeeder implements ApplicationRunner {
     private final DemoInventoryData inventoryData;
     private final DemoGovReportData govReportData;
     private final DemoAssistData assistData;
+    private final boolean showcase;
 
     public DemoDataSeeder(SchoolProvisioning provisioning, TenantDirectory tenants, UserService users,
             PasswordEncoder passwordEncoder, @Value("${akshara.demo.password:}") String password,
@@ -99,7 +100,8 @@ public class DemoDataSeeder implements ApplicationRunner {
             DemoHostelData hostelData,
             DemoInventoryData inventoryData,
             DemoGovReportData govReportData,
-            DemoAssistData assistData) {
+            DemoAssistData assistData,
+            @Value("${akshara.demo.showcase:false}") boolean showcase) {
         this.provisioning = provisioning;
         this.tenants = tenants;
         this.users = users;
@@ -131,6 +133,7 @@ public class DemoDataSeeder implements ApplicationRunner {
         this.inventoryData = inventoryData;
         this.govReportData = govReportData;
         this.assistData = assistData;
+        this.showcase = showcase;
     }
 
     @Override
@@ -139,11 +142,15 @@ public class DemoDataSeeder implements ApplicationRunner {
             log.warn("Demo data is enabled but akshara.demo.password is missing or shorter than 10 characters; skipping");
             return;
         }
-        if (tenants.findByCode(DEMO_CODE).isPresent()) {
+        var existing = tenants.findByCode(DEMO_CODE);
+        if (existing.isPresent()) {
+            // The showcase extras can be switched on for a demo school seeded earlier.
+            showcase(existing.get().id());
+            alignPasswords(existing.get().id());
             return;
         }
         Actor seeder = new Actor(null, "Demo data");
-        var school = provisioning.provision(new SchoolProvisioning.NewSchool("Akshara Demo School", DEMO_CODE,
+        var school = provisioning.provision(new SchoolProvisioning.NewSchool("Rapolus Demo School", DEMO_CODE,
                 Board.CBSE, "Hyderabad", Plan.STARTER, "Priya Nair", "admin" + DEMO_DOMAIN, password),
                 TenantStatus.TRIAL, Instant.now().plus(30, ChronoUnit.DAYS), seeder);
         String hash = passwordEncoder.encode(password);
@@ -194,5 +201,30 @@ public class DemoDataSeeder implements ApplicationRunner {
         log.info("Seeded government fields for {} demo students", govReportData.seed(school.tenant().id(), userIds));
         log.info("Seeded demo assistance with {} students on the watch list",
                 assistData.seed(school.tenant().id(), userIds, school.adminUserId()));
+        showcase(school.tenant().id());
+    }
+
+    /**
+     * For the demo school shared with people trying the app (akshara.demo.showcase): a second section in every class
+     * and a class teacher for each section. Does nothing unless switched on, and nothing twice.
+     */
+    /** A changed DEMO_PASSWORD reaches every demo sign-in on the next start. */
+    private void alignPasswords(UUID tenantId) {
+        String hash = passwordEncoder.encode(password);
+        int changed = TenantContext.runAs(tenantId, () -> tx.execute(status -> users.alignPasswords(DEMO_DOMAIN,
+                h -> passwordEncoder.matches(password, h), hash, new Actor(null, "Demo data"))));
+        if (changed > 0) {
+            log.info("Demo school: set the demo password on {} sign-ins", changed);
+        }
+    }
+
+    private void showcase(UUID tenantId) {
+        if (!showcase) {
+            return;
+        }
+        Integer added = TenantContext.runAs(tenantId, () -> tx.execute(status ->
+                new DemoShowcaseData(academics, students, staffData.staffService(), passwordEncoder.encode(password),
+                        new Actor(null, "Demo data")).fill()));
+        log.info("Showcase demo: added {} sections", added);
     }
 }

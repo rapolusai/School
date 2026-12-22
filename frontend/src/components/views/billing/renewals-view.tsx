@@ -17,10 +17,12 @@ const KIND_TONES: Record<RenewalKind, PillTone> = {
   TRIAL_ENDING: "info",
   CANCELLING: "bad",
   DOWNGRADE_SCHEDULED: "accent",
+  PAYMENT_TO_CONFIRM: "good",
 };
 
 const FILTERS: ("ALL" | RenewalKind)[] = [
   "ALL",
+  "PAYMENT_TO_CONFIRM",
   "OVERDUE",
   "DUE_FOR_RENEWAL",
   "TRIAL_ENDING",

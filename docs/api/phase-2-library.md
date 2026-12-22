@@ -245,7 +245,7 @@ The Code 128 encoder is in `frontend/src/lib/code128.ts` and tested against know
 
 ## Demo data
 
-`DemoLibraryData`: the librarian Kavitha Rao (`librarian@demo.akshara.test`), 60 titles with one to three copies
+`DemoLibraryData`: the librarian Kavitha Rao (`librarian@demo.rapolus.test`), 60 titles with one to three copies
 (made-up ISBNs with valid check digits), Arjun Sharma (Class 5 A) with an overdue book, two classmates with books due
 soon, the demo teacher with one, Kunal Mehta's late return with the fine paid, and Sneha Iyengar waiting for the book
 Arjun has.

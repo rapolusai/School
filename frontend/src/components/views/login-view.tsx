@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, LockKeyhole, Mail, School } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -14,6 +14,9 @@ import { useI18n, type Translate } from "@/lib/i18n";
 import { landingPath, safeNextPath } from "@/lib/permissions";
 
 type Mode = "school" | "platform";
+
+/** The school code last signed in with on this device, so next time only email and password are needed. */
+export const LAST_SCHOOL_KEY = "rapolus.schoolCode";
 
 /** Problem type the API sends when the right password meets a suspended school (docs/api/phase-1-billing.md). */
 export const SCHOOL_PAUSED_TYPE = "urn:akshara:problem:school-paused";
@@ -52,6 +55,28 @@ export function LoginView({
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
 
+  // Next keeps a page's state while it is hidden, so without this the next person to open the sign-in page on a
+  // shared computer would find the last person's email and password still filled in. Cleared when the form goes away.
+  useEffect(
+    () => () => {
+      setEmail("");
+      setPassword("");
+    },
+    [],
+  );
+
+  // Prefill the school code used last time on this device (a ?school= link wins).
+  useEffect(() => {
+    if (school) return;
+    try {
+      const last = window.localStorage.getItem(LAST_SCHOOL_KEY);
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- the last code is only readable in the browser
+      if (last) setSchoolCode((current) => current || last);
+    } catch {
+      // Storage blocked: the person types the code.
+    }
+  }, [school]);
+
   // Already signed in (e.g. session restored from the refresh cookie): go straight in.
   useEffect(() => {
     if (auth.status === "authenticated" && !submitting) {
@@ -69,6 +94,13 @@ export function LoginView({
         mode === "platform"
           ? await auth.platformLogin(email, password)
           : await auth.login(schoolCode, email, password);
+      if (mode === "school") {
+        try {
+          window.localStorage.setItem(LAST_SCHOOL_KEY, schoolCode.trim());
+        } catch {
+          // Storage blocked: nothing to remember.
+        }
+      }
       router.replace(next ?? landingPath(me));
     } catch (caught) {
       const apiError = toApiError(caught);
@@ -88,10 +120,11 @@ export function LoginView({
 
   return (
     <AuthLayout title={t("login.art.title")} body={t("login.art.body")}>
+      {/* On phones and tablets only the short greeting shows; the extra lines stay for screen readers. */}
       <div>
-        <p className="eyebrow">{platform ? t("login.platform.eyebrow") : t("login.eyebrow")}</p>
-        <h1 className="mt-1.5">{platform ? t("login.platform.title") : t("login.title")}</h1>
-        <p className="mt-1.5 text-ink-2">
+        <p className="eyebrow max-[860px]:sr-only">{platform ? t("login.platform.eyebrow") : t("login.eyebrow")}</p>
+        <h1 className="mt-1.5 max-[860px]:mt-0 max-[860px]:text-2xl">{platform ? t("login.platform.title") : t("login.title")}</h1>
+        <p className="mt-1.5 text-ink-2 max-[860px]:sr-only">
           {platform ? t("login.platform.subtitle") : t("login.subtitle")}
         </p>
       </div>
@@ -113,6 +146,7 @@ export function LoginView({
             autoCapitalize="none"
             spellCheck={false}
             placeholder={t("login.schoolCode.placeholder")}
+            icon={<School size={18} />}
             required
             value={schoolCode}
             onChange={(e) => setSchoolCode(e.target.value)}
@@ -124,6 +158,7 @@ export function LoginView({
           name="email"
           type="email"
           autoComplete="username"
+          icon={<Mail size={18} />}
           required
           value={email}
           onChange={(e) => setEmail(e.target.value)}
@@ -134,6 +169,7 @@ export function LoginView({
           name="password"
           type="password"
           autoComplete="current-password"
+          icon={<LockKeyhole size={18} />}
           required
           value={password}
           onChange={(e) => setPassword(e.target.value)}
@@ -156,13 +192,6 @@ export function LoginView({
       </form>
 
       <div className="flex flex-col items-center gap-3 text-center">
-        <button
-          type="button"
-          className="linkbtn text-sm"
-          onClick={() => switchMode(platform ? "school" : "platform")}
-        >
-          {platform ? t("login.schoolLink") : t("login.superAdminLink")}
-        </button>
         {!platform ? (
           <p className="text-ink-2">
             {t("login.newSchool")}{" "}
@@ -171,6 +200,13 @@ export function LoginView({
             </Link>
           </p>
         ) : null}
+        <button
+          type="button"
+          className="linkbtn text-xs text-ink-3"
+          onClick={() => switchMode(platform ? "school" : "platform")}
+        >
+          {platform ? t("login.schoolLink") : t("login.superAdminLink")}
+        </button>
       </div>
     </AuthLayout>
   );

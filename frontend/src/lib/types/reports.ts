@@ -149,6 +149,8 @@ export type DashboardSummary = {
   health?: HealthCard | null;
   /** Low stock, purchases waiting for approval and assets due for verification (inventory.manage). */
   inventory?: InventoryCard | null;
+  /** Admins only (settings.manage): whether the school has subjects, leave types and expense heads yet. */
+  setup?: { subjects: boolean; leaveTypes: boolean; expenseHeads: boolean } | null;
 };
 
 /* ------------------------------------------------------------------ reports */

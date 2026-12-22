@@ -51,7 +51,7 @@ public class BillingRenewals {
     private static final Logger log = LoggerFactory.getLogger(BillingRenewals.class);
 
     /** Who the audit trail and invoices name for the job's changes. */
-    static final String SYSTEM = "Akshara billing";
+    static final String SYSTEM = "Rapolus billing";
 
     /** Advisory lock key: one renewal round at a time across every API instance. */
     static final String LOCK_KEY = "billing.renewals";
@@ -135,7 +135,7 @@ public class BillingRenewals {
                         switch (outcome.statusAfter()) {
                             case PAST_DUE -> pastDue++;
                             case ACTIVE -> restored++;
-                            case SUSPENDED -> suspended++;
+                            case SUSPENDED, READ_ONLY -> suspended++;
                             default -> {
                             }
                         }
@@ -172,10 +172,10 @@ public class BillingRenewals {
                 details.put("periodEnd", subscription.getPeriodEnd().toString());
                 details.put("plan", school.plan().name());
                 audit.record(system, "subscription.ended", "school", tenantId, details);
-                billing.suspendNow(subscription, school, "The school cancelled its subscription; it ended on "
-                        + subscription.getPeriodEnd() + " (suspended automatically).", system,
+                billing.lapseToReadOnly(subscription, school, "The school cancelled its subscription; it ended on "
+                        + subscription.getPeriodEnd() + " (read-only automatically).", system,
                         Map.of("automatic", true, "cancelled", true));
-                return new Outcome(tenantId, false, null, before, TenantStatus.SUSPENDED);
+                return new Outcome(tenantId, false, null, before, TenantStatus.READ_ONLY);
             }
         }
         if (subscription != null && !subscription.isPaid() && subscription.isCancelAtPeriodEnd()
@@ -186,9 +186,9 @@ public class BillingRenewals {
             details.put("plan", school.plan().name());
             details.put("trial", true);
             audit.record(system, "subscription.ended", "school", tenantId, details);
-            billing.suspendNow(subscription, school, "The school cancelled its free trial; it ended on " + trialEnd
-                    + " (suspended automatically).", system, Map.of("automatic", true, "cancelled", true));
-            return new Outcome(tenantId, false, null, before, TenantStatus.SUSPENDED);
+            billing.lapseToReadOnly(subscription, school, "The school cancelled its free trial; it ended on " + trialEnd
+                    + " (read-only automatically).", system, Map.of("automatic", true, "cancelled", true));
+            return new Outcome(tenantId, false, null, before, TenantStatus.READ_ONLY);
         }
 
         // 1. Renewal.
@@ -222,7 +222,8 @@ public class BillingRenewals {
             audit.record(system, "school.status_changed", "school", tenantId, details);
             notices.pastDue(today);
             status = TenantStatus.PAST_DUE;
-        } else if (status == TenantStatus.PAST_DUE && billing.restoreIfSettled(tenantId, system, today, now)) {
+        } else if ((status == TenantStatus.PAST_DUE || status == TenantStatus.READ_ONLY)
+                && billing.restoreIfSettled(tenantId, system, today, now)) {
             status = TenantStatus.ACTIVE;
         }
 
@@ -235,12 +236,12 @@ public class BillingRenewals {
                 graceFrom = overdueSince;
                 graceDays = properties.renewals().graceDays();
                 reason = "Subscription invoice unpaid for more than " + graceDays + " days after its due date "
-                        + "(suspended automatically).";
+                        + "(read-only automatically).";
             } else if (trialLapsed) {
                 graceFrom = BillingDay.of(school.trialEndsAt());
                 graceDays = properties.renewals().trialGraceDays();
                 reason = "Free trial ended more than " + graceDays + " days ago without a paid subscription "
-                        + "(suspended automatically).";
+                        + "(read-only automatically).";
             }
             if (graceFrom != null && subscription != null && subscription.getGraceRestartedOn() != null
                     && subscription.getGraceRestartedOn().isAfter(graceFrom)) {
@@ -251,12 +252,12 @@ public class BillingRenewals {
                     subscription = subscriptions.saveAndFlush(new Subscription(tenantId));
                 }
                 TenantView current = tenants.findById(tenantId).orElseThrow();
-                billing.suspendNow(subscription, current, reason, system, Map.of("automatic", true));
-                status = TenantStatus.SUSPENDED;
+                billing.lapseToReadOnly(subscription, current, reason, system, Map.of("automatic", true));
+                status = TenantStatus.READ_ONLY;
             }
         }
         // 4. Reminders to the school's admins: the renewal coming up, the trial ending. Once each (dedupe keys).
-        if (status != TenantStatus.SUSPENDED) {
+        if (status != TenantStatus.SUSPENDED && status != TenantStatus.READ_ONLY) {
             remind(subscription, tenants.findById(tenantId).orElseThrow(), today);
         }
         return new Outcome(tenantId, invoiceNo != null, invoiceNo, before, status);

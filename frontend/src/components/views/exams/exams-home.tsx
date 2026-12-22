@@ -583,6 +583,7 @@ function ExamDialog({
                     type="checkbox"
                     name="classIds"
                     value={c.id}
+                    aria-label={c.name}
                     checked={values.classIds.includes(c.id)}
                     disabled={used.has(c.id) && values.classIds.includes(c.id)}
                     onChange={(e) => toggle(c.id, e.target.checked)}

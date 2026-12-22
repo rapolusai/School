@@ -62,7 +62,7 @@ describe("IdCardFront and IdCardBack", () => {
     renderAs(OFFICE, <IdCardFront card={card(1)} school={SCHOOL} />);
     const front = screen.getByTestId("idcard-front");
     expect(front).toHaveAttribute("data-card-no", "ID/2026-27/0001");
-    expect(front).toHaveTextContent("Akshara Demo School");
+    expect(front).toHaveTextContent("Rapolus Demo School");
     expect(front).toHaveTextContent("Student 1");
     expect(front).toHaveTextContent("Class 5 A");
     expect(front).toHaveTextContent("ADM-2024-001");

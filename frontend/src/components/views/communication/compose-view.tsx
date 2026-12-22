@@ -14,6 +14,7 @@ import { localeFor, useI18n } from "@/lib/i18n";
 import {
   CIRCULAR_CATEGORIES,
   CIRCULAR_CHANNELS,
+  OFFERED_CIRCULAR_CHANNELS,
   type AudienceOptions,
   type AudienceRequest,
   type CircularCategory,
@@ -330,7 +331,7 @@ function ComposeForm({ options, existing }: { options: AudienceOptions; existing
                 </span>
               </label>
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-                {CIRCULAR_CHANNELS.map((channel) => (
+                {CIRCULAR_CHANNELS.filter((c) => OFFERED_CIRCULAR_CHANNELS.includes(c) || values.channels.includes(c)).map((channel) => (
                   <label key={channel} className="check">
                     <input
                       type="checkbox"

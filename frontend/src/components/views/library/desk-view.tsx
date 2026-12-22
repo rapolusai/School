@@ -90,6 +90,9 @@ function MemberDesk({ member, refresh }: { member: LibraryMember; refresh: numbe
   const { t, lang } = useI18n();
   const locale = localeFor(lang);
   const { toast } = useToast();
+  // The refresh count when this member was opened: only then does the lend field take the focus. A later return
+  // (which bumps the count) restarts the field but leaves the focus in the return field for the next scan.
+  const [openedAt] = useState(refresh);
   const account = useApiData(`library:account:${member.type}:${member.id}:${refresh}`, () =>
     libraryApi.account(member.type, member.id),
   );
@@ -164,6 +167,9 @@ function MemberDesk({ member, refresh }: { member: LibraryMember; refresh: numbe
           ) : null}
 
           <ScanField
+            // A return elsewhere on the desk starts this field afresh, so an old "cannot lend" message goes away.
+            key={refresh}
+            autoFocus={refresh === openedAt}
             label={t("library.desk.accession")}
             name="issueAccessionNo"
             action={t("library.desk.lendButton")}

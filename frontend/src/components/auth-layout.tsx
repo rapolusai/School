@@ -22,11 +22,13 @@ export function AuthLayout({
       <section className="auth-art" aria-label={t("app.fullName")}>
         <div className="ruled" aria-hidden="true" />
         <div className="margin" aria-hidden="true" />
+        <div className="auth-glow auth-glow-gold" aria-hidden="true" />
+        <div className="auth-glow auth-glow-mint" aria-hidden="true" />
         <Link href="/" className="brand auth-home-link relative" aria-label={t("login.art.home")}>
           <BrandMark />
           {t("app.fullName")}
         </Link>
-        <div className="relative flex flex-col gap-4">
+        <div className="auth-pitch relative hidden flex-col gap-4 min-[861px]:flex">
           <p className="auth-headline">{title}</p>
           <p>{body}</p>
           <ul className="auth-highlights">
@@ -60,7 +62,7 @@ export function AuthLayout({
         </dl>
       </section>
       <main className="auth-form">
-        {children}
+        <div className="auth-card">{children}</div>
         <div className="flex flex-wrap items-center justify-center gap-2">
           <LanguageSelect />
           <ThemeToggle withLabel />

@@ -15,7 +15,7 @@ afterEach(() => vi.clearAllMocks());
 
 describe("VerifyView", () => {
   it("shows a genuine certificate with only the school, type, serial, first name and date", async () => {
-    m.verify.mockResolvedValue({ schoolName: "Akshara Demo School", type: "BONAFIDE", title: "Bonafide Certificate", serialNo: "BC/2026-27/0001", firstName: "Arjun", issuedOn: "2026-10-02", valid: true });
+    m.verify.mockResolvedValue({ schoolName: "Rapolus Demo School", type: "BONAFIDE", title: "Bonafide Certificate", serialNo: "BC/2026-27/0001", firstName: "Arjun", issuedOn: "2026-10-02", valid: true });
     renderAs([], <VerifyView token="tok1" />);
     const result = await screen.findByTestId("verify-result");
     expect(result).toHaveAttribute("data-valid", "true");
@@ -27,7 +27,7 @@ describe("VerifyView", () => {
   });
 
   it("says when a certificate is cancelled", async () => {
-    m.verify.mockResolvedValue({ schoolName: "Akshara Demo School", type: "TRANSFER", title: "Transfer Certificate", serialNo: "TC/2026-27/0001", firstName: "Laila", issuedOn: "2026-10-02", valid: false });
+    m.verify.mockResolvedValue({ schoolName: "Rapolus Demo School", type: "TRANSFER", title: "Transfer Certificate", serialNo: "TC/2026-27/0001", firstName: "Laila", issuedOn: "2026-10-02", valid: false });
     renderAs([], <VerifyView token="tok2" />);
     expect(await screen.findByTestId("verify-status")).toHaveTextContent("Cancelled certificate");
     expect(screen.getByTestId("verify-result")).toHaveAttribute("data-valid", "false");

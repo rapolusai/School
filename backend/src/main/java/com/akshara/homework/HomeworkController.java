@@ -50,10 +50,68 @@ public class HomeworkController {
 
     private final HomeworkAccess access;
     private final HomeworkService homework;
+    private final HomeworkClassService inClass;
 
-    HomeworkController(HomeworkAccess access, HomeworkService homework) {
+    HomeworkController(HomeworkAccess access, HomeworkService homework, HomeworkClassService inClass) {
         this.access = access;
         this.homework = homework;
+        this.inClass = inClass;
+    }
+
+    public record MarkRequest(@NotNull @Size(min = 1, max = HomeworkClassService.MAX_MARKS)
+            List<HomeworkClassService.ClassMark> marks) {
+    }
+
+    public record ExtensionRequest(@NotNull LocalDate dueOn, @Size(max = 200) String reason) {
+    }
+
+    /** A section's homework between two days (default: this week, Monday to Saturday), to print for the diary. */
+    @GetMapping("/sheet")
+    @PreAuthorize(MANAGE)
+    public HomeworkViews.Sheet sheet(@RequestParam UUID sectionId, @RequestParam(required = false) LocalDate from,
+            @RequestParam(required = false) LocalDate to) {
+        LocalDate start = from != null ? from
+                : HomeworkService.today().with(java.time.temporal.TemporalAdjusters
+                        .previousOrSame(java.time.DayOfWeek.MONDAY));
+        LocalDate end = to != null ? to : start.plusDays(5);
+        return homework.sheet(access.current(), sectionId, start, end);
+    }
+
+    /** The teacher's marks in class (notebooks): handed in, needs redo, not done, or clear, for many students. */
+    @PostMapping("/{id}/marks")
+    @PreAuthorize(MANAGE)
+    public Tracker mark(@PathVariable UUID id, @Valid @RequestBody MarkRequest request) {
+        return inClass.mark(access.current(), id, request.marks(), actor(), Instant.now());
+    }
+
+    /** Photos of a student's notebook taken by the teacher (multipart "files", up to 5). */
+    @PostMapping(value = "/{id}/students/{studentId}/photos", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PreAuthorize(MANAGE)
+    public Tracker photos(@PathVariable UUID id, @PathVariable UUID studentId,
+            @RequestParam(name = "files", required = false) List<MultipartFile> files) {
+        List<MultipartFile> parts = files == null ? List.of()
+                : files.stream().filter(f -> f != null && !f.isEmpty()).toList();
+        if (parts.size() > StudentHomeworkService.MAX_FILES) {
+            throw com.akshara.shared.ApiException.badRequest(
+                    "Attach at most " + StudentHomeworkService.MAX_FILES + " files.", "files");
+        }
+        return inClass.photos(access.current(), id, studentId,
+                parts.stream().map(f -> FileUploads.read(f, "files")).toList(), actor(), Instant.now());
+    }
+
+    /** A later due date for one student. */
+    @PutMapping("/{id}/students/{studentId}/extension")
+    @PreAuthorize(MANAGE)
+    public Tracker extend(@PathVariable UUID id, @PathVariable UUID studentId,
+            @Valid @RequestBody ExtensionRequest request) {
+        return inClass.extend(access.current(), id, studentId, request.dueOn(), request.reason(), actor(),
+                Instant.now());
+    }
+
+    @DeleteMapping("/{id}/students/{studentId}/extension")
+    @PreAuthorize(MANAGE)
+    public Tracker clearExtension(@PathVariable UUID id, @PathVariable UUID studentId) {
+        return inClass.clearExtension(access.current(), id, studentId, actor(), Instant.now());
     }
 
     public record HomeworkRequest(@NotNull @Size(min = 1, max = HomeworkService.MAX_SECTIONS) List<UUID> sectionIds,

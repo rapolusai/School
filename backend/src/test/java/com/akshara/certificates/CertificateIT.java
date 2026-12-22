@@ -38,12 +38,12 @@ class CertificateIT extends IntegrationTest {
                 .andExpect(jsonPath("$.signatoryDesignation").value("Principal"))
                 .andExpect(jsonPath("$.cardValidMonths").value(12));
         api.put("/api/certificates/settings", s.office.accessToken(), """
-                {"headerName":"Akshara Vidyalaya","headerAddress":"12 MG Road","affiliationNo":"CBSE 123",
+                {"headerName":"Rapolus Vidyalaya","headerAddress":"12 MG Road","affiliationNo":"CBSE 123",
                  "logoText":"AV","signatoryName":"Prem Principal","signatoryDesignation":"Principal",
                  "tcDuesCheck":true,"cardValidMonths":24,"lostCardFeePaise":10000}""")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.saved").value(true))
-                .andExpect(jsonPath("$.headerName").value("Akshara Vidyalaya"))
+                .andExpect(jsonPath("$.headerName").value("Rapolus Vidyalaya"))
                 .andExpect(jsonPath("$.cardValidMonths").value(24));
         api.put("/api/certificates/settings", s.office.accessToken(), """
                 {"tcDuesCheck":true,"cardValidMonths":0,"lostCardFeePaise":0}""")
@@ -76,7 +76,7 @@ class CertificateIT extends IntegrationTest {
     void officePreparesPrincipalSignsAndOnlySignedCertificatesAreIssued() throws Exception {
         CertificatesSchool s = new CertificatesSchool(api);
         api.put("/api/certificates/settings", s.office.accessToken(), """
-                {"headerName":"Akshara Vidyalaya","signatoryName":"Prem Principal","signatoryDesignation":"Principal",
+                {"headerName":"Rapolus Vidyalaya","signatoryName":"Prem Principal","signatoryDesignation":"Principal",
                  "tcDuesCheck":true,"cardValidMonths":12,"lostCardFeePaise":0}""").andExpect(status().isOk());
         // Teachers cannot prepare; the office can, and the fields come prefilled.
         api.post("/api/certificates", s.teacher.accessToken(), """
@@ -103,7 +103,7 @@ class CertificateIT extends IntegrationTest {
                 .andExpect(jsonPath("$.fields.mother").value("Lata Rao"))
                 .andExpect(jsonPath("$.fields.conduct").value("excellent"))
                 .andExpect(jsonPath("$.subject.name").value("Asha Rao"))
-                .andExpect(jsonPath("$.school.name").value("Akshara Vidyalaya"))
+                .andExpect(jsonPath("$.school.name").value("Rapolus Vidyalaya"))
                 .andExpect(jsonPath("$.signatory.name").value("Prem Principal")), "$.id");
         // The preview body is rendered from the template; nothing is frozen yet.
         api.get("/api/certificates/" + id, s.teacher.accessToken()).andExpect(status().isForbidden());

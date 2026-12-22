@@ -50,7 +50,7 @@ function detail(body: HomeworkRequest): HomeworkDetail {
     createdByName: "Ravi Kumar",
     createdAt: "2026-10-09T04:00:00Z",
     updatedAt: "2026-10-09T04:00:00Z",
-    counts: { students: 30, submitted: 0, late: 0, missing: 30, reviewed: 0, needsRedo: 0, waiting: 0 },
+    counts: { students: 30, submitted: 0, late: 0, missing: 30, reviewed: 0, needsRedo: 0, waiting: 0, notDone: 0 },
     canEdit: true,
     canDelete: true,
     today: "2026-10-09",

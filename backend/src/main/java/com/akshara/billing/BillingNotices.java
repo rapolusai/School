@@ -67,7 +67,7 @@ class BillingNotices {
     @EventListener
     void on(SchoolSuspended event) {
         String reason = subscriptions.findByTenantId(event.tenantId()).map(Subscription::getSuspensionReason)
-                .filter(r -> !r.isBlank()).orElse("Contact Akshara for the reason.");
+                .filter(r -> !r.isBlank()).orElse("Contact Rapolus for the reason.");
         send(MessageTemplates.BILLING_SUSPENDED, "suspended:" + event.suspendedAt().toEpochMilli(),
                 Map.of("reason", reason.endsWith(".") ? reason : reason + "."));
     }
@@ -75,6 +75,27 @@ class BillingNotices {
     @EventListener
     void on(SchoolReactivated event) {
         send(MessageTemplates.BILLING_REACTIVATED, "reactivated:" + System.currentTimeMillis(), Map.of());
+    }
+
+    @EventListener
+    void on(com.akshara.notifications.WhatsAppBalanceLow event) {
+        send(event.empty() ? MessageTemplates.WHATSAPP_EMPTY : MessageTemplates.WHATSAPP_LOW,
+                "whatsapp-" + (event.empty() ? "empty" : "low") + ":" + System.currentTimeMillis(),
+                Map.of("count", Integer.toString(event.credits()), "pack", Integer.toString(event.packMessages()),
+                        "amount", BillingService.rupees(event.packPricePaise())));
+    }
+
+    @EventListener
+    void on(com.akshara.notifications.WhatsAppPackAdded event) {
+        send(MessageTemplates.WHATSAPP_PACK_ADDED, "whatsapp-pack:" + event.packId(),
+                Map.of("count", Integer.toString(event.messages()), "reference", event.reference(), "balance",
+                        Integer.toString(event.balance())));
+    }
+
+    /** The subscription lapsed and the school became read-only. */
+    void readOnly(String reason) {
+        send(MessageTemplates.BILLING_READ_ONLY, "read-only:" + System.currentTimeMillis(),
+                Map.of("reason", reason.endsWith(".") ? reason : reason + "."));
     }
 
     /** The school became past due on {@code day} (the renewal job, or the Super Admin). */
